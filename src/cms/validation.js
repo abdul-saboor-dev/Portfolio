@@ -240,17 +240,42 @@ const projectsCopySchema = z.object({
 });
 
 const contactSchema = z.object({
+  headline: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .nullish()
+    .transform((value) => value ?? 'GOOD IDEAS\nNEED PEOPLE.'),
+  supportingCopy: z
+    .string()
+    .trim()
+    .min(1)
+    .max(240)
+    .nullish()
+    .transform(
+      (value) =>
+        value ??
+        'Open to internships, collaborations, and opportunities to build something meaningful.',
+    ),
   email: z.email(),
   availability: nullableText(160),
   socialLinks: z
     .array(
       z.object({
         label: z.string().trim().min(1).max(30),
-        url: z.url(),
+        url: safeExternalUrlSchema,
         order: z.number().int().min(0).default(0),
+        visible: z
+          .boolean()
+          .nullish()
+          .transform((value) => value ?? true),
       }),
     )
-    .default([]),
+    .nullish()
+    .transform((links) =>
+      (links ?? []).filter((link) => link.visible).sort((a, b) => a.order - b.order),
+    ),
 });
 
 const siteSettingsSchema = z.object({
@@ -285,7 +310,33 @@ export const FALLBACK_CONTENT = Object.freeze({
   projects: PROJECTS_FALLBACK,
   creativeWork: CREATIVE_DEMOS,
   projectsCopy: PROJECTS_COPY,
-  contact: null,
+  contact: Object.freeze({
+    headline: 'GOOD IDEAS\nNEED PEOPLE.',
+    supportingCopy:
+      'Open to internships, collaborations, and opportunities to build something meaningful.',
+    email: 'abdulsaboor9825211@gmail.com',
+    availability: null,
+    socialLinks: Object.freeze([
+      Object.freeze({
+        label: 'GitHub',
+        url: 'https://github.com/abdul-saboor-dev',
+        order: 0,
+        visible: true,
+      }),
+      Object.freeze({
+        label: 'LinkedIn',
+        url: 'https://www.linkedin.com/in/abdul-saboor-dev/',
+        order: 1,
+        visible: true,
+      }),
+      Object.freeze({
+        label: 'Instagram',
+        url: 'https://www.instagram.com/abdulsaboor.exe/',
+        order: 2,
+        visible: true,
+      }),
+    ]),
+  }),
   siteSettings: null,
 });
 
@@ -404,7 +455,13 @@ export function validatePortfolioContent(rawValue) {
       'projectsCopy',
       issues,
     ),
-    contact: parseSection(contactSchema, raw.contact, null, 'contact', issues),
+    contact: parseSection(
+      contactSchema,
+      raw.contact,
+      FALLBACK_CONTENT.contact,
+      'contact',
+      issues,
+    ),
     siteSettings: parseSection(
       siteSettingsSchema,
       raw.siteSettings,

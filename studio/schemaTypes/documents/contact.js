@@ -6,6 +6,23 @@ export const contact = defineType({
   type: 'document',
   fields: [
     defineField({
+      name: 'headline',
+      title: 'Headline',
+      type: 'text',
+      rows: 2,
+      initialValue: 'GOOD IDEAS\nNEED PEOPLE.',
+      validation: (rule) => rule.required().max(100),
+    }),
+    defineField({
+      name: 'supportingCopy',
+      title: 'Supporting copy',
+      type: 'text',
+      rows: 3,
+      initialValue:
+        'Open to internships, collaborations, and opportunities to build something meaningful.',
+      validation: (rule) => rule.required().max(240),
+    }),
+    defineField({
       name: 'email',
       title: 'Public email address',
       type: 'string',

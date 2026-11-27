@@ -99,9 +99,11 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     creativeIntroduction, closingTitle, closingDescription
   },
   "contact": *[_type == "contact" && _id == "contact"][0]{
+    headline,
+    supportingCopy,
     email,
     availability,
-    "socialLinks": socialLinks[] | order(order asc){label, url, order}
+    "socialLinks": socialLinks[] | order(order asc){label, url, order, visible}
   },
   "siteSettings": *[_type == "siteSettings" && _id == "siteSettings"][0]{
     siteTitle,

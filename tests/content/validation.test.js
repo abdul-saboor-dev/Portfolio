@@ -60,6 +60,52 @@ test('missing CMS content returns approved identity and supplied project fallbac
     heading: APPROVED_SKILLS_HEADING,
     description: APPROVED_SKILLS_DESCRIPTION,
   });
+  assert.equal(result.content.contact.headline, 'GOOD IDEAS\nNEED PEOPLE.');
+  assert.equal(result.content.contact.email, 'abdulsaboor9825211@gmail.com');
+});
+
+test('Contact copy and ordered enabled links validate without unsafe destinations', () => {
+  const result = validatePortfolioContent({
+    contact: {
+      headline: 'HELLO\nTHERE.',
+      supportingCopy: 'Reach out.',
+      email: 'hello@example.com',
+      availability: null,
+      socialLinks: [
+        { label: 'Later', url: 'https://example.com/later', order: 2, visible: true },
+        { label: 'Hidden', url: 'https://example.com/hidden', order: 0, visible: false },
+        { label: 'First', url: 'https://example.com/first', order: 1, visible: true },
+      ],
+    },
+  });
+  assert.equal(result.content.contact.headline, 'HELLO\nTHERE.');
+  assert.deepEqual(
+    result.content.contact.socialLinks.map(({ label }) => label),
+    ['First', 'Later'],
+  );
+  const unsafe = validatePortfolioContent({
+    contact: {
+      email: 'hello@example.com',
+      availability: null,
+      socialLinks: [{ label: 'Unsafe', url: 'javascript:alert(1)', order: 0 }],
+    },
+  });
+  assert.equal(unsafe.content.contact, FALLBACK_CONTENT.contact);
+  assert.equal(unsafe.issues.at(-1).path, 'contact');
+  const legacy = validatePortfolioContent({
+    contact: {
+      email: 'legacy@example.com',
+      availability: null,
+      headline: null,
+      supportingCopy: null,
+      socialLinks: [
+        { label: 'Legacy', url: 'https://example.com', order: 0, visible: null },
+      ],
+    },
+  });
+  assert.equal(legacy.content.contact.email, 'legacy@example.com');
+  assert.equal(legacy.content.contact.headline, 'GOOD IDEAS\nNEED PEOPLE.');
+  assert.equal(legacy.content.contact.socialLinks.length, 1);
 });
 
 test('Skills presentation copy validates independently and falls back safely', () => {

@@ -18,6 +18,12 @@ export const socialLink = defineType({
       type: 'url',
       validation: (rule) => rule.required().uri({ scheme: ['http', 'https'] }),
     }),
+    defineField({
+      name: 'visible',
+      title: 'Show on portfolio',
+      type: 'boolean',
+      initialValue: true,
+    }),
     orderField,
   ],
   preview: {
