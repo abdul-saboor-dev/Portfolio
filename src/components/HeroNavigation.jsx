@@ -16,6 +16,7 @@ const TIMELINE_SECTION_IDS = new Set([
   'education',
   'skills',
   'projects',
+  'contact',
 ]);
 
 function SectionItem({ section, activeId, availableIds, onNavigate, mobile = false }) {
@@ -314,7 +315,8 @@ function HeroNavigation() {
       section.id === 'about' ||
       section.id === 'education' ||
       section.id === 'skills' ||
-      section.id === 'projects';
+      section.id === 'projects' ||
+      section.id === 'contact';
     if (!isTimelineSection && menuPhase === 'closed') return;
 
     event.preventDefault();

@@ -388,12 +388,11 @@ test('renders the six-section navigation with only real destinations active', as
     'href',
     '#projects',
   );
-  for (const label of ['Contact']) {
-    await expect(
-      navigation.locator('.hero-navigation__item').filter({ hasText: label }),
-    ).toHaveAttribute('aria-disabled', 'true');
-  }
-  await expect(navigation.locator('a')).toHaveCount(5);
+  await expect(navigation.getByRole('link', { name: /Contact/ })).toHaveAttribute(
+    'href',
+    '#contact',
+  );
+  await expect(navigation.locator('a')).toHaveCount(6);
   const actions = page.getByLabel('Hero actions');
   await expect(actions).toBeVisible();
   await expect(actions.locator('.kinetic-hero__action')).toHaveCount(2);
@@ -416,7 +415,7 @@ test('renders the six-section navigation with only real destinations active', as
     'href',
     '#projects',
   );
-  await expect(navigation.locator('a')).toHaveCount(5);
+  await expect(navigation.locator('a')).toHaveCount(6);
   await expect(scrollCue).toBeVisible();
   await expect(scrollCue).toHaveAttribute('href', '#about');
   await expect(scrollCue).not.toHaveAttribute('tabindex', '-1');
@@ -672,7 +671,7 @@ test('opens an accessible mobile editorial menu without replaying the entrance',
     'href',
     '#home',
   );
-  await expect(dialog.locator('a')).toHaveCount(5);
+  await expect(dialog.locator('a')).toHaveCount(6);
   await expect(dialog.getByRole('link', { name: /About/ })).toHaveAttribute(
     'href',
     '#about',
@@ -689,11 +688,10 @@ test('opens an accessible mobile editorial menu without replaying the entrance',
     'href',
     '#projects',
   );
-  for (const label of ['Contact']) {
-    await expect(
-      dialog.locator('.hero-navigation__item').filter({ hasText: label }),
-    ).toHaveAttribute('aria-disabled', 'true');
-  }
+  await expect(dialog.getByRole('link', { name: /Contact/ })).toHaveAttribute(
+    'href',
+    '#contact',
+  );
 
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveAttribute('data-menu-state', 'closing');

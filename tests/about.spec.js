@@ -173,7 +173,7 @@ test('reverse navigation restores unclipped About from later sections', async ({
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
-    for (const origin of ['education', 'skills', 'projects']) {
+    for (const origin of ['education', 'skills', 'projects', 'contact']) {
       await page.goto('/');
       await waitForScrollIdentity(page);
       await page.evaluate((section) => {
@@ -183,12 +183,15 @@ test('reverse navigation restores unclipped About from later sections', async ({
         const education = Number(hero.dataset.educationScrollDistance);
         const skills = Number(hero.dataset.skillsScrollDistance);
         const projects = Number(hero.dataset.projectsScrollDistance);
+        const contact = Number(hero.dataset.contactScrollDistance);
         const offset =
           section === 'education'
             ? identity + education * 0.6
             : section === 'skills'
               ? identity + education + skills * 0.6
-              : identity + education + skills + projects * 0.35;
+              : section === 'projects'
+                ? identity + education + skills + projects * 0.35
+                : identity + education + skills + projects + contact * 0.8;
         window.scrollTo(0, start + offset);
       }, origin);
       await page.waitForTimeout(100);

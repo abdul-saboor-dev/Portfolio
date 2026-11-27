@@ -5,6 +5,7 @@ import {
   EDUCATION_INTRO_END,
 } from './educationSequence.js';
 import { gsap, ScrollTrigger } from './gsap.js';
+import { createContactSequence } from './contactSequence.js';
 import { createProjectsSequence } from './projectsSequence.js';
 import {
   createSkillsSequence,
@@ -134,6 +135,7 @@ export function createScrollIdentity(root) {
   const educationContent = educationStage?.querySelector('.education-stage__content');
   const skillsStage = root.querySelector('.skills-stage');
   const projectsStage = root.querySelector('.projects');
+  const contactStage = root.querySelector('.contact');
 
   if (
     !aGlyph ||
@@ -148,6 +150,7 @@ export function createScrollIdentity(root) {
     !educationContent ||
     !skillsStage ||
     !projectsStage ||
+    !contactStage ||
     glyphs.length !== 11
   ) {
     root.dataset.scrollIdentity = 'unavailable';
@@ -168,8 +171,9 @@ export function createScrollIdentity(root) {
   let aboutWords = [...about.querySelectorAll(ABOUT_WORD_SELECTOR)];
   let finalAccessibleState = false;
   let activeSection = null;
-  let refreshState = { education: 0, identity: 0, skills: 0, projects: 0 };
+  let refreshState = { education: 0, identity: 0, skills: 0, projects: 0, contact: 0 };
   let resizeFrame = 0;
+  let resizeTimer = 0;
   let resizeState = null;
   let contentFrame = 0;
   let cueRevealTween;
@@ -179,6 +183,7 @@ export function createScrollIdentity(root) {
   let educationDistance = 0;
   let skillsDistance = 0;
   let projectsDistance = 0;
+  let contactDistance = 0;
   let totalDistance = identityDistance;
 
   configureCue(cue);
@@ -258,8 +263,10 @@ export function createScrollIdentity(root) {
     educationProgress = 0,
     skillsProgress = 0,
     projectsProgress = 0,
+    contactProgress = 0,
   ) => {
-    const projectsAccessible = projectsProgress > 0.001;
+    const contactAccessible = contactProgress > 0.3;
+    const projectsAccessible = projectsProgress > 0.001 && !contactAccessible;
     const skillsAccessible = skillsProgress > 0.12 && !projectsAccessible;
     const educationAccessible =
       educationProgress > 0.03 && !skillsAccessible && !projectsAccessible;
@@ -276,6 +283,8 @@ export function createScrollIdentity(root) {
     skillsStage.inert = !skillsAccessible;
     projectsStage.setAttribute('aria-hidden', String(!projectsAccessible));
     projectsStage.inert = !projectsAccessible;
+    contactStage.setAttribute('aria-hidden', String(!contactAccessible));
+    contactStage.inert = !contactAccessible;
   };
 
   const syncActiveSection = (
@@ -283,17 +292,20 @@ export function createScrollIdentity(root) {
     educationProgress = 0,
     skillsProgress = 0,
     projectsProgress = 0,
+    contactProgress = 0,
   ) => {
     const nextSection =
-      projectsProgress > 0.001
-        ? 'projects'
-        : skillsProgress >= SKILLS_ACTIVE_THRESHOLD
-          ? 'skills'
-          : educationProgress >= EDUCATION_ACTIVE_THRESHOLD
-            ? 'education'
-            : identityProgress >= ACTIVE_ABOUT_THRESHOLD
-              ? 'about'
-              : 'home';
+      contactProgress > 0.3
+        ? 'contact'
+        : projectsProgress > 0.001
+          ? 'projects'
+          : skillsProgress >= SKILLS_ACTIVE_THRESHOLD
+            ? 'skills'
+            : educationProgress >= EDUCATION_ACTIVE_THRESHOLD
+              ? 'education'
+              : identityProgress >= ACTIVE_ABOUT_THRESHOLD
+                ? 'about'
+                : 'home';
     if (nextSection === activeSection) return;
     activeSection = nextSection;
     window.dispatchEvent(
@@ -484,21 +496,27 @@ export function createScrollIdentity(root) {
       return;
     }
     const targetOffset =
-      id === 'projects'
+      id === 'contact'
         ? identityDistance +
           educationDistance +
           skillsDistance +
-          projectsDistance *
-            (projectsSequence.getAnchor('build') / projectsSequence.total)
-        : id === 'skills'
+          projectsDistance +
+          contactDistance
+        : id === 'projects'
           ? identityDistance +
             educationDistance +
-            skillsDistance * Math.min(1, SKILLS_INTRO_END + 0.02)
-          : id === 'education'
-            ? identityDistance + educationDistance * EDUCATION_INTRO_END
-            : id === 'about'
-              ? identityDistance * IDENTITY_HANDOFF
-              : 0;
+            skillsDistance +
+            projectsDistance *
+              (projectsSequence.getAnchor('build') / projectsSequence.total)
+          : id === 'skills'
+            ? identityDistance +
+              educationDistance +
+              skillsDistance * Math.min(1, SKILLS_INTRO_END + 0.02)
+            : id === 'education'
+              ? identityDistance + educationDistance * EDUCATION_INTRO_END
+              : id === 'about'
+                ? identityDistance * IDENTITY_HANDOFF
+                : 0;
     window.scrollTo({
       top: trigger.start + targetOffset,
       behavior: 'smooth',
@@ -511,7 +529,8 @@ export function createScrollIdentity(root) {
       event.detail?.id === 'about' ||
       event.detail?.id === 'education' ||
       event.detail?.id === 'skills' ||
-      event.detail?.id === 'projects'
+      event.detail?.id === 'projects' ||
+      event.detail?.id === 'contact'
     ) {
       navigateToSection(event.detail.id);
     }
@@ -533,8 +552,13 @@ export function createScrollIdentity(root) {
     root,
   });
   const projectsSequence = createProjectsSequence(root);
+  const contactSequence = createContactSequence(root);
   const onProjectsNavigation = (event) => {
     if (!trigger) return;
+    if (event.detail?.destination === 'end') {
+      navigateToSection('contact');
+      return;
+    }
     const target =
       trigger.start +
       identityDistance +
@@ -550,12 +574,18 @@ export function createScrollIdentity(root) {
     educationDistance = educationSequence.getScrollDistance();
     skillsDistance = skillsSequence.getScrollDistance();
     projectsDistance = projectsSequence.getDistance();
+    contactDistance = contactSequence.getDistance();
     totalDistance =
-      identityDistance + educationDistance + skillsDistance + projectsDistance;
+      identityDistance +
+      educationDistance +
+      skillsDistance +
+      projectsDistance +
+      contactDistance;
     root.dataset.scrollDistance = Math.round(identityDistance).toString();
     root.dataset.educationScrollDistance = Math.round(educationDistance).toString();
     root.dataset.skillsScrollDistance = Math.round(skillsDistance).toString();
     root.dataset.projectsScrollDistance = Math.round(projectsDistance).toString();
+    root.dataset.contactScrollDistance = Math.round(contactDistance).toString();
     root.dataset.masterScrollDistance = Math.round(totalDistance).toString();
   };
 
@@ -585,29 +615,52 @@ export function createScrollIdentity(root) {
                 projectsDistance,
             )
           : 0,
+      contact:
+        contactDistance > 0
+          ? gsap.utils.clamp(
+              0,
+              1,
+              (offset -
+                identityDistance -
+                educationDistance -
+                skillsDistance -
+                projectsDistance) /
+                contactDistance,
+            )
+          : 0,
     };
   };
 
-  const applyScrollState = ({ education, identity, skills, projects = 0 }) => {
+  const applyScrollState = ({
+    education,
+    identity,
+    skills,
+    projects = 0,
+    contact = 0,
+  }) => {
     if (projects > 0.0001) {
       timeline.progress(identity, true);
       onProgress(identity);
       educationSequence.setProgress(education);
       skillsSequence.setProgress(skills);
       projectsSequence.setProgress(projects);
+      contactSequence.setProgress(contact);
     } else if (skills > 0.0001) {
+      contactSequence.resetBoundary();
       projectsSequence.resetBoundary();
       timeline.progress(identity, true);
       onProgress(identity);
       educationSequence.setProgress(education);
       skillsSequence.setProgress(skills);
     } else if (education > 0.0001) {
+      contactSequence.resetBoundary();
       projectsSequence.resetBoundary();
       skillsSequence.resetBoundary();
       timeline.progress(identity, true);
       onProgress(identity);
       educationSequence.setProgress(education);
     } else {
+      contactSequence.resetBoundary();
       projectsSequence.resetBoundary();
       skillsSequence.resetBoundary();
       educationSequence.resetBoundary();
@@ -630,12 +683,13 @@ export function createScrollIdentity(root) {
         ? (identity * identityDistance +
             education * educationDistance +
             skills * skillsDistance +
-            projects * projectsDistance) /
+            projects * projectsDistance +
+            contact * contactDistance) /
           totalDistance
         : 0
     ).toFixed(3);
-    syncSceneAccessibility(identity, education, skills, projects);
-    syncActiveSection(identity, education, skills, projects);
+    syncSceneAccessibility(identity, education, skills, projects, contact);
+    syncActiveSection(identity, education, skills, projects, contact);
   };
 
   if (reducedMotion) {
@@ -643,6 +697,7 @@ export function createScrollIdentity(root) {
     educationSequence.applyReduced();
     skillsSequence.applyReduced();
     projectsSequence.applyReduced();
+    contactSequence.applyReduced();
     about.setAttribute('aria-hidden', 'false');
     about.inert = false;
     educationStage.setAttribute('aria-hidden', 'false');
@@ -651,13 +706,17 @@ export function createScrollIdentity(root) {
     skillsStage.inert = false;
     projectsStage.setAttribute('aria-hidden', 'false');
     projectsStage.inert = false;
+    contactStage.setAttribute('aria-hidden', 'false');
+    contactStage.inert = false;
     root.dataset.educationScrollDistance = '0';
     root.dataset.skillsScrollDistance = '0';
     root.dataset.projectsScrollDistance = '0';
+    root.dataset.contactScrollDistance = '0';
     root.dataset.masterScrollDistance = '0';
     root.dataset.masterScrollProgress = '0.000';
   } else {
     buildTimeline();
+    contactSequence.measure();
     measureScrollDistances();
     trigger = ScrollTrigger.create({
       anticipatePin: 1,
@@ -669,12 +728,14 @@ export function createScrollIdentity(root) {
         educationSequence.resetBoundary();
         skillsSequence.resetBoundary();
         projectsSequence.resetBoundary();
+        contactSequence.resetBoundary();
         clearIdentityTransforms();
         measure();
         timeline.invalidate();
         educationSequence.rebuild();
         skillsSequence.rebuild();
         projectsSequence.rebuild?.();
+        contactSequence.measure();
         measureScrollDistances();
       },
       onRefresh: (self) => {
@@ -685,10 +746,12 @@ export function createScrollIdentity(root) {
         const skillsRestoredScroll =
           restoredScroll +
           refreshState.skills * skillsDistance +
-          (refreshState.projects ?? 0) * projectsDistance;
+          (refreshState.projects ?? 0) * projectsDistance +
+          (refreshState.contact ?? 0) * contactDistance;
         if (Math.abs(self.scroll() - skillsRestoredScroll) > 1)
           self.scroll(skillsRestoredScroll);
         applyScrollState(refreshState);
+        contactSequence.measure();
         resizeState = null;
         root.dataset.scrollStart = Math.round(self.start).toString();
         measureScrollDistances();
@@ -716,7 +779,7 @@ export function createScrollIdentity(root) {
 
     const preservedState = trigger
       ? readScrollState(trigger)
-      : { education: 0, identity: 0, skills: 0 };
+      : { education: 0, identity: 0, skills: 0, projects: 0, contact: 0 };
     window.cancelAnimationFrame(contentFrame);
     contentFrame = window.requestAnimationFrame(() => {
       timeline.progress(0, true);
@@ -742,7 +805,7 @@ export function createScrollIdentity(root) {
 
     const preservedState = trigger
       ? readScrollState(trigger)
-      : { education: 0, identity: 0, skills: 0 };
+      : { education: 0, identity: 0, skills: 0, projects: 0, contact: 0 };
     window.cancelAnimationFrame(contentFrame);
     contentFrame = window.requestAnimationFrame(() => {
       educationSequence.rebuild();
@@ -767,7 +830,7 @@ export function createScrollIdentity(root) {
     }
     const preservedState = trigger
       ? readScrollState(trigger)
-      : { education: 0, identity: 0, skills: 0 };
+      : { education: 0, identity: 0, skills: 0, projects: 0, contact: 0 };
     window.cancelAnimationFrame(contentFrame);
     contentFrame = window.requestAnimationFrame(() => {
       skillsSequence.rebuild();
@@ -809,9 +872,12 @@ export function createScrollIdentity(root) {
     if (reducedMotion) return;
     resizeState = trigger
       ? readScrollState(trigger)
-      : { education: 0, identity: 0, skills: 0 };
+      : { education: 0, identity: 0, skills: 0, projects: 0, contact: 0 };
+    window.clearTimeout(resizeTimer);
     window.cancelAnimationFrame(resizeFrame);
-    resizeFrame = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    resizeTimer = window.setTimeout(() => {
+      resizeFrame = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    }, 160);
   };
   window.visualViewport?.addEventListener('resize', onResize, { passive: true });
 
@@ -825,12 +891,14 @@ export function createScrollIdentity(root) {
       educationObserver.disconnect();
       skillsObserver.disconnect();
       window.cancelAnimationFrame(resizeFrame);
+      window.clearTimeout(resizeTimer);
       window.cancelAnimationFrame(contentFrame);
       trigger?.kill();
       timeline?.kill();
       educationSequence.destroy();
       skillsSequence.destroy();
       projectsSequence.destroy();
+      contactSequence.destroy();
       cueRevealTween?.kill();
       destination.setAttribute('aria-hidden', 'true');
       wordmark.removeAttribute('aria-hidden');

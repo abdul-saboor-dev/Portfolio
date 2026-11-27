@@ -298,7 +298,7 @@ function ProjectsSection({ projects, creativeWork, copy }) {
               <ChapterControls kind="design" total={creativeWork.length + 1} />
             </div>
           </div>
-          <ChapterContinue kind="design" disabled />
+          <ChapterContinue kind="design" />
         </section>
       </div>
       <div className="projects__reduced">
