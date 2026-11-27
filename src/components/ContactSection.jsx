@@ -80,12 +80,12 @@ export default function ContactSection({ contact }) {
       </div>
       <CrowdCanvas />
       <footer className="contact__footer">
-        <span className="contact__signature" aria-label="Abdul Saboor">
+        <span className="contact__signature" aria-hidden="true">
           AS
         </span>
         <span>© {new Date().getFullYear()} Abdul Saboor.</span>
         <button type="button" onClick={goHome}>
-          Back to top ↑
+          Back to top <span aria-hidden="true">↑</span>
         </button>
         <span className="contact__credits">
           Animation:{' '}

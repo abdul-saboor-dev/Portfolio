@@ -1,0 +1,217 @@
+import { expect, test } from '@playwright/test';
+
+async function ready(page) {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
+  );
+  return page.locator('.kinetic-hero').evaluate((root) => ({
+    start: Number(root.dataset.scrollStart),
+    identity: Number(root.dataset.scrollDistance),
+    education: Number(root.dataset.educationScrollDistance),
+    skills: Number(root.dataset.skillsScrollDistance),
+    projects: Number(root.dataset.projectsScrollDistance),
+    contact: Number(root.dataset.contactScrollDistance),
+  }));
+}
+
+async function seekContact(page, metrics, fraction) {
+  const y =
+    metrics.start +
+    metrics.identity +
+    metrics.education +
+    metrics.skills +
+    metrics.projects +
+    metrics.contact * fraction;
+  await page.evaluate((target) => window.scrollTo(0, target), y);
+  await page.waitForTimeout(160);
+}
+
+test('Contact handoff is scroll-driven and reversible', async ({ page }) => {
+  const metrics = await ready(page);
+  await seekContact(page, metrics, 0.5);
+  if (page.viewportSize().width > 600) {
+    await page.screenshot({ path: 'test-results/contact-handoff-desktop.png' });
+  }
+  await expect(page.locator('.contact')).toHaveAttribute('data-contact-progress', /0\.5/);
+  const halfway = await page
+    .locator('.projects__scene')
+    .evaluate((el) => getComputedStyle(el).transform);
+  expect(halfway).not.toBe('none');
+  await seekContact(page, metrics, 0.9);
+  await expect(page.locator('.contact')).toHaveAttribute('aria-hidden', 'false');
+  await expect(
+    page.getByRole('heading', { name: 'GOOD IDEAS NEED PEOPLE.' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: /abdulsaboor9825211@gmail.com/ }),
+  ).toHaveAttribute('href', 'mailto:abdulsaboor9825211@gmail.com');
+  await seekContact(page, metrics, 0);
+  await expect(page.locator('.contact')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('.projects')).toHaveAttribute('aria-hidden', 'false');
+});
+
+test('Contact canvas is populated and its pause control works', async ({ page }) => {
+  const metrics = await ready(page);
+  await seekContact(page, metrics, 1);
+  const canvas = page.locator('.contact__crowd canvas');
+  await expect
+    .poll(async () =>
+      canvas.evaluate((el) => {
+        const ctx = el.getContext('2d');
+        const pixels = ctx.getImageData(0, 0, el.width, el.height).data;
+        for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) return true;
+        return false;
+      }),
+    )
+    .toBe(true);
+  await page.getByRole('button', { name: 'Pause crowd animation' }).click();
+  await expect(page.locator('.contact__crowd')).toHaveAttribute(
+    'data-crowd-state',
+    'paused',
+  );
+  await page.getByRole('button', { name: 'Resume crowd animation' }).click();
+  await expect(page.locator('.contact__crowd')).toHaveAttribute(
+    'data-crowd-state',
+    'ready',
+  );
+});
+
+test('Creative Continue reaches Contact and copy email confirms success', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const metrics = await ready(page);
+  await seekContact(page, metrics, 0);
+  await page.locator('.projects__chapter--design .projects__continue').click();
+  await expect(page.locator('.contact')).toHaveAttribute('aria-hidden', 'false', {
+    timeout: 10000,
+  });
+  await expect(page.locator('.contact')).toHaveAttribute(
+    'data-contact-progress',
+    '1.000',
+    { timeout: 12000 },
+  );
+  await page.getByRole('button', { name: 'Copy email' }).click();
+  await expect(page.getByRole('status')).toHaveText('Email address copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'abdulsaboor9825211@gmail.com',
+  );
+});
+
+test('Contact navigation, social links, and back to top work', async ({ page }) => {
+  await ready(page);
+  if (page.viewportSize().width <= 600) {
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await page
+      .getByRole('navigation', { name: 'Mobile portfolio sections' })
+      .getByRole('link', { name: /Contact/ })
+      .click();
+  } else {
+    await page
+      .getByRole('navigation', { name: 'Portfolio sections' })
+      .getByRole('link', { name: /Contact/ })
+      .click();
+  }
+  await expect(page.locator('.contact')).toHaveAttribute('aria-hidden', 'false', {
+    timeout: 10000,
+  });
+  await expect(page.locator('.contact__socials a')).toHaveCount(3);
+  await expect(page.locator('.contact')).toHaveAttribute(
+    'data-contact-progress',
+    '1.000',
+    { timeout: 12000 },
+  );
+  for (const link of await page.locator('.contact__socials a').all()) {
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /noopener/);
+  }
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator('.contact__footer')).toBeInViewport();
+  await page.getByRole('button', { name: 'Back to top' }).click();
+  await expect(page.locator('.kinetic-hero')).toHaveAttribute(
+    'data-identity-state',
+    'hero',
+    { timeout: 12000 },
+  );
+});
+
+test('Contact remains readable with reduced motion and has no horizontal overflow', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page);
+  await expect(page.locator('.contact')).toHaveAttribute('aria-hidden', 'false');
+  await expect(page.locator('.contact__crowd canvas')).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+  ).toBe(true);
+});
+
+test('Contact adapts to desktop, tablet, narrow mobile, and landscape', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium');
+  await ready(page);
+  for (const [width, height] of [
+    [1440, 900],
+    [768, 1024],
+    [390, 844],
+    [320, 568],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(500);
+    const metrics = await page.locator('.kinetic-hero').evaluate((root) => ({
+      start: Number(root.dataset.scrollStart),
+      identity: Number(root.dataset.scrollDistance),
+      education: Number(root.dataset.educationScrollDistance),
+      skills: Number(root.dataset.skillsScrollDistance),
+      projects: Number(root.dataset.projectsScrollDistance),
+      contact: Number(root.dataset.contactScrollDistance),
+    }));
+    await seekContact(page, metrics, 1);
+    const geometry = await page.evaluate(() => {
+      const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+      return {
+        headline: rect('.contact__editorial h2').toJSON(),
+        details: rect('.contact__details').toJSON(),
+        crowd: rect('.contact__crowd').toJSON(),
+        footer: rect('.contact__footer').toJSON(),
+        markLeft: rect('#glyph-a-01').left,
+        markTarget: Number(
+          document.querySelector('#glyph-a-01').dataset.monogramTargetLeft,
+        ),
+        tail: rect('.contact-tail').height,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    expect(
+      geometry.overflow,
+      `${width}x${height} horizontal overflow`,
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(geometry.markLeft - geometry.markTarget),
+      `${width}x${height} AS alignment`,
+    ).toBeLessThan(2);
+    expect(geometry.headline.left).toBeGreaterThanOrEqual(-1);
+    expect(geometry.headline.right).toBeLessThanOrEqual(width + 1);
+    if (width <= 900)
+      expect(geometry.crowd.top).toBeGreaterThanOrEqual(geometry.details.bottom - 1);
+    expect(geometry.tail).toBeGreaterThanOrEqual(0);
+    if ([1440, 390, 320, 844].includes(width)) {
+      await page.screenshot({ path: `test-results/contact-${width}x${height}.png` });
+    }
+    if (width === 320 || (width === 844 && height === 390)) {
+      await page.evaluate(() =>
+        window.scrollTo(0, document.documentElement.scrollHeight),
+      );
+      await page.waitForTimeout(120);
+      await expect(page.locator('.contact__footer')).toBeInViewport();
+      await page.screenshot({
+        path: `test-results/contact-${width}x${height}-footer.png`,
+      });
+    }
+  }
+});
