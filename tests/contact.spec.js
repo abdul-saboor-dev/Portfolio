@@ -156,6 +156,33 @@ test('Contact remains readable with reduced motion and has no horizontal overflo
   ).toBe(true);
 });
 
+test('crowd keeps walking at rest and while the mobile menu is open', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const metrics = await ready(page);
+  await seekContact(page, metrics, 1);
+  const canvas = page.locator('.contact__crowd canvas');
+  await expect(page.locator('.contact__crowd')).toHaveAttribute(
+    'data-crowd-playback',
+    'playing',
+  );
+  const changesAfter = async (milliseconds) => {
+    const initial = await canvas.evaluate((element) => element.toDataURL());
+    await page.waitForTimeout(milliseconds);
+    expect(await canvas.evaluate((element) => element.toDataURL())).not.toBe(initial);
+  };
+  await changesAfter(1000);
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await expect(page.locator('.hero-navigation__dialog')).toHaveAttribute(
+    'data-menu-state',
+    'open',
+  );
+  await changesAfter(1000);
+  await page.keyboard.press('Escape');
+});
+
 test('Contact adapts to desktop, tablet, narrow mobile, and landscape', async ({
   page,
 }, testInfo) => {
