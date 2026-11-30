@@ -8,7 +8,7 @@
   height: 100dvh;
   min-height: 0;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   visibility: hidden;
   background: var(--canvas);
 }
@@ -18,7 +18,11 @@
 }
 
 .contact__inner {
+  display: flex;
   width: min(100%, 1600px);
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: safe center;
   margin: 0 auto;
   padding: max(clamp(6rem, 10vw, 8.5rem), calc(env(safe-area-inset-top) + 5rem))
     max(clamp(1.5rem, 5vw, 6rem), env(safe-area-inset-right)) clamp(1.5rem, 4vh, 3rem)
@@ -173,13 +177,14 @@
   bottom: 0;
   left: 0;
   display: flex;
-  height: clamp(28px, 3.5dvh, 36px);
+  height: clamp(34px, 4dvh, 42px);
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 0 max(clamp(1.25rem, 5vw, 6rem), env(safe-area-inset-right));
-  color: var(--canvas);
-  background: var(--ink);
+  border-top: 5px solid var(--ink);
+  color: var(--ink);
+  background: var(--canvas);
   font-size: clamp(0.64rem, 0.8vw, 0.75rem);
 }
 
@@ -194,12 +199,28 @@
 }
 
 .contact__ground button:hover {
-  color: #d1d1cc;
+  color: var(--text-secondary);
 }
 
 .contact__ground button:focus-visible {
-  outline-color: var(--canvas);
+  outline-color: var(--ink);
   outline-offset: 2px;
+}
+
+.contact__ground button span {
+  display: inline-block;
+  animation: contact-arrow-bounce 1.6s ease-in-out infinite;
+}
+
+@keyframes contact-arrow-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
 }
 
 .contact a:focus-visible,
@@ -291,7 +312,7 @@
   }
 
   .contact__crowd-scene {
-    height: 34dvh;
+    height: 42dvh;
   }
 }
 
@@ -303,7 +324,7 @@
   }
 
   .contact__inner {
-    padding-top: max(4.25rem, calc(env(safe-area-inset-top) + 3.25rem));
+    padding-top: max(6.25rem, calc(env(safe-area-inset-top) + 5.25rem));
     padding-bottom: 0.25rem;
   }
 
@@ -323,6 +344,40 @@
 
   .contact__email {
     font-size: clamp(0.85rem, 1.4vw, 1.1rem);
+  }
+}
+
+@media (max-height: 450px) and (min-width: 601px) {
+  .contact__inner {
+    padding-top: max(4.5rem, calc(env(safe-area-inset-top) + 3.5rem));
+  }
+}
+
+@media (max-width: 600px) and (max-height: 700px) {
+  .contact__crowd-scene {
+    height: 34dvh;
+  }
+}
+
+@media (max-width: 359px) and (max-height: 650px) {
+  .contact__editorial h2 {
+    font-size: 3.7rem;
+  }
+
+  .contact__intro {
+    font-size: 0.88rem;
+  }
+
+  .contact__body {
+    gap: 1rem;
+  }
+
+  .contact__details {
+    gap: 0.75rem;
+  }
+
+  .contact__crowd-scene {
+    height: 28dvh;
   }
 }
 
@@ -346,5 +401,9 @@
   .contact__email span,
   .contact__socials span {
     transition: none;
+  }
+
+  .contact__ground button span {
+    animation: none;
   }
 }

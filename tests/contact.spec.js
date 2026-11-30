@@ -163,6 +163,11 @@ test('Contact remains readable with reduced motion and has no horizontal overflo
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
   ).toBe(true);
+  expect(
+    await page
+      .locator('.contact__ground button span')
+      .evaluate((arrow) => getComputedStyle(arrow).animationName),
+  ).toBe('none');
 });
 
 test('crowd keeps walking at rest and while the mobile menu is open', async ({
@@ -199,6 +204,7 @@ test('Contact adapts to desktop, tablet, narrow mobile, and landscape', async ({
   await ready(page);
   for (const [width, height] of [
     [1440, 900],
+    [1365, 635],
     [1366, 768],
     [768, 1024],
     [430, 932],
@@ -223,10 +229,21 @@ test('Contact adapts to desktop, tablet, narrow mobile, and landscape', async ({
       return {
         stage: rect('.contact').toJSON(),
         headline: rect('.contact__editorial h2').toJSON(),
+        indicator: rect('.contact__indicator').toJSON(),
+        introduction: rect('.contact__intro').toJSON(),
         details: rect('.contact__details').toJSON(),
         crowd: rect('.contact__crowd').toJSON(),
         ground: rect('.contact__ground').toJSON(),
+        groundBackground: getComputedStyle(document.querySelector('.contact__ground'))
+          .backgroundColor,
+        groundBorder: parseFloat(
+          getComputedStyle(document.querySelector('.contact__ground')).borderTopWidth,
+        ),
+        arrowAnimation: getComputedStyle(
+          document.querySelector('.contact__ground button span'),
+        ).animationName,
         markLeft: rect('#glyph-a-01').left,
+        markBottom: Math.max(rect('#glyph-a-01').bottom, rect('#glyph-s-01').bottom),
         markOpacity: getComputedStyle(document.querySelector('#glyph-a-01')).opacity,
         markTarget: Number(
           document.querySelector('#glyph-a-01').dataset.monogramTargetLeft,
@@ -245,12 +262,23 @@ test('Contact adapts to desktop, tablet, narrow mobile, and landscape', async ({
     expect(Number(geometry.markOpacity)).toBeGreaterThan(0.9);
     expect(geometry.headline.left).toBeGreaterThanOrEqual(-1);
     expect(geometry.headline.right).toBeLessThanOrEqual(width + 1);
-    if (width <= 900)
-      expect(geometry.crowd.top).toBeGreaterThanOrEqual(geometry.details.bottom - 1);
+    expect(
+      geometry.indicator.top,
+      `${width}x${height} header clearance`,
+    ).toBeGreaterThanOrEqual(geometry.markBottom + 8);
+    expect(
+      geometry.crowd.top,
+      `${width}x${height} content clearance`,
+    ).toBeGreaterThanOrEqual(
+      Math.max(geometry.details.bottom, geometry.introduction.bottom) - 1,
+    );
+    expect(geometry.groundBackground).toBe('rgb(245, 245, 242)');
+    expect(geometry.groundBorder).toBeGreaterThanOrEqual(4);
+    expect(geometry.arrowAnimation).toBe('contact-arrow-bounce');
     expect(Math.abs(geometry.stage.height - height)).toBeLessThanOrEqual(2);
     expect(Math.abs(geometry.crowd.bottom - height)).toBeLessThanOrEqual(2);
     expect(Math.abs(geometry.ground.bottom - height)).toBeLessThanOrEqual(2);
-    if ([1440, 390, 320, 844].includes(width)) {
+    if ([1440, 1365, 390, 320, 844].includes(width)) {
       await page.screenshot({ path: `test-results/contact-${width}x${height}.png` });
     }
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
