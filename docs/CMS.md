@@ -48,3 +48,7 @@ The existing `npm run skills:import -- --catalog <path>` workflow prepares the s
 `npm run verify` checks lint, formatting, content contracts, identity, Studio and frontend builds, and browser behavior. Local automated tests cover asset limits, preview-session tampering, fallback behavior, and a mocked draft content refresh. They cannot prove that a real Sanity project has working permissions, upload, Presentation handshake, release perspectives, or production cookie behavior.
 
 After project credentials and a preview deployment exist, verify: sign in as an editor, upload each supported asset type, reject an invalid asset, edit draft text and an image from Presentation, change visibility/order, test desktop and mobile layout, publish, confirm public content changes, then unpublish and confirm fallback or hidden behavior. Verify the preview cookie in the actual HTTPS iframe host and confirm network responses are uncached and no read token appears in browser requests or bundles.
+
+## Dependency advisory status
+
+On November 30, 2026, `npm audit --omit=dev` reports 15 moderate and two high advisories. The high findings are in transitive `js-yaml` and `smol-toml` dependencies; npm proposes a breaking Sanity 5 downgrade as its automatic fix. This phase does not apply an untested major downgrade. Review upstream Sanity dependency updates before production deployment.
