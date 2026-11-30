@@ -12,9 +12,11 @@ export function createContactSequence(root) {
   const inner = stage?.querySelector('.contact__inner');
   const headline = stage?.querySelector('h2');
   const details = stage?.querySelector('.contact__details');
-  const crowd = stage?.querySelector('.contact__crowd');
-  const tail = document.querySelector('.contact-tail');
-  if (!stage || !projects || !inner || !headline || !details || !crowd || !tail)
+  const crowd = stage?.querySelector('.contact__crowd-scene');
+  const outgoingControls = projects?.querySelectorAll(
+    '.projects__indicator, .projects__chapter--design .projects__controls, .projects__chapter--design .projects__continue',
+  );
+  if (!stage || !projects || !inner || !headline || !details || !crowd)
     return {
       setProgress() {},
       resetBoundary() {},
@@ -24,56 +26,65 @@ export function createContactSequence(root) {
       getDistance: () => 0,
     };
 
-  const measure = () => {
-    tail.style.setProperty(
-      '--contact-tail-height',
-      `${Math.max(0, stage.offsetHeight - root.clientHeight)}px`,
-    );
-  };
-  const sizeObserver = new ResizeObserver(measure);
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    sizeObserver.observe(stage);
+  const measure = () => {};
   const setProgress = (value) => {
     const progress = clamp(0, 1, value);
-    const travel = smooth(progress / 0.72);
+    const departure = smooth(progress / 0.62);
+    const projectVisibility = 1 - smooth((progress - 0.43) / 0.2);
+    const controlVisibility = 1 - smooth((progress - 0.06) / 0.2);
+    const arrival = smooth((progress - 0.32) / 0.44);
+    const crowdArrival = smooth((progress - 0.15) / 0.6);
+    const backdrop = smooth((progress - 0.45) / 0.34);
     const viewport = window.visualViewport?.height || window.innerHeight;
+    const viewportWidth = window.visualViewport?.width || window.innerWidth;
     gsap.set(projects, {
-      y: -viewport * 0.42 * travel,
-      scale: 1 - 0.15 * travel,
-      opacity: 1 - 0.6 * travel,
-      transformOrigin: '50% 30%',
+      x: viewportWidth * 0.15 * departure,
+      y: -viewport * 0.22 * departure,
+      z: -150 * departure,
+      rotationY: -7 * departure,
+      scale: 1 - 0.38 * departure,
+      opacity: projectVisibility,
+      transformOrigin: '50% 34%',
+      transformPerspective: 1400,
+      force3D: true,
     });
+    gsap.set(outgoingControls, { opacity: controlVisibility });
     gsap.set(stage, {
       autoAlpha: progress > 0.0001 ? 1 : 0,
-      clipPath: `inset(${(1 - travel) * 100}% 0 0 0)`,
-      y: viewport * 0.3 * (1 - travel),
+      backgroundColor: `rgba(245, 245, 242, ${backdrop})`,
+      pointerEvents: progress > 0.5 ? 'auto' : 'none',
     });
-    gsap.set(inner, { y: 50 * (1 - travel) });
-    gsap.set(headline, { y: 28 * (1 - travel) });
-    gsap.set(details, { y: 55 * (1 - travel) });
-    gsap.set(crowd, { y: 75 * (1 - travel) });
+    gsap.set(inner, {
+      y: viewport * 0.16 * (1 - arrival),
+      opacity: Math.sqrt(arrival),
+    });
+    gsap.set(headline, { y: 28 * (1 - arrival) });
+    gsap.set(details, { y: 42 * (1 - arrival) });
+    gsap.set(crowd, { y: viewport * 0.43 * (1 - crowdArrival) });
     stage.dataset.contactProgress = progress.toFixed(3);
+    stage.dataset.contactReveal = String(progress > 0.05);
     root.dataset.contactActive = String(progress > 0.98);
   };
   return {
     setProgress,
     measure,
     getDistance: () =>
-      Math.round((window.visualViewport?.height || window.innerHeight) * 1.45),
+      Math.round((window.visualViewport?.height || window.innerHeight) * 1.2),
     resetBoundary() {
       setProgress(0);
     },
     applyReduced() {
-      gsap.set([stage, projects, inner, headline, details, crowd], { clearProps: 'all' });
+      gsap.set([stage, projects, inner, headline, details, crowd, ...outgoingControls], {
+        clearProps: 'all',
+      });
       stage.inert = false;
       stage.setAttribute('aria-hidden', 'false');
-      tail.style.removeProperty('--contact-tail-height');
       root.dataset.contactActive = 'false';
     },
     destroy() {
-      sizeObserver.disconnect();
-      gsap.set([stage, projects, inner, headline, details, crowd], { clearProps: 'all' });
-      tail.style.removeProperty('--contact-tail-height');
+      gsap.set([stage, projects, inner, headline, details, crowd, ...outgoingControls], {
+        clearProps: 'all',
+      });
       delete root.dataset.contactActive;
     },
   };

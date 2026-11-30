@@ -7,6 +7,11 @@ import { gsap } from '../animation/gsap.js';
 // Skiper UI's free-use attribution is retained in README.md.
 const COLUMNS = 15;
 const ROWS = 7;
+// Keep the supplied sheet intact; omit its exaggerated multi-eye variants.
+const OMITTED_SPRITES = new Set([5, 16, 30, 31, 53, 58, 66, 67, 82, 84, 88, 89, 97, 100]);
+const SPRITES = Array.from({ length: COLUMNS * ROWS }, (_, index) => index).filter(
+  (index) => !OMITTED_SPRITES.has(index),
+);
 const random = (min, max) => min + Math.random() * (max - min);
 
 export default function CrowdCanvas() {
@@ -81,7 +86,7 @@ export default function CrowdCanvas() {
       const shouldRun =
         shouldAnimate &&
         inView &&
-        stage.getAttribute('aria-hidden') === 'false' &&
+        stage.dataset.contactReveal === 'true' &&
         !document.hidden;
       if (shouldRun === running) return;
       running = shouldRun;
@@ -127,14 +132,14 @@ export default function CrowdCanvas() {
       animating = false;
       if (!loaded) return;
 
-      const count = Math.min(105, Math.max(30, Math.round(width / 13)));
+      const count = Math.min(105, Math.max(36, Math.round(width / 11)));
       const cellWidth = image.naturalWidth / COLUMNS;
       const cellHeight = image.naturalHeight / ROWS;
       for (let index = 0; index < count; index += 1) {
-        const sprite = Math.floor(random(0, COLUMNS * ROWS));
+        const sprite = SPRITES[Math.floor(random(0, SPRITES.length))];
         const layer = index % 3;
         const depth = Math.min(1, [0.62, 0.8, 0.98][layer] + random(-0.055, 0.055));
-        const scale = Math.min((height / cellHeight) * 1.15, 1.75) * depth;
+        const scale = Math.min((height / cellHeight) * 1.35, 2.1) * depth;
         const personHeight = cellHeight * scale;
         const restingY = Math.max(4, height - personHeight + 14 + depth * height * 0.055);
         const person = {
@@ -173,7 +178,7 @@ export default function CrowdCanvas() {
     observer.observe(region);
     region.dataset.crowdPlayback = 'paused';
     const onStageVisibility = () => {
-      if (stage.getAttribute('aria-hidden') === 'false' && !requested) {
+      if (stage.dataset.contactReveal === 'true' && !requested) {
         requested = true;
         image.src = '/images/peeps/all-peeps.png';
       }
@@ -182,7 +187,7 @@ export default function CrowdCanvas() {
     const stageObserver = new MutationObserver(onStageVisibility);
     stageObserver.observe(stage, {
       attributes: true,
-      attributeFilter: ['aria-hidden'],
+      attributeFilter: ['data-contact-reveal'],
     });
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(region);

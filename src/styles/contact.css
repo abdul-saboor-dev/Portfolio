@@ -5,8 +5,8 @@
   left: 0;
   display: flex;
   width: 100%;
-  height: 100%;
-  min-height: 100%;
+  height: 100dvh;
+  min-height: 0;
   flex-direction: column;
   justify-content: space-between;
   visibility: hidden;
@@ -145,11 +145,17 @@
   text-transform: uppercase;
 }
 
-.contact__crowd {
+.contact__crowd-scene {
   position: relative;
   width: 100%;
-  height: clamp(190px, 33dvh, 330px);
-  flex: none;
+  height: clamp(220px, 42dvh, 420px);
+  min-height: 110px;
+  flex: 0 1 auto;
+}
+
+.contact__crowd {
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   pointer-events: none;
 }
@@ -160,57 +166,46 @@
   height: 100%;
 }
 
-.contact a:focus-visible,
-.contact button:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 4px;
-}
-
-.hero-navigation__contact-meta {
+.contact__ground {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
-  gap: 1rem;
+  height: clamp(28px, 3.5dvh, 36px);
   align-items: center;
-  color: var(--text-secondary);
-  font-size: 0.72rem;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 max(clamp(1.25rem, 5vw, 6rem), env(safe-area-inset-right));
+  color: var(--canvas);
+  background: var(--ink);
+  font-size: clamp(0.64rem, 0.8vw, 0.75rem);
 }
 
-.hero-navigation__contact-meta button {
-  padding: 0.2rem 0;
+.contact__ground button {
+  padding: 0.18rem 0;
   border: 0;
   border-bottom: 1px solid currentColor;
-  color: var(--ink);
+  color: inherit;
   background: none;
   font: inherit;
   cursor: pointer;
 }
 
-.hero-navigation__contact-meta button:focus-visible {
+.contact__ground button:hover {
+  color: #d1d1cc;
+}
+
+.contact__ground button:focus-visible {
+  outline-color: var(--canvas);
+  outline-offset: 2px;
+}
+
+.contact a:focus-visible,
+.contact button:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 4px;
-}
-
-.hero-navigation__contact-meta--desktop {
-  position: absolute;
-  top: 3.25rem;
-  right: 0;
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.kinetic-hero[data-contact-active='true'] .hero-navigation__contact-meta--desktop {
-  visibility: visible;
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.hero-navigation__contact-meta--mobile {
-  display: none;
-}
-
-.contact-tail {
-  height: var(--contact-tail-height, 0px);
-  pointer-events: none;
 }
 
 .kinetic-hero[data-contact-active='true'] {
@@ -222,25 +217,6 @@
 }
 
 @media (max-width: 900px) {
-  .hero-navigation__contact-meta--desktop {
-    display: none;
-  }
-
-  .hero-navigation__contact-meta--mobile {
-    display: flex;
-    align-self: end;
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-
-  .hero-navigation__panel:has(.hero-navigation__contact-meta--mobile) {
-    grid-template-rows: auto 1fr auto;
-  }
-
-  .contact {
-    height: auto;
-  }
-
   .contact__body {
     grid-template-columns: 1fr;
     gap: clamp(1.5rem, 4vh, 2.5rem);
@@ -283,14 +259,80 @@
     font-size: clamp(1rem, 4.3vw, 1.3rem);
   }
 
-  .contact__crowd {
-    height: clamp(170px, 30dvh, 260px);
+  .contact__crowd-scene {
+    height: 40dvh;
+  }
+
+  .contact__ground {
+    padding-inline: max(1.25rem, env(safe-area-inset-left));
   }
 }
 
-@media (max-height: 760px) {
-  .contact {
-    height: auto;
+@media (max-height: 650px) {
+  .contact__inner {
+    padding-top: max(4.5rem, calc(env(safe-area-inset-top) + 3.5rem));
+    padding-bottom: 0.75rem;
+  }
+
+  .contact__indicator {
+    margin-bottom: 0.75rem;
+  }
+
+  .contact__editorial h2 {
+    font-size: clamp(3.5rem, 12vw, 5rem);
+  }
+
+  .contact__intro {
+    margin-top: 0.65rem;
+  }
+
+  .contact__details {
+    gap: 0.75rem;
+  }
+
+  .contact__crowd-scene {
+    height: 34dvh;
+  }
+}
+
+@media (max-height: 650px) and (min-width: 601px) {
+  .contact__body {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .contact__inner {
+    padding-top: max(4.25rem, calc(env(safe-area-inset-top) + 3.25rem));
+    padding-bottom: 0.25rem;
+  }
+
+  .contact__editorial h2 {
+    font-size: clamp(2.8rem, 8vh, 4rem);
+  }
+
+  .contact__intro {
+    max-width: 36ch;
+    font-size: 0.82rem;
+    line-height: 1.3;
+  }
+
+  .contact__details {
+    gap: 0.7rem;
+  }
+
+  .contact__email {
+    font-size: clamp(0.85rem, 1.4vw, 1.1rem);
+  }
+}
+
+@media (min-width: 360px) and (max-width: 600px) and (min-height: 700px) {
+  .contact__inner {
+    padding-top: max(6.5rem, calc(env(safe-area-inset-top) + 5rem));
+  }
+
+  .contact__body {
+    gap: 2.6rem;
   }
 }
 

@@ -29,6 +29,10 @@ async function seekContact(page, metrics, fraction) {
 
 test('Contact handoff is scroll-driven and reversible', async ({ page }) => {
   const metrics = await ready(page);
+  await seekContact(page, metrics, 0.4);
+  await expect(
+    page.locator('.hero-navigation__desktop a[href="#projects"]'),
+  ).toHaveAttribute('aria-current', 'page');
   await seekContact(page, metrics, 0.5);
   if (page.viewportSize().width > 600) {
     await page.screenshot({ path: 'test-results/contact-handoff-desktop.png' });
@@ -38,6 +42,10 @@ test('Contact handoff is scroll-driven and reversible', async ({ page }) => {
     .locator('.projects__scene')
     .evaluate((el) => getComputedStyle(el).transform);
   expect(halfway).not.toBe('none');
+  await seekContact(page, metrics, 0.8);
+  await expect(
+    page.locator('.hero-navigation__desktop a[href="#contact"]'),
+  ).toHaveAttribute('aria-current', 'page');
   await seekContact(page, metrics, 0.9);
   await expect(page.locator('.contact')).toHaveAttribute('aria-hidden', 'false');
   await expect(
@@ -134,6 +142,9 @@ test('Contact navigation, social links, and back to top work', async ({ page }) 
     await expect(link).toHaveAttribute('rel', /noopener/);
   }
   await expect(page.locator('.contact__footer')).toHaveCount(0);
+  await expect(page.locator('.contact__ground')).toContainText(
+    `© ${new Date().getFullYear()} Abdul Saboor.`,
+  );
   if (page.viewportSize().width <= 600)
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Back to top' }).click();
@@ -190,8 +201,11 @@ test('Contact adapts to desktop, tablet, narrow mobile, and landscape', async ({
   await ready(page);
   for (const [width, height] of [
     [1440, 900],
+    [1366, 768],
     [768, 1024],
+    [430, 932],
     [390, 844],
+    [375, 667],
     [320, 568],
     [844, 390],
   ]) {
@@ -209,14 +223,16 @@ test('Contact adapts to desktop, tablet, narrow mobile, and landscape', async ({
     const geometry = await page.evaluate(() => {
       const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
       return {
+        stage: rect('.contact').toJSON(),
         headline: rect('.contact__editorial h2').toJSON(),
         details: rect('.contact__details').toJSON(),
         crowd: rect('.contact__crowd').toJSON(),
+        ground: rect('.contact__ground').toJSON(),
         markLeft: rect('#glyph-a-01').left,
+        markOpacity: getComputedStyle(document.querySelector('#glyph-a-01')).opacity,
         markTarget: Number(
           document.querySelector('#glyph-a-01').dataset.monogramTargetLeft,
         ),
-        tail: rect('.contact-tail').height,
         overflow: document.documentElement.scrollWidth - innerWidth,
       };
     });
@@ -228,27 +244,27 @@ test('Contact adapts to desktop, tablet, narrow mobile, and landscape', async ({
       Math.abs(geometry.markLeft - geometry.markTarget),
       `${width}x${height} AS alignment`,
     ).toBeLessThan(2);
+    expect(Number(geometry.markOpacity)).toBeGreaterThan(0.9);
     expect(geometry.headline.left).toBeGreaterThanOrEqual(-1);
     expect(geometry.headline.right).toBeLessThanOrEqual(width + 1);
     if (width <= 900)
       expect(geometry.crowd.top).toBeGreaterThanOrEqual(geometry.details.bottom - 1);
-    expect(geometry.tail).toBeGreaterThanOrEqual(0);
-    if (width > 900 && height > 760) {
-      expect(geometry.tail).toBeLessThanOrEqual(1);
-      expect(Math.abs(geometry.crowd.bottom - height)).toBeLessThanOrEqual(2);
-    }
+    expect(Math.abs(geometry.stage.height - height)).toBeLessThanOrEqual(2);
+    expect(Math.abs(geometry.crowd.bottom - height)).toBeLessThanOrEqual(2);
+    expect(Math.abs(geometry.ground.bottom - height)).toBeLessThanOrEqual(2);
     if ([1440, 390, 320, 844].includes(width)) {
       await page.screenshot({ path: `test-results/contact-${width}x${height}.png` });
     }
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(120);
+    const groundBottom = await page
+      .locator('.contact__ground')
+      .evaluate((el) => el.getBoundingClientRect().bottom);
+    expect(
+      Math.abs(groundBottom - height),
+      `${width}x${height} final edge`,
+    ).toBeLessThanOrEqual(2);
     if (width === 320 || (width === 844 && height === 390)) {
-      await page.evaluate(() =>
-        window.scrollTo(0, document.documentElement.scrollHeight),
-      );
-      await page.waitForTimeout(120);
-      const crowdBottom = await page
-        .locator('.contact__crowd')
-        .evaluate((el) => el.getBoundingClientRect().bottom);
-      expect(Math.abs(crowdBottom - height)).toBeLessThanOrEqual(2);
       await page.screenshot({
         path: `test-results/contact-${width}x${height}-bottom.png`,
       });

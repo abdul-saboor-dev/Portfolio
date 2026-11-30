@@ -265,7 +265,7 @@ export function createScrollIdentity(root) {
     projectsProgress = 0,
     contactProgress = 0,
   ) => {
-    const contactAccessible = contactProgress > 0.3;
+    const contactAccessible = contactProgress > 0.5;
     const projectsAccessible = projectsProgress > 0.001 && !contactAccessible;
     const skillsAccessible = skillsProgress > 0.12 && !projectsAccessible;
     const educationAccessible =
@@ -295,7 +295,7 @@ export function createScrollIdentity(root) {
     contactProgress = 0,
   ) => {
     const nextSection =
-      contactProgress > 0.3
+      contactProgress > 0.68
         ? 'contact'
         : projectsProgress > 0.001
           ? 'projects'

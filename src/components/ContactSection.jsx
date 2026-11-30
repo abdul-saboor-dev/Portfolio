@@ -74,7 +74,24 @@ export default function ContactSection({ contact }) {
           </div>
         </div>
       </div>
-      <CrowdCanvas />
+      <div className="contact__crowd-scene">
+        <CrowdCanvas />
+        <div className="contact__ground">
+          <span>© {new Date().getFullYear()} Abdul Saboor.</span>
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent('kinetic:navigate-section', {
+                  detail: { id: 'home' },
+                }),
+              )
+            }
+          >
+            Back to top <span aria-hidden="true">↑</span>
+          </button>
+        </div>
+      </div>
     </section>
   );
 }
