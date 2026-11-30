@@ -28,6 +28,8 @@ const readVerticalScrollMetrics = (page) =>
     scrollDistance: Number(
       document.querySelector('.kinetic-hero')?.dataset.masterScrollDistance,
     ),
+    contactTailHeight:
+      document.querySelector('.contact-tail')?.getBoundingClientRect().height ?? 0,
   }));
 
 test('boots the React development shell without runtime errors', async ({ page }) => {
@@ -88,7 +90,11 @@ test('keeps the entrance to one viewport and allows accessible settled flow', as
 
     expect(settledCheckpoint.maximumScroll).toBeGreaterThan(0);
     expect(
-      Math.abs(settledCheckpoint.maximumScroll - settledCheckpoint.scrollDistance),
+      Math.abs(
+        settledCheckpoint.maximumScroll -
+          settledCheckpoint.scrollDistance -
+          settledCheckpoint.contactTailHeight,
+      ),
     ).toBeLessThanOrEqual(2);
     expect(settledCheckpoint.htmlOverflowY).not.toMatch(/hidden|clip/);
     expect(settledCheckpoint.bodyOverflowY).not.toMatch(/hidden|clip/);

@@ -875,7 +875,9 @@ export function createScrollIdentity(root) {
       : { education: 0, identity: 0, skills: 0, projects: 0, contact: 0 };
     window.clearTimeout(resizeTimer);
     window.cancelAnimationFrame(resizeFrame);
+    resizeFrame = window.requestAnimationFrame(() => ScrollTrigger.refresh());
     resizeTimer = window.setTimeout(() => {
+      resizeState = trigger ? readScrollState(trigger) : resizeState;
       resizeFrame = window.requestAnimationFrame(() => ScrollTrigger.refresh());
     }, 160);
   };

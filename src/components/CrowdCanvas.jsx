@@ -20,11 +20,13 @@ export default function CrowdCanvas() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const region = regionRef.current;
+    const stage = region?.closest('.contact');
     const context = canvas?.getContext('2d');
-    if (!canvas || !region || !context) return undefined;
+    if (!canvas || !region || !stage || !context) return undefined;
 
     let disposed = false;
     let loaded = false;
+    let requested = false;
     let inView = false;
     let running = false;
     let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -63,9 +65,16 @@ export default function CrowdCanvas() {
     };
 
     const syncPlayback = () => {
-      const shouldRun = loaded && inView && !document.hidden && !pausedByUser && !reduced;
+      const shouldRun =
+        loaded &&
+        inView &&
+        stage.getAttribute('aria-hidden') === 'false' &&
+        !document.hidden &&
+        !pausedByUser &&
+        !reduced;
       if (shouldRun === running) return;
       running = shouldRun;
+      region.dataset.crowdPlayback = running ? 'playing' : 'paused';
       for (const person of people) {
         if (running) person.walk?.resume();
         else person.walk?.pause();
@@ -161,6 +170,19 @@ export default function CrowdCanvas() {
       { threshold: 0.01 },
     );
     observer.observe(region);
+    region.dataset.crowdPlayback = 'paused';
+    const onStageVisibility = () => {
+      if (stage.getAttribute('aria-hidden') === 'false' && !requested) {
+        requested = true;
+        image.src = '/images/peeps/all-peeps.png';
+      }
+      syncPlayback();
+    };
+    const stageObserver = new MutationObserver(onStageVisibility);
+    stageObserver.observe(stage, {
+      attributes: true,
+      attributeFilter: ['aria-hidden'],
+    });
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(region);
     const onVisibility = () => syncPlayback();
@@ -184,7 +206,7 @@ export default function CrowdCanvas() {
     image.onerror = () => {
       if (!disposed) setFailed(true);
     };
-    image.src = '/images/peeps/all-peeps.png';
+    onStageVisibility();
 
     return () => {
       disposed = true;
@@ -192,6 +214,7 @@ export default function CrowdCanvas() {
       image.onerror = null;
       motionRef.current = null;
       observer.disconnect();
+      stageObserver.disconnect();
       resizeObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       motionQuery.removeEventListener('change', onMotion);

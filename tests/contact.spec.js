@@ -53,6 +53,10 @@ test('Contact handoff is scroll-driven and reversible', async ({ page }) => {
 
 test('Contact canvas is populated and its pause control works', async ({ page }) => {
   const metrics = await ready(page);
+  await expect(page.locator('.contact__crowd')).toHaveAttribute(
+    'data-crowd-playback',
+    'paused',
+  );
   await seekContact(page, metrics, 1);
   const canvas = page.locator('.contact__crowd canvas');
   await expect
@@ -65,15 +69,28 @@ test('Contact canvas is populated and its pause control works', async ({ page })
       }),
     )
     .toBe(true);
+  await expect(page.locator('.contact__crowd')).toHaveAttribute(
+    'data-crowd-playback',
+    'playing',
+  );
   await page.getByRole('button', { name: 'Pause crowd animation' }).click();
   await expect(page.locator('.contact__crowd')).toHaveAttribute(
     'data-crowd-state',
+    'paused',
+  );
+  await expect(page.locator('.contact__crowd')).toHaveAttribute(
+    'data-crowd-playback',
     'paused',
   );
   await page.getByRole('button', { name: 'Resume crowd animation' }).click();
   await expect(page.locator('.contact__crowd')).toHaveAttribute(
     'data-crowd-state',
     'ready',
+  );
+  await seekContact(page, metrics, 0);
+  await expect(page.locator('.contact__crowd')).toHaveAttribute(
+    'data-crowd-playback',
+    'paused',
   );
 });
 
