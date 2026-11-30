@@ -297,6 +297,10 @@ export function createProjectsSequence(root) {
     },
     getDistance: () =>
       Math.round((window.visualViewport?.height || window.innerHeight) * total * 0.83),
+    getRecordAnchor: (kind, index) =>
+      kind === 'project'
+        ? buildStart + clamp(0, buildCount, index)
+        : designStart + clamp(0, artCount, index),
     getAnchor: (destination) => {
       const u = progress * total;
       const p = clamp(0, buildCount, u - buildStart);

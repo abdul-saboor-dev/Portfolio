@@ -2,6 +2,8 @@ import { getAsMonogramLayout } from '../identity/asMonogram.js';
 import {
   createEducationSequence,
   EDUCATION_ACTIVE_THRESHOLD,
+  EDUCATION_CAROUSEL_END,
+  EDUCATION_CAROUSEL_START,
   EDUCATION_INTRO_END,
 } from './educationSequence.js';
 import { gsap, ScrollTrigger } from './gsap.js';
@@ -568,6 +570,44 @@ export function createScrollIdentity(root) {
         (projectsSequence.getAnchor(event.detail?.destination) / projectsSequence.total);
     window.scrollTo({ top: target, behavior: 'smooth' });
   };
+  const onPreviewNavigation = (event) => {
+    const { type, id } = event.detail || {};
+    if (!id || !trigger) return;
+    if (type === 'education') {
+      const records = [...root.querySelectorAll('[data-education-record]')];
+      const index = records.findIndex(
+        (item) => item.dataset.recordId?.replace(/^drafts\./, '') === id,
+      );
+      if (index < 0) return;
+      const fraction = records.length > 1 ? index / (records.length - 1) : 0;
+      const sceneProgress =
+        EDUCATION_CAROUSEL_START +
+        (EDUCATION_CAROUSEL_END - EDUCATION_CAROUSEL_START) * fraction;
+      window.scrollTo({
+        top: trigger.start + identityDistance + educationDistance * sceneProgress,
+      });
+      return;
+    }
+    if (type === 'project' || type === 'creativeWork') {
+      const selector = type === 'project' ? '[data-project-card]' : '[data-artwork]';
+      const cards = [...root.querySelectorAll(selector)];
+      const index = cards.findIndex(
+        (item) => item.dataset.recordId?.replace(/^drafts\./, '') === id,
+      );
+      if (index < 0) return;
+      const anchor = projectsSequence.getRecordAnchor(type, index);
+      window.scrollTo({
+        top:
+          trigger.start +
+          identityDistance +
+          educationDistance +
+          skillsDistance +
+          projectsDistance * (anchor / projectsSequence.total),
+      });
+      return;
+    }
+    if (type === 'skill') navigateToSection('skills');
+  };
 
   const measureScrollDistances = () => {
     identityDistance = getIdentityScrollDistance();
@@ -767,6 +807,7 @@ export function createScrollIdentity(root) {
 
   window.addEventListener('kinetic:navigate-section', onNavigationRequest);
   window.addEventListener('kinetic:projects-navigate', onProjectsNavigation);
+  window.addEventListener('kinetic:preview-navigate', onPreviewNavigation);
   cue.addEventListener('click', onCueClick);
 
   const contentObserver = new MutationObserver(() => {
@@ -866,7 +907,7 @@ export function createScrollIdentity(root) {
       },
     );
   }
-  root.dispatchEvent(new CustomEvent('kinetic:scroll-identity-ready'));
+  root.dispatchEvent(new CustomEvent('kinetic:scroll-identity-ready', { bubbles: true }));
 
   const onResize = () => {
     if (reducedMotion) return;
@@ -888,6 +929,7 @@ export function createScrollIdentity(root) {
       window.visualViewport?.removeEventListener('resize', onResize);
       window.removeEventListener('kinetic:navigate-section', onNavigationRequest);
       window.removeEventListener('kinetic:projects-navigate', onProjectsNavigation);
+      window.removeEventListener('kinetic:preview-navigate', onPreviewNavigation);
       cue.removeEventListener('click', onCueClick);
       contentObserver.disconnect();
       educationObserver.disconnect();

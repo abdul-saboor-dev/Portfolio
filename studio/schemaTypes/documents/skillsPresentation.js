@@ -4,29 +4,28 @@ import {
   SKILLS_DESCRIPTION_MAX_LENGTH,
   SKILLS_HEADING_MAX_LENGTH,
 } from '@portfolio/content-model';
-import { defineField, defineType } from 'sanity';
+import { defineType } from 'sanity';
+import { editorialTextField } from '../fields.js';
 
 export const skillsPresentation = defineType({
   name: 'skillsPresentation',
   title: 'Skills presentation',
   type: 'document',
   fields: [
-    defineField({
+    editorialTextField({
       name: 'heading',
       title: 'Heading',
-      type: 'string',
-      description: `Editorial Skills heading. Maximum ${SKILLS_HEADING_MAX_LENGTH} characters.`,
+      maximum: SKILLS_HEADING_MAX_LENGTH,
       initialValue: APPROVED_SKILLS_HEADING,
-      validation: (rule) => rule.required().min(1).max(SKILLS_HEADING_MAX_LENGTH),
+      description: 'Editorial Skills heading.',
     }),
-    defineField({
+    editorialTextField({
       name: 'description',
       title: 'Description',
-      type: 'text',
+      maximum: SKILLS_DESCRIPTION_MAX_LENGTH,
       rows: 4,
-      description: `Short Skills introduction. Maximum ${SKILLS_DESCRIPTION_MAX_LENGTH} characters.`,
       initialValue: APPROVED_SKILLS_DESCRIPTION,
-      validation: (rule) => rule.required().min(1).max(SKILLS_DESCRIPTION_MAX_LENGTH),
+      description: 'Short Skills introduction.',
     }),
   ],
   preview: {

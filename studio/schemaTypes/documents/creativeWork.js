@@ -1,15 +1,17 @@
+import { CONTENT_LIMITS } from '@portfolio/content-model';
 import { defineField, defineType } from 'sanity';
-import { orderField } from '../fields.js';
+import { editorialTextField, orderField } from '../fields.js';
+import { validateImage } from '../assetValidation.js';
 
 export const creativeWork = defineType({
   name: 'creativeWork',
   title: 'Creative work',
   type: 'document',
   fields: [
-    defineField({
+    editorialTextField({
       name: 'title',
-      type: 'string',
-      validation: (rule) => rule.required().max(100),
+      title: 'Title',
+      maximum: CONTENT_LIMITS.creativeTitle,
     }),
     defineField({
       name: 'slug',
@@ -22,17 +24,17 @@ export const creativeWork = defineType({
       type: 'string',
       validation: (rule) => rule.required().max(80),
     }),
-    defineField({
+    editorialTextField({
       name: 'description',
-      type: 'text',
+      title: 'Description',
+      maximum: CONTENT_LIMITS.creativeDescription,
       rows: 3,
-      validation: (rule) => rule.required().max(500),
     }),
     defineField({ name: 'extendedDescription', type: 'text', rows: 6 }),
     defineField({
       name: 'artwork',
       type: 'image',
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().custom(validateImage('artwork')),
     }),
     defineField({ name: 'fullSize', title: 'Full-size artwork', type: 'image' }),
     defineField({ name: 'additionalArtworks', type: 'array', of: [{ type: 'image' }] }),

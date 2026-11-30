@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 const emptySubscribe = () => () => {};
 
-function EducationSection({ records }) {
+function EducationSection({ records, indicator = 'Education' }) {
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -21,7 +21,9 @@ function EducationSection({ records }) {
     >
       <div className="education-stage__content">
         <h2 id="education-section-label" className="education-stage__label">
-          Education
+          <span data-cms-edit="siteSettings|siteSettings|sectionIndicators.education">
+            {indicator}
+          </span>
         </h2>
 
         <div className="education-stage__viewport">
@@ -38,29 +40,58 @@ function EducationSection({ records }) {
                 <li
                   className="education-record"
                   data-education-record
+                  data-record-id={record._id}
                   data-record-index={index}
                   key={record._id}
                 >
                   <article aria-labelledby={titleId}>
                     <p className="education-record__period">
-                      <span>{record.startYear}</span>
+                      <span data-cms-edit={`education|${record._id}|startYear`}>
+                        {record.startYear}
+                      </span>
                       <span className="education-record__period-join">to</span>
-                      <span>{record.endYear}</span>
+                      <span data-cms-edit={`education|${record._id}|endYear`}>
+                        {record.endYear}
+                      </span>
                     </p>
 
                     <div className="education-record__body">
-                      <h3 id={titleId}>{record.institution}</h3>
-                      <p className="education-record__qualification">
+                      <h3
+                        id={titleId}
+                        data-cms-edit={`education|${record._id}|institution`}
+                      >
+                        {record.institutionLogoUrl ? (
+                          <img
+                            className="education-record__logo"
+                            src={record.institutionLogoUrl}
+                            alt=""
+                            data-cms-edit={`education|${record._id}|institutionLogo`}
+                          />
+                        ) : null}
+                        {record.institution}
+                      </h3>
+                      <p
+                        className="education-record__qualification"
+                        data-cms-edit={`education|${record._id}|qualification`}
+                      >
                         {record.qualification}
                       </p>
                       {details.length > 0 ? (
                         <p className="education-record__meta">
                           {details.map((detail) => (
-                            <span key={detail}>{detail}</span>
+                            <span
+                              key={detail}
+                              data-cms-edit={`education|${record._id}|${detail === record.status ? 'status' : detail === record.academicYearLabel ? 'academicYearLabel' : 'educationStage'}`}
+                            >
+                              {detail}
+                            </span>
                           ))}
                         </p>
                       ) : null}
-                      <p className="education-record__description">
+                      <p
+                        className="education-record__description"
+                        data-cms-edit={`education|${record._id}|description`}
+                      >
                         {record.description}
                       </p>
                     </div>

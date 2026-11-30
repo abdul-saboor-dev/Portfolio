@@ -952,6 +952,15 @@ a.hero-navigation__item {
   text-wrap: balance;
 }
 
+.education-record__logo {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.18em;
+  object-fit: contain;
+  vertical-align: -0.08em;
+}
+
 .education-record__qualification {
   max-width: 34ch;
   margin: clamp(1rem, 2.5vh, 1.75rem) 0 0;

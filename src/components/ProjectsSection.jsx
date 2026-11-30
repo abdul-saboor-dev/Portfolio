@@ -12,6 +12,7 @@ function ProjectImage({ project, priority = false }) {
   const [failed, setFailed] = useState(false);
   return project.desktopPreviewUrl && !failed ? (
     <img
+      data-cms-edit={`project|${project._id}|desktopPreview`}
       src={project.desktopPreviewUrl}
       alt={project.imageAlt || project.title + ' screenshot'}
       loading={priority ? 'eager' : 'lazy'}
@@ -47,30 +48,56 @@ function DemoPoster({ work }) {
 }
 function Artwork({ work }) {
   return work.artworkUrl ? (
-    <img src={work.artworkUrl} alt={work.alt || work.title} draggable="false" />
+    <img
+      src={work.artworkUrl}
+      alt={work.alt || work.title}
+      draggable="false"
+      data-cms-edit={`creativeWork|${work._id}|artwork`}
+    />
   ) : (
     <DemoPoster work={work} />
   );
 }
-function ProjectDetail({ project }) {
+function ProjectDetail({ project, uiLabels }) {
   return (
     <>
-      <p className="projects__category">{project.category}</p>
-      <h3>{project.title}</h3>
-      <p>{project.shortDescription}</p>
-      {project.status && <small>{project.status}</small>}
+      <p className="projects__category" data-cms-edit={`project|${project._id}|category`}>
+        {project.category}
+      </p>
+      <h3 data-cms-edit={`project|${project._id}|title`}>{project.title}</h3>
+      <p data-cms-edit={`project|${project._id}|shortDescription`}>
+        {project.shortDescription}
+      </p>
+      {project.status && (
+        <small data-cms-edit={`project|${project._id}|status`}>{project.status}</small>
+      )}
       {project.technologies?.length > 0 && (
-        <p className="projects__tech">{project.technologies.join(' / ')}</p>
+        <p
+          className="projects__tech"
+          data-cms-edit={`project|${project._id}|technologies`}
+        >
+          {project.technologies.join(' / ')}
+        </p>
       )}
       <div className="projects__links">
         {project.showLive && project.liveUrl && (
-          <a href={project.liveUrl} target="_blank" rel="noreferrer">
-            Live ↗
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noreferrer"
+            data-cms-edit={`project|${project._id}|liveUrl`}
+          >
+            {uiLabels?.live || 'Live'} ↗
           </a>
         )}
         {project.showGithub && project.githubUrl && (
-          <a href={project.githubUrl} target="_blank" rel="noreferrer">
-            GitHub ↗
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            data-cms-edit={`project|${project._id}|githubUrl`}
+          >
+            {uiLabels?.github || 'GitHub'} ↗
           </a>
         )}
       </div>
@@ -102,7 +129,7 @@ function ChapterControls({ kind, total }) {
     </div>
   );
 }
-function ChapterContinue({ kind, disabled = false }) {
+function ChapterContinue({ kind, disabled = false, label = 'Continue' }) {
   return (
     <button
       type="button"
@@ -110,11 +137,17 @@ function ChapterContinue({ kind, disabled = false }) {
       disabled={disabled}
       onClick={() => navigate(kind === 'build' ? 'design' : 'end')}
     >
-      Continue <span aria-hidden="true">→</span>
+      {label} <span aria-hidden="true">→</span>
     </button>
   );
 }
-function ProjectsSection({ projects, creativeWork, copy }) {
+function ProjectsSection({
+  projects,
+  creativeWork,
+  copy,
+  indicator = 'Projects',
+  uiLabels,
+}) {
   const mounted = useSyncExternalStore(
     subscribe,
     () => true,
@@ -158,11 +191,26 @@ function ProjectsSection({ projects, creativeWork, copy }) {
     >
       <div className="projects__scene">
         <h2 className="projects__indicator" aria-label="Projects, Development">
-          <span aria-hidden="true">Projects</span>
+          <span
+            aria-hidden="true"
+            data-cms-edit="siteSettings|siteSettings|sectionIndicators.projects"
+          >
+            {indicator}
+          </span>
           <span className="projects__indicator-dot" aria-hidden="true" />
           <span className="projects__indicator-discipline" aria-hidden="true">
-            <span data-projects-discipline="development">Development</span>
-            <span data-projects-discipline="creative">Creative</span>
+            <span
+              data-projects-discipline="development"
+              data-cms-edit="projectsSettings|projectsSettings|developmentLabel"
+            >
+              {copy.developmentLabel}
+            </span>
+            <span
+              data-projects-discipline="creative"
+              data-cms-edit="projectsSettings|projectsSettings|creativeLabel"
+            >
+              {copy.creativeLabel}
+            </span>
           </span>
         </h2>
         <section
@@ -182,7 +230,7 @@ function ProjectsSection({ projects, creativeWork, copy }) {
                     aria-hidden="true"
                     inert
                   >
-                    <ProjectDetail project={project} />
+                    <ProjectDetail project={project} uiLabels={uiLabels} />
                   </article>
                 ))}
               </div>
@@ -197,6 +245,7 @@ function ProjectsSection({ projects, creativeWork, copy }) {
                   key={project._id}
                   className="projects__card"
                   data-project-card={index}
+                  data-record-id={project._id}
                   aria-hidden="true"
                 >
                   <ProjectImage project={project} priority={index === 0} />
@@ -208,12 +257,16 @@ function ProjectsSection({ projects, creativeWork, copy }) {
                 aria-hidden="true"
               >
                 <small>TO BE CONTINUED</small>
-                <strong>{copy.closingTitle}</strong>
-                <span>{copy.closingDescription}</span>
+                <strong data-cms-edit="projectsSettings|projectsSettings|closingTitle">
+                  {copy.closingTitle}
+                </strong>
+                <span data-cms-edit="projectsSettings|projectsSettings|closingDescription">
+                  {copy.closingDescription}
+                </span>
               </div>
             </div>
           </div>
-          <ChapterContinue kind="build" />
+          <ChapterContinue kind="build" label={uiLabels?.continue} />
         </section>
         <section
           className="projects__chapter projects__chapter--design"
@@ -245,6 +298,7 @@ function ProjectsSection({ projects, creativeWork, copy }) {
                   key={item._id}
                   className="projects__artwork"
                   data-artwork={index}
+                  data-record-id={item._id}
                   aria-hidden="true"
                 >
                   <Artwork work={item} />
@@ -256,8 +310,12 @@ function ProjectsSection({ projects, creativeWork, copy }) {
                 aria-hidden="true"
               >
                 <small>MORE TO COME</small>
-                <strong>When creative instinct kicks in.</strong>
-                <span>Some ideas don't stay ideas for long.</span>
+                <strong data-cms-edit="projectsSettings|projectsSettings|creativeClosingTitle">
+                  {copy.creativeClosingTitle}
+                </strong>
+                <span data-cms-edit="projectsSettings|projectsSettings|creativeClosingDescription">
+                  {copy.creativeClosingDescription}
+                </span>
               </div>
             </div>
             <div className="projects__editorial">
@@ -270,11 +328,23 @@ function ProjectsSection({ projects, creativeWork, copy }) {
                     aria-hidden="true"
                     inert
                   >
-                    <p className="projects__category">{item.category}</p>
-                    <h3>{item.title}</h3>
-                    <p>{item.description}</p>
+                    <p
+                      className="projects__category"
+                      data-cms-edit={`creativeWork|${item._id}|category`}
+                    >
+                      {item.category}
+                    </p>
+                    <h3 data-cms-edit={`creativeWork|${item._id}|title`}>{item.title}</h3>
+                    <p data-cms-edit={`creativeWork|${item._id}|description`}>
+                      {item.description}
+                    </p>
                     {item.tools?.length > 0 && (
-                      <p className="projects__tech">{item.tools.join(' / ')}</p>
+                      <p
+                        className="projects__tech"
+                        data-cms-edit={`creativeWork|${item._id}|tools`}
+                      >
+                        {item.tools.join(' / ')}
+                      </p>
                     )}
                     <div className="projects__links">
                       <button
@@ -284,10 +354,15 @@ function ProjectsSection({ projects, creativeWork, copy }) {
                           setViewIndex(index);
                         }}
                       >
-                        View artwork
+                        {uiLabels?.viewArtwork || 'View artwork'}
                       </button>
                       {item.externalUrl && (
-                        <a href={item.externalUrl} target="_blank" rel="noreferrer">
+                        <a
+                          href={item.externalUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          data-cms-edit={`creativeWork|${item._id}|externalUrl`}
+                        >
                           Open ↗
                         </a>
                       )}
@@ -298,7 +373,7 @@ function ProjectsSection({ projects, creativeWork, copy }) {
               <ChapterControls kind="design" total={creativeWork.length + 1} />
             </div>
           </div>
-          <ChapterContinue kind="design" />
+          <ChapterContinue kind="design" label={uiLabels?.continue} />
         </section>
       </div>
       <div className="projects__reduced">
@@ -306,7 +381,7 @@ function ProjectsSection({ projects, creativeWork, copy }) {
         {projects.map((project) => (
           <article key={project._id}>
             <ProjectImage project={project} />
-            <ProjectDetail project={project} />
+            <ProjectDetail project={project} uiLabels={uiLabels} />
           </article>
         ))}
         <h3>{copy.closingTitle}</h3>
@@ -318,7 +393,7 @@ function ProjectsSection({ projects, creativeWork, copy }) {
             <p>{item.description}</p>
           </article>
         ))}
-        <h3>When creative instinct kicks in.</h3>
+        <h3>{copy.creativeClosingTitle}</h3>
       </div>
       {work && (
         <dialog

@@ -10,12 +10,26 @@ import {
 } from '@portfolio/content-model';
 import { defineField, defineType } from 'sanity';
 import { orderField } from '../fields.js';
+import { validateImage } from '../assetValidation.js';
 
 export const education = defineType({
   name: 'education',
   title: 'Education',
   type: 'document',
   fields: [
+    defineField({
+      name: 'visible',
+      title: 'Show on portfolio',
+      type: 'boolean',
+      initialValue: true,
+    }),
+    defineField({
+      name: 'institutionLogo',
+      title: 'Institution logo',
+      type: 'image',
+      description: 'Optional. Transparent square PNG or WebP; shown only when supplied.',
+      validation: (rule) => rule.custom(validateImage('skillLogo')),
+    }),
     defineField({
       name: 'institution',
       title: 'Institution',

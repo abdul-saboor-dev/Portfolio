@@ -79,7 +79,11 @@ function MenuMark() {
   );
 }
 
-function HeroNavigation() {
+function HeroNavigation({ labels }) {
+  const sections = HERO_SECTIONS.map((section) => ({
+    ...section,
+    label: labels?.[section.id] || section.label,
+  }));
   const [availableIds, setAvailableIds] = useState(INITIAL_AVAILABLE_SECTIONS);
   const [activeId, setActiveId] = useState('home');
   const [menuPhase, setMenuPhase] = useState('closed');
@@ -344,7 +348,7 @@ function HeroNavigation() {
     <div className="hero-navigation">
       <nav className="hero-navigation__desktop" aria-label="Portfolio sections">
         <ol>
-          {HERO_SECTIONS.map((section) => (
+          {sections.map((section) => (
             <SectionItem
               key={section.id}
               section={section}
@@ -400,7 +404,7 @@ function HeroNavigation() {
 
           <nav aria-label="Mobile portfolio sections">
             <ol>
-              {HERO_SECTIONS.map((section) => (
+              {sections.map((section) => (
                 <SectionItem
                   key={section.id}
                   section={section}

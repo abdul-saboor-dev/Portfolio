@@ -1,8 +1,10 @@
 import {
   IDENTITY_TAGLINE_MAX_LENGTH,
   IDENTITY_TAGLINE_MIN_LENGTH,
+  isCleanEditorialText,
 } from '@portfolio/content-model';
 import { defineField, defineType } from 'sanity';
+import { editorialTextField } from '../fields.js';
 
 export const tagline = defineType({
   name: 'tagline',
@@ -10,16 +12,22 @@ export const tagline = defineType({
   type: 'object',
   fields: [
     defineField({
-      name: 'text',
-      title: 'Text',
-      type: 'string',
-      description: `Keep this on one line (${IDENTITY_TAGLINE_MIN_LENGTH}–${IDENTITY_TAGLINE_MAX_LENGTH} characters).`,
+      ...editorialTextField({
+        name: 'text',
+        title: 'Text',
+        maximum: IDENTITY_TAGLINE_MAX_LENGTH,
+        description: `Keep this on one line (at least ${IDENTITY_TAGLINE_MIN_LENGTH} characters).`,
+      }),
       validation: (rule) =>
         rule
           .required()
-          .min(IDENTITY_TAGLINE_MIN_LENGTH)
-          .max(IDENTITY_TAGLINE_MAX_LENGTH)
-          .regex(/^[^\r\n]+$/, { name: 'single line' }),
+          .custom(
+            (value) =>
+              (isCleanEditorialText(value) &&
+                value.length >= IDENTITY_TAGLINE_MIN_LENGTH &&
+                value.length <= IDENTITY_TAGLINE_MAX_LENGTH) ||
+              `Use ${IDENTITY_TAGLINE_MIN_LENGTH}–${IDENTITY_TAGLINE_MAX_LENGTH} clean characters on one line.`,
+          ),
     }),
   ],
   preview: {

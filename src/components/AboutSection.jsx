@@ -12,7 +12,7 @@ const segmentNarrative = (narrative) => {
   });
 };
 
-function AboutSection({ narrative }) {
+function AboutSection({ narrative, heading = 'About' }) {
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -32,9 +32,13 @@ function AboutSection({ narrative }) {
     >
       <div className="kinetic-about__content">
         <h2 id="about-section-label" className="kinetic-about__label">
-          About
+          <span data-cms-edit="about|about|heading">{heading}</span>
         </h2>
-        <p className="kinetic-about__narrative" data-about-narrative>
+        <p
+          className="kinetic-about__narrative"
+          data-about-narrative
+          data-cms-edit="about|about|paragraphs"
+        >
           {segments.map((segment) => {
             if (!segment.word) return segment.text;
             return (

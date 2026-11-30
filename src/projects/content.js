@@ -1,10 +1,14 @@
 export const PROJECTS_COPY = Object.freeze({
+  developmentLabel: 'Development',
+  creativeLabel: 'Creative',
   buildDescription: 'Websites, applications, and interactive experiments.',
   designDescription: 'Posters, graphics, and visual systems.',
   creativeIntroduction:
     "Posters, graphics, and visual ideas I've explored through design.",
   closingTitle: 'More in the works.',
   closingDescription: 'A few things are still taking shape.',
+  creativeClosingTitle: 'When creative instinct kicks in.',
+  creativeClosingDescription: "Some ideas don't stay ideas for long.",
 });
 
 export const PROJECTS_FALLBACK = Object.freeze([

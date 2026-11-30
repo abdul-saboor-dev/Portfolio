@@ -1,5 +1,7 @@
+import { CONTENT_LIMITS } from '@portfolio/content-model';
 import { defineField, defineType } from 'sanity';
 import { orderField } from '../fields.js';
+import { validateImage } from '../assetValidation.js';
 
 const statuses = ['Working With', 'Learning'];
 
@@ -12,7 +14,7 @@ export const skill = defineType({
       name: 'name',
       title: 'Name',
       type: 'string',
-      validation: (rule) => rule.required().max(60),
+      validation: (rule) => rule.required().min(1).max(CONTENT_LIMITS.skillName),
     }),
     defineField({
       name: 'category',
@@ -49,7 +51,7 @@ export const skill = defineType({
           validation: (rule) => rule.required().max(120),
         }),
       ],
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().custom(validateImage('skillLogo')),
     }),
     defineField({
       name: 'alternateLogo',

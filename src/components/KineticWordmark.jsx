@@ -3,10 +3,10 @@ import {
   KINETIC_IDENTITY_WORDS,
 } from '../identity/kineticIdentity.js';
 
-function KineticWordmark() {
+function KineticWordmark({ accessibleName = KINETIC_IDENTITY_NAME }) {
   return (
     <h1 className="kinetic-wordmark" data-testid="kinetic-wordmark" translate="no">
-      <span className="visually-hidden">{KINETIC_IDENTITY_NAME}</span>
+      <span className="visually-hidden">{accessibleName}</span>
       <span className="kinetic-wordmark__visual" aria-hidden="true">
         {KINETIC_IDENTITY_WORDS.map((word) => (
           <span

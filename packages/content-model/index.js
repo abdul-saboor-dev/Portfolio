@@ -18,6 +18,55 @@ export const EDUCATION_STATUSES = Object.freeze(['In Progress', 'Completed']);
 export const SKILL_STATUSES = Object.freeze(['Working With', 'Learning']);
 export const SKILLS_HEADING_MAX_LENGTH = 60;
 export const SKILLS_DESCRIPTION_MAX_LENGTH = 180;
+// Shared editorial limits. Keep these in sync with the measured single-page scenes.
+export const CONTENT_LIMITS = Object.freeze({
+  fullName: 30,
+  navigationLabel: 15,
+  sectionIndicator: 30,
+  aboutHeading: 30,
+  aboutParagraph: 350,
+  skillName: 24,
+  skillCategory: 30,
+  projectTitle: 40,
+  projectDescription: 250,
+  projectTechnologies: 10,
+  creativeTitle: 40,
+  creativeDescription: 250,
+  contactHeadline: 40,
+  contactCopy: 150,
+  socialLabel: 20,
+  socialLinks: 6,
+  cvTitle: 40,
+  seoTitle: 60,
+  seoDescription: 160,
+});
+
+export const PORTFOLIO_SECTIONS = Object.freeze([
+  'Home',
+  'About',
+  'Education',
+  'Skills',
+  'Projects',
+  'Contact',
+]);
+
+export const ABOUT_PARAGRAPHS = Object.freeze([
+  "I'm Abdul Saboor, a developer building my career in technology, currently pursuing a Diploma in Computer Information Technology (DAE CIT).",
+  'With over two years of coding experience, I enjoy combining technical problem-solving with thoughtful design to create digital experiences that are both functional and intuitive.',
+  'I focus on writing practical solutions, refining user experiences, and paying attention to the details that bring ideas to life. As I expand my full-stack skills, my goal is to build increasingly capable, scalable applications that solve meaningful problems.',
+]);
+
+export function isCleanEditorialText(value, { multiline = false } = {}) {
+  return (
+    typeof value === 'string' &&
+    value.trim() === value &&
+    value.length > 0 &&
+    !/[<>]/u.test(value) &&
+    !Array.from(value).some(
+      (character) => character.codePointAt(0) < 32 && !(multiline && character === '\n'),
+    )
+  );
+}
 export const APPROVED_SKILLS_HEADING = 'Built with curiosity.';
 export const APPROVED_SKILLS_DESCRIPTION =
   'A growing collection of technologies I use, explore, and learn.';

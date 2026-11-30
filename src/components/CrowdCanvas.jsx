@@ -14,7 +14,7 @@ const SPRITES = Array.from({ length: COLUMNS * ROWS }, (_, index) => index).filt
 );
 const random = (min, max) => min + Math.random() * (max - min);
 
-export default function CrowdCanvas() {
+export default function CrowdCanvas({ src = '/images/peeps/all-peeps.png' }) {
   const canvasRef = useRef(null);
   const regionRef = useRef(null);
   const [failed, setFailed] = useState(false);
@@ -180,7 +180,7 @@ export default function CrowdCanvas() {
     const onStageVisibility = () => {
       if (stage.dataset.contactReveal === 'true' && !requested) {
         requested = true;
-        image.src = '/images/peeps/all-peeps.png';
+        image.src = src;
       }
       syncPlayback();
     };
@@ -213,12 +213,23 @@ export default function CrowdCanvas() {
     motionQuery.addEventListener('change', onMotion);
     image.onload = () => {
       if (disposed) return;
+      if (image.naturalWidth !== 2048 || image.naturalHeight !== 1290) {
+        if (image.src !== new URL('/images/peeps/all-peeps.png', location.href).href) {
+          image.src = '/images/peeps/all-peeps.png';
+          return;
+        }
+        setFailed(true);
+        return;
+      }
       loaded = true;
       width = 0;
       resize();
     };
     image.onerror = () => {
-      if (!disposed) setFailed(true);
+      if (disposed) return;
+      if (image.src !== new URL('/images/peeps/all-peeps.png', location.href).href)
+        image.src = '/images/peeps/all-peeps.png';
+      else setFailed(true);
     };
     onStageVisibility();
 
@@ -234,7 +245,7 @@ export default function CrowdCanvas() {
       gsap.ticker.remove(paint);
       for (const person of people) person.walk?.kill();
     };
-  }, []);
+  }, [src]);
 
   return (
     <div

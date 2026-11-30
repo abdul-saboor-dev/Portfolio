@@ -27,6 +27,7 @@ function SkillIcon({ skill, index }) {
     >
       <img
         className="skills-stage__icon"
+        data-cms-edit={`skill|${skill._id}|logo`}
         src={skill.logoUrl}
         alt={skill.logoAlt || `${skill.name} logo`}
         width="72"
@@ -42,7 +43,7 @@ function SkillIcon({ skill, index }) {
   );
 }
 
-function SkillsSection({ presentation, skills }) {
+function SkillsSection({ presentation, skills, indicator = 'Skills' }) {
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -69,13 +70,22 @@ function SkillsSection({ presentation, skills }) {
         }}
       >
         <header className="skills-stage__header">
-          <h2 id="skills-heading">Skills</h2>
+          <h2
+            id="skills-heading"
+            data-cms-edit="siteSettings|siteSettings|sectionIndicators.skills"
+          >
+            {indicator}
+          </h2>
         </header>
 
         <div className="skills-stage__body">
           <div className="skills-stage__copy" data-skills-copy>
-            <h3>{presentation.heading}</h3>
-            <p>{presentation.description}</p>
+            <h3 data-cms-edit="skillsPresentation|skillsPresentation|heading">
+              {presentation.heading}
+            </h3>
+            <p data-cms-edit="skillsPresentation|skillsPresentation|description">
+              {presentation.description}
+            </p>
           </div>
 
           <div className="skills-stage__formation" data-skills-formation>

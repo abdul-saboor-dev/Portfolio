@@ -22,7 +22,9 @@ function KineticHero({
   projectsCopy,
   contact,
   profile,
+  displayName,
   contentStatus,
+  siteSettings,
 }) {
   const heroRef = useRef(null);
   useKineticEntrance(heroRef);
@@ -40,10 +42,10 @@ function KineticHero({
       data-loader-minimum-ms={KINETIC_TIMING.minimumLoaderPresentationMs}
     >
       <div className="kinetic-hero__frame">
-        <HeroNavigation />
+        <HeroNavigation labels={siteSettings?.navigationLabels} />
 
         <div className="kinetic-hero__composition">
-          <KineticWordmark />
+          <KineticWordmark accessibleName={profile.fullName.toUpperCase()} />
 
           <div className="kinetic-hero__support" aria-label="Professional identity">
             <div className="kinetic-hero__identity">
@@ -71,15 +73,30 @@ function KineticHero({
         </div>
       </div>
 
-      <AboutSection narrative={about.narrative} />
-      <EducationSection records={education} />
-      <SkillsSection presentation={skillsPresentation} skills={skills} />
+      <AboutSection narrative={about.narrative} heading={about.heading} />
+      <EducationSection
+        records={education}
+        indicator={siteSettings?.sectionIndicators?.education}
+      />
+      <SkillsSection
+        presentation={skillsPresentation}
+        skills={skills}
+        indicator={siteSettings?.sectionIndicators?.skills}
+      />
       <ProjectsSection
         projects={projects}
         creativeWork={creativeWork}
         copy={projectsCopy}
+        indicator={siteSettings?.sectionIndicators?.projects}
+        uiLabels={siteSettings?.uiLabels}
       />
-      <ContactSection contact={contact} />
+      <ContactSection
+        contact={contact}
+        indicator={siteSettings?.sectionIndicators?.contact}
+        copyrightYear={siteSettings?.copyrightYear}
+        fullName={displayName}
+        uiLabels={siteSettings?.uiLabels}
+      />
     </header>
   );
 }

@@ -8,6 +8,8 @@ import {
   APPROVED_SKILLS,
   APPROVED_SKILLS_DESCRIPTION,
   APPROVED_SKILLS_HEADING,
+  ABOUT_PARAGRAPHS,
+  CONTENT_LIMITS,
   CV_ACTION_LABEL_MAX_LENGTH,
   EDUCATION_ACADEMIC_YEAR_MAX_LENGTH,
   EDUCATION_DESCRIPTION_MAX_LENGTH,
@@ -23,6 +25,7 @@ import {
   IDENTITY_TAGLINE_COUNT,
   IDENTITY_TAGLINE_MAX_LENGTH,
   IDENTITY_TAGLINE_MIN_LENGTH,
+  isCleanEditorialText,
   PROJECTS_ACTION_LABEL_MAX_LENGTH,
   SKILL_STATUSES,
   SKILLS_DESCRIPTION_MAX_LENGTH,
@@ -32,19 +35,44 @@ import { z } from 'zod';
 import { CREATIVE_DEMOS, PROJECTS_COPY, PROJECTS_FALLBACK } from '../projects/content.js';
 
 const nullableText = (maximum) => z.string().trim().max(maximum).nullable().optional();
+const editorialText = (maximum, multiline = false) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(maximum)
+    .refine((value) => isCleanEditorialText(value, { multiline }), {
+      message: 'Text contains unsupported markup or control characters.',
+    });
 const portableTextSchema = z
   .array(z.unknown())
   .nullish()
   .transform((value) => value ?? []);
 const imageSchema = z.record(z.string(), z.unknown()).nullable().optional();
+const safeAssetUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine(
+    (value) =>
+      (value.startsWith('/') && !value.startsWith('//')) ||
+      /^https:\/\/[^/]+\//i.test(value),
+    { message: 'Asset URLs must use a local path or HTTPS.' },
+  );
 const cvSchema = z
   .object({
     url: z.url().refine((value) => /^https?:\/\//i.test(value), {
       message: 'CV URL must use HTTP or HTTPS.',
     }),
-    title: z.string().trim().min(1).max(120),
-    filename: nullableText(160),
-    previewImageUrl: z.url().nullable().optional(),
+    title: z.string().trim().min(1).max(CONTENT_LIMITS.cvTitle),
+    filename: z
+      .string()
+      .trim()
+      .max(80)
+      .regex(/^[a-zA-Z0-9._-]+\.pdf$/i)
+      .nullable()
+      .optional(),
+    previewImageUrl: safeAssetUrlSchema.nullable().optional(),
     downloadAvailable: z.boolean().default(true),
     lastUpdated: z.iso.date().nullable().optional(),
   })
@@ -88,7 +116,7 @@ const DEFAULT_PROJECTS_ACTION = Object.freeze({
 });
 
 const profileSchema = z.object({
-  fullName: z.string().trim().min(1).max(80),
+  fullName: z.string().trim().min(1).max(CONTENT_LIMITS.fullName),
   heroHeadline: nullableText(100),
   heroStatements: z
     .array(heroStatementSchema)
@@ -116,14 +144,36 @@ const profileSchema = z.object({
     .boolean()
     .nullish()
     .transform((value) => value ?? true),
-  taglines: z.array(taglineSchema).length(IDENTITY_TAGLINE_COUNT),
+  taglines: z
+    .array(taglineSchema)
+    .length(IDENTITY_TAGLINE_COUNT)
+    .refine(
+      (items) =>
+        new Set(items.map((item) => item.text.toUpperCase())).size === items.length,
+      'Taglines must be unique.',
+    ),
   portrait: imageSchema,
   cv: cvSchema,
 });
 
-const aboutSchema = z.object({
-  narrative: z.string().trim().min(1).max(ABOUT_NARRATIVE_MAX_LENGTH),
-});
+const aboutSchema = z
+  .object({
+    heading: z
+      .string()
+      .trim()
+      .min(1)
+      .max(CONTENT_LIMITS.aboutHeading)
+      .nullish()
+      .transform((value) => value ?? 'About'),
+    paragraphs: z.array(editorialText(CONTENT_LIMITS.aboutParagraph)).length(3).nullish(),
+    narrative: z.string().trim().min(1).max(ABOUT_NARRATIVE_MAX_LENGTH).nullish(),
+  })
+  .refine((value) => value.paragraphs || value.narrative, 'About copy is required.')
+  .transform((value) => ({
+    heading: value.heading,
+    paragraphs: value.paragraphs ?? [],
+    narrative: value.paragraphs?.join(' ') ?? value.narrative,
+  }));
 
 const educationSchema = z
   .object({
@@ -136,6 +186,7 @@ const educationSchema = z
     status: z.enum(EDUCATION_STATUSES),
     academicYearLabel: nullableText(EDUCATION_ACADEMIC_YEAR_MAX_LENGTH),
     description: z.string().trim().min(1).max(EDUCATION_DESCRIPTION_MAX_LENGTH),
+    institutionLogoUrl: safeAssetUrlSchema.nullable().optional(),
     order: z.number().int().min(0).default(0),
   })
   .refine(({ startYear, endYear }) => endYear >= startYear, {
@@ -145,12 +196,12 @@ const educationSchema = z
 
 const skillSchema = z.object({
   _id: z.string(),
-  name: z.string().trim().min(1).max(60),
+  name: z.string().trim().min(1).max(CONTENT_LIMITS.skillName),
   slug: z.string().trim().min(1).max(80),
   aliases: z.array(z.string().trim().min(1).max(60)).default([]),
-  category: z.string().trim().min(1).max(60),
-  logoUrl: z.string().trim().min(1),
-  alternateLogoUrl: nullableText(500),
+  category: z.string().trim().min(1).max(CONTENT_LIMITS.skillCategory),
+  logoUrl: safeAssetUrlSchema,
+  alternateLogoUrl: safeAssetUrlSchema.nullable().optional(),
   logoAlt: nullableText(120),
   status: z.enum(SKILL_STATUSES),
   visible: z.boolean().default(true),
@@ -172,7 +223,7 @@ const skillCategorySchema = z.object({
 
 const projectSchema = z.object({
   _id: z.string(),
-  title: z.string().trim().min(1).max(100),
+  title: z.string().trim().min(1).max(CONTENT_LIMITS.projectTitle),
   slug: z.string().trim().min(1).max(96),
   order: z.number().int().min(0).default(0),
   featured: z
@@ -180,9 +231,16 @@ const projectSchema = z.object({
     .nullish()
     .transform((value) => value ?? false),
   coverImage: z.record(z.string(), z.unknown()).nullable().optional(),
-  shortDescription: z.string().trim().min(1).max(280),
+  shortDescription: z.string().trim().min(1).max(CONTENT_LIMITS.projectDescription),
   description: portableTextSchema,
-  technologies: z.array(z.string().trim().min(1)).min(1).max(20),
+  technologies: z
+    .array(editorialText(60))
+    .min(1)
+    .max(CONTENT_LIMITS.projectTechnologies)
+    .refine(
+      (items) => new Set(items.map((item) => item.toLowerCase())).size === items.length,
+      'Technologies must be unique.',
+    ),
   githubUrl: safeExternalUrlSchema.nullable().optional(),
   liveUrl: safeExternalUrlSchema.nullable().optional(),
   media: z
@@ -195,7 +253,7 @@ const projectSchema = z.object({
   extendedDescription: nullableText(2000),
   projectRole: nullableText(120),
   status: nullableText(80),
-  desktopPreviewUrl: z.string().trim().min(1),
+  desktopPreviewUrl: safeAssetUrlSchema,
   imageAlt: z.string().trim().min(1).max(160),
   showGithub: z
     .boolean()
@@ -213,13 +271,13 @@ const projectSchema = z.object({
 
 const creativeWorkSchema = z.object({
   _id: z.string(),
-  title: z.string().trim().min(1).max(100),
+  title: z.string().trim().min(1).max(CONTENT_LIMITS.creativeTitle),
   slug: nullableText(100),
   category: z.string().trim().min(1).max(80),
-  description: z.string().trim().min(1).max(500),
+  description: z.string().trim().min(1).max(CONTENT_LIMITS.creativeDescription),
   extendedDescription: nullableText(2000),
-  artworkUrl: z.string().trim().min(1),
-  fullSizeUrl: nullableText(500),
+  artworkUrl: safeAssetUrlSchema,
+  fullSizeUrl: safeAssetUrlSchema.nullable().optional(),
   additionalArtworks: z.array(z.unknown()).nullable().optional(),
   video: z.unknown().nullable().optional(),
   tools: z.array(z.string().trim().min(1).max(80)).nullable().optional(),
@@ -232,11 +290,39 @@ const creativeWorkSchema = z.object({
 });
 
 const projectsCopySchema = z.object({
+  developmentLabel: z
+    .string()
+    .trim()
+    .min(1)
+    .max(30)
+    .nullish()
+    .transform((value) => value ?? PROJECTS_COPY.developmentLabel),
+  creativeLabel: z
+    .string()
+    .trim()
+    .min(1)
+    .max(30)
+    .nullish()
+    .transform((value) => value ?? PROJECTS_COPY.creativeLabel),
   buildDescription: z.string().trim().min(1).max(180),
   designDescription: z.string().trim().min(1).max(180),
   creativeIntroduction: z.string().trim().min(1).max(180),
   closingTitle: z.string().trim().min(1).max(80),
   closingDescription: z.string().trim().min(1).max(180),
+  creativeClosingTitle: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .nullish()
+    .transform((value) => value ?? PROJECTS_COPY.creativeClosingTitle),
+  creativeClosingDescription: z
+    .string()
+    .trim()
+    .min(1)
+    .max(180)
+    .nullish()
+    .transform((value) => value ?? PROJECTS_COPY.creativeClosingDescription),
 });
 
 const contactSchema = z.object({
@@ -244,14 +330,14 @@ const contactSchema = z.object({
     .string()
     .trim()
     .min(1)
-    .max(100)
+    .max(CONTENT_LIMITS.contactHeadline)
     .nullish()
     .transform((value) => value ?? 'GOOD IDEAS\nNEED PEOPLE.'),
   supportingCopy: z
     .string()
     .trim()
     .min(1)
-    .max(240)
+    .max(CONTENT_LIMITS.contactCopy)
     .nullish()
     .transform(
       (value) =>
@@ -260,10 +346,11 @@ const contactSchema = z.object({
     ),
   email: z.email(),
   availability: nullableText(160),
+  crowdSpriteUrl: safeAssetUrlSchema.nullable().optional(),
   socialLinks: z
     .array(
       z.object({
-        label: z.string().trim().min(1).max(30),
+        label: z.string().trim().min(1).max(CONTENT_LIMITS.socialLabel),
         url: safeExternalUrlSchema,
         order: z.number().int().min(0).default(0),
         visible: z
@@ -272,6 +359,12 @@ const contactSchema = z.object({
           .transform((value) => value ?? true),
       }),
     )
+    .max(CONTENT_LIMITS.socialLinks)
+    .refine(
+      (items) =>
+        new Set(items.map((item) => item.url.toLowerCase())).size === items.length,
+      'Social destinations must be unique.',
+    )
     .nullish()
     .transform((links) =>
       (links ?? []).filter((link) => link.visible).sort((a, b) => a.order - b.order),
@@ -279,9 +372,26 @@ const contactSchema = z.object({
 });
 
 const siteSettingsSchema = z.object({
-  siteTitle: z.string().trim().min(1).max(80),
+  siteTitle: z.string().trim().min(1).max(CONTENT_LIMITS.seoTitle),
   siteUrl: z.url().nullable().optional(),
-  seo: z.record(z.string(), z.unknown()),
+  copyrightYear: z.number().int().min(2000).max(2100).nullable().optional(),
+  navigationLabels: z
+    .record(z.string(), z.string().trim().min(1).max(CONTENT_LIMITS.navigationLabel))
+    .nullable()
+    .optional(),
+  sectionIndicators: z
+    .record(z.string(), z.string().trim().min(1).max(CONTENT_LIMITS.sectionIndicator))
+    .nullable()
+    .optional(),
+  uiLabels: z.record(z.string(), z.string().trim().min(1).max(30)).nullable().optional(),
+  faviconUrl: safeAssetUrlSchema.nullable().optional(),
+  seo: z.object({
+    metaTitle: z.string().trim().min(1).max(CONTENT_LIMITS.seoTitle),
+    metaDescription: z.string().trim().min(1).max(CONTENT_LIMITS.seoDescription),
+    canonicalUrl: z.url().nullable().optional(),
+    noIndex: z.boolean().nullable().optional(),
+    openGraphImageUrl: z.url().nullable().optional(),
+  }),
 });
 
 export const FALLBACK_CONTENT = Object.freeze({
@@ -299,7 +409,11 @@ export const FALLBACK_CONTENT = Object.freeze({
       APPROVED_IDENTITY_TAGLINES.map((text) => Object.freeze({ text })),
     ),
   }),
-  about: Object.freeze({ narrative: APPROVED_ABOUT_NARRATIVE }),
+  about: Object.freeze({
+    heading: 'About',
+    paragraphs: ABOUT_PARAGRAPHS,
+    narrative: APPROVED_ABOUT_NARRATIVE,
+  }),
   education: APPROVED_EDUCATION_RECORDS,
   skillsPresentation: Object.freeze({
     heading: APPROVED_SKILLS_HEADING,

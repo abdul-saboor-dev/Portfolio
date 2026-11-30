@@ -6,12 +6,13 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     heroIntroduction,
     projectsAction{label, destinationType, destinationValue},
     cvActionLabel,
+    cvDownloadFilename,
     cvVisible,
     "taglines": taglines[]{text},
     portrait,
     "cv": select(defined(cvFile.asset) => {
       "url": cvFile.asset->url,
-      "filename": cvFile.asset->originalFilename,
+      "filename": coalesce(cvDownloadFilename, cvFile.asset->originalFilename),
       "title": coalesce(cvTitle, "Abdul Saboor | Curriculum Vitae"),
       "previewImageUrl": cvPreviewImage.asset->url,
       "downloadAvailable": coalesce(cvDownloadAvailable, true),
@@ -19,9 +20,11 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     })
   },
   "about": *[_type == "about" && _id == "about"][0]{
+    heading,
+    "paragraphs": paragraphs[].text,
     "narrative": coalesce(narrative, introduction)
   },
-  "education": *[_type == "education"] | order(order asc, startYear desc, _id asc){
+  "education": *[_type == "education" && visible != false] | order(order asc, startYear desc, _id asc){
     _id,
     institution,
     qualification,
@@ -31,6 +34,7 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     status,
     academicYearLabel,
     description,
+    "institutionLogoUrl": institutionLogo.asset->url,
     order
   },
   "skillsPresentation": *[_type == "skillsPresentation" && _id == "skillsPresentation"][0]{
@@ -95,19 +99,26 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     "fullSizeUrl": fullSize.asset->url
   },
   "projectsCopy": *[_type == "projectsSettings" && _id == "projectsSettings"][0]{
-    buildDescription, designDescription,
-    creativeIntroduction, closingTitle, closingDescription
+    developmentLabel, creativeLabel, buildDescription, designDescription,
+    creativeIntroduction, closingTitle, closingDescription,
+    creativeClosingTitle, creativeClosingDescription
   },
   "contact": *[_type == "contact" && _id == "contact"][0]{
     headline,
     supportingCopy,
     email,
     availability,
+    "crowdSpriteUrl": crowdSprite.asset->url,
     "socialLinks": socialLinks[] | order(order asc){label, url, order, visible}
   },
   "siteSettings": *[_type == "siteSettings" && _id == "siteSettings"][0]{
     siteTitle,
     siteUrl,
-    seo
+    copyrightYear,
+    navigationLabels,
+    sectionIndicators,
+    uiLabels,
+    "faviconUrl": favicon.asset->url,
+    seo{metaTitle, metaDescription, canonicalUrl, noIndex, "openGraphImageUrl": openGraphImage.asset->url}
   }
 }`;

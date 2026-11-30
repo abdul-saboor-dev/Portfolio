@@ -4,7 +4,13 @@ import '../styles/contact.css';
 
 const subscribe = () => () => {};
 
-export default function ContactSection({ contact }) {
+export default function ContactSection({
+  contact,
+  indicator = 'Contact',
+  copyrightYear,
+  fullName = 'Abdul Saboor',
+  uiLabels,
+}) {
   const [copyStatus, setCopyStatus] = useState('');
   const mounted = useSyncExternalStore(
     subscribe,
@@ -33,24 +39,35 @@ export default function ContactSection({ contact }) {
       inert
     >
       <div className="contact__inner">
-        <p className="contact__indicator">Contact</p>
+        <p
+          className="contact__indicator"
+          data-cms-edit="siteSettings|siteSettings|sectionIndicators.contact"
+        >
+          {indicator}
+        </p>
         <div className="contact__body">
           <div className="contact__editorial">
-            <h2>
+            <h2 data-cms-edit="contact|contact|headline">
               {lines.map((line) => (
                 <span key={line}>{line}</span>
               ))}
             </h2>
-            <p className="contact__intro">{contact.supportingCopy}</p>
+            <p className="contact__intro" data-cms-edit="contact|contact|supportingCopy">
+              {contact.supportingCopy}
+            </p>
           </div>
           <div className="contact__details">
             <div className="contact__email-block">
-              <a className="contact__email" href={`mailto:${contact.email}`}>
+              <a
+                className="contact__email"
+                href={`mailto:${contact.email}`}
+                data-cms-edit="contact|contact|email"
+              >
                 {contact.email}
                 <span aria-hidden="true">↗</span>
               </a>
               <button type="button" className="contact__copy" onClick={copyEmail}>
-                Copy email
+                {uiLabels?.copyEmail || 'Copy email'}
               </button>
               <span className="contact__copy-status" role="status" aria-live="polite">
                 {copyStatus}
@@ -63,6 +80,7 @@ export default function ContactSection({ contact }) {
                   <a
                     key={`${link.label}-${link.url}`}
                     href={link.url}
+                    data-cms-edit="contact|contact|socialLinks"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -75,9 +93,11 @@ export default function ContactSection({ contact }) {
         </div>
       </div>
       <div className="contact__crowd-scene">
-        <CrowdCanvas />
+        <CrowdCanvas src={contact.crowdSpriteUrl || undefined} />
         <div className="contact__ground">
-          <span>© {new Date().getFullYear()} Abdul Saboor.</span>
+          <span>
+            © {copyrightYear || new Date().getFullYear()} {fullName}.
+          </span>
           <button
             type="button"
             onClick={() =>
@@ -88,7 +108,7 @@ export default function ContactSection({ contact }) {
               )
             }
           >
-            Back to top <span aria-hidden="true">↑</span>
+            {uiLabels?.backToTop || 'Back to top'} <span aria-hidden="true">↑</span>
           </button>
         </div>
       </div>

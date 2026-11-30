@@ -1,26 +1,35 @@
+import { CONTENT_LIMITS } from '@portfolio/content-model';
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { editorialTextField } from '../fields.js';
+import { validateImage } from '../assetValidation.js';
 
 export const contact = defineType({
   name: 'contact',
   title: 'Contact and social links',
   type: 'document',
+  groups: [
+    { name: 'content', title: 'Contact', default: true },
+    { name: 'social', title: 'Social links' },
+    { name: 'advanced', title: 'Advanced crowd asset' },
+  ],
   fields: [
-    defineField({
+    editorialTextField({
       name: 'headline',
       title: 'Headline',
-      type: 'text',
+      maximum: CONTENT_LIMITS.contactHeadline,
       rows: 2,
+      allowLineBreaks: true,
+      maxLines: 2,
       initialValue: 'GOOD IDEAS\nNEED PEOPLE.',
-      validation: (rule) => rule.required().max(100),
+      description: 'One intentional line break is supported.',
     }),
-    defineField({
+    editorialTextField({
       name: 'supportingCopy',
       title: 'Supporting copy',
-      type: 'text',
+      maximum: CONTENT_LIMITS.contactCopy,
       rows: 3,
       initialValue:
         'Open to internships, collaborations, and opportunities to build something meaningful.',
-      validation: (rule) => rule.required().max(240),
     }),
     defineField({
       name: 'email',
@@ -40,9 +49,34 @@ export const contact = defineType({
       title: 'Social links',
       type: 'array',
       of: [defineArrayMember({ type: 'socialLink' })],
-      validation: (rule) => rule.max(12),
+      validation: (rule) =>
+        rule.max(CONTENT_LIMITS.socialLinks).custom((links) => {
+          const urls = (links || [])
+            .map((link) => link.url?.trim().toLowerCase())
+            .filter(Boolean);
+          return (
+            new Set(urls).size === urls.length ||
+            'Each social destination should appear once.'
+          );
+        }),
     }),
-  ],
+    defineField({
+      name: 'crowdSprite',
+      title: 'Advanced: crowd sprite sheet',
+      type: 'image',
+      description:
+        'Optional replacement for the 15 × 7 Open Peeps atlas. Must be exactly 2048 × 1290 px with transparency. Do not change for ordinary copy edits.',
+      validation: (rule) => rule.custom(validateImage('sprite')),
+    }),
+  ].map((field) => ({
+    ...field,
+    group:
+      field.name === 'socialLinks'
+        ? 'social'
+        : field.name === 'crowdSprite'
+          ? 'advanced'
+          : 'content',
+  })),
   preview: {
     prepare: () => ({ title: 'Contact and social links' }),
   },

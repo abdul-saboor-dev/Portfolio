@@ -1,3 +1,4 @@
+import { CONTENT_LIMITS } from '@portfolio/content-model';
 import { defineField, defineType } from 'sanity';
 import { orderField } from '../fields.js';
 
@@ -10,7 +11,7 @@ export const skillCategory = defineType({
       name: 'title',
       title: 'Title',
       type: 'string',
-      validation: (rule) => rule.required().max(60),
+      validation: (rule) => rule.required().max(CONTENT_LIMITS.skillCategory),
     }),
     defineField({
       name: 'description',

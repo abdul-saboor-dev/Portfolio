@@ -1,6 +1,7 @@
 import {
   APPROVED_HERO_INTRODUCTION,
   APPROVED_HERO_STATEMENTS,
+  CONTENT_LIMITS,
   CV_ACTION_LABEL_MAX_LENGTH,
   HERO_INTRODUCTION_MAX_LENGTH,
   HERO_STATEMENT_COUNT,
@@ -10,17 +11,26 @@ import {
   validateIdentityTaglines,
 } from '@portfolio/content-model';
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { editorialTextField } from '../fields.js';
+import { validatePdf } from '../assetValidation.js';
 
 export const profile = defineType({
   name: 'profile',
   title: 'Profile and hero',
   type: 'document',
+  groups: [
+    { name: 'hero', title: 'Home', default: true },
+    { name: 'cv', title: 'CV' },
+    { name: 'advanced', title: 'Advanced assets' },
+  ],
   fields: [
-    defineField({
+    editorialTextField({
       name: 'fullName',
       title: 'Full name',
-      type: 'string',
-      validation: (rule) => rule.required().max(80),
+      maximum: CONTENT_LIMITS.fullName,
+      description:
+        'Used in accessible identity and metadata. The eleven animated letters remain fixed.',
+      initialValue: 'Abdul Saboor',
     }),
     defineField({
       name: 'heroHeadline',
@@ -156,13 +166,31 @@ export const profile = defineType({
         }),
       ],
     }),
-    defineField({
+    editorialTextField({
       name: 'cvTitle',
       title: 'CV document title',
-      type: 'string',
-      description: 'Used as the accessible title in the portfolio CV viewer.',
+      maximum: CONTENT_LIMITS.cvTitle,
+      description: 'Accessible title in the CV viewer.',
       initialValue: 'Abdul Saboor | Curriculum Vitae',
-      validation: (rule) => rule.max(120),
+    }),
+    defineField({
+      ...editorialTextField({
+        name: 'cvDownloadFilename',
+        title: 'CV download filename',
+        maximum: 80,
+        description: 'Use a filename ending in .pdf.',
+        initialValue: 'Abdul-Saboor-CV.pdf',
+      }),
+      validation: (rule) =>
+        rule
+          .required()
+          .custom(
+            (value) =>
+              (typeof value === 'string' &&
+                value.length <= 80 &&
+                /^[a-zA-Z0-9._-]+\.pdf$/i.test(value)) ||
+              'Use a safe filename of 80 characters or fewer ending in .pdf.',
+          ),
     }),
     defineField({
       name: 'cvFile',
@@ -170,11 +198,7 @@ export const profile = defineType({
       type: 'file',
       description: 'Optional. When published, this PDF replaces the local demo document.',
       options: { accept: 'application/pdf' },
-      validation: (rule) =>
-        rule.custom((value) => {
-          const isPdf = value?.asset?._ref?.endsWith('-pdf');
-          return !value || isPdf || 'Upload a PDF document.';
-        }),
+      validation: (rule) => rule.custom(validatePdf),
     }),
     defineField({
       name: 'cvPreviewImage',
@@ -199,7 +223,14 @@ export const profile = defineType({
       title: 'CV last updated',
       type: 'date',
     }),
-  ],
+  ].map((field) => ({
+    ...field,
+    group: field.name.startsWith('cv')
+      ? 'cv'
+      : field.name === 'portrait'
+        ? 'advanced'
+        : 'hero',
+  })),
   preview: {
     select: { title: 'fullName', media: 'portrait' },
     prepare: ({ title, media }) => ({ title: title || 'Profile and hero', media }),

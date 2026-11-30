@@ -1,4 +1,6 @@
 import { defineField, defineType } from 'sanity';
+import { validateImage } from '../assetValidation.js';
+import { editorialTextField } from '../fields.js';
 
 export const seo = defineType({
   name: 'seo',
@@ -6,18 +8,12 @@ export const seo = defineType({
   type: 'object',
   options: { collapsible: true, collapsed: true },
   fields: [
-    defineField({
-      name: 'metaTitle',
-      title: 'Meta title',
-      type: 'string',
-      validation: (rule) => rule.required().max(60),
-    }),
-    defineField({
+    editorialTextField({ name: 'metaTitle', title: 'Meta title', maximum: 60 }),
+    editorialTextField({
       name: 'metaDescription',
       title: 'Meta description',
-      type: 'text',
+      maximum: 160,
       rows: 3,
-      validation: (rule) => rule.required().max(160),
     }),
     defineField({
       name: 'canonicalUrl',
@@ -30,6 +26,7 @@ export const seo = defineType({
       title: 'Social sharing image',
       type: 'image',
       options: { hotspot: true },
+      validation: (rule) => rule.custom(validateImage('sharing')),
       fields: [
         defineField({
           name: 'alt',

@@ -1,16 +1,23 @@
+import { CONTENT_LIMITS } from '@portfolio/content-model';
 import { defineArrayMember, defineField, defineType } from 'sanity';
-import { orderField } from '../fields.js';
+import { editorialTextField, orderField } from '../fields.js';
+import { validateImage } from '../assetValidation.js';
 
 export const project = defineType({
   name: 'project',
   title: 'Project',
   type: 'document',
+  groups: [
+    { name: 'content', title: 'Content', default: true },
+    { name: 'media', title: 'Screenshots and media' },
+    { name: 'links', title: 'Links' },
+    { name: 'advanced', title: 'Advanced details' },
+  ],
   fields: [
-    defineField({
+    editorialTextField({
       name: 'title',
       title: 'Title',
-      type: 'string',
-      validation: (rule) => rule.required().max(100),
+      maximum: CONTENT_LIMITS.projectTitle,
     }),
     defineField({
       name: 'slug',
@@ -57,7 +64,7 @@ export const project = defineType({
           validation: (rule) => rule.required().max(160),
         }),
       ],
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().custom(validateImage('project')),
     }),
     defineField({ name: 'projectVideo', title: 'Optional video', type: 'file' }),
     defineField({
@@ -106,12 +113,11 @@ export const project = defineType({
         }),
       ],
     }),
-    defineField({
+    editorialTextField({
       name: 'shortDescription',
       title: 'Short description',
-      type: 'text',
+      maximum: CONTENT_LIMITS.projectDescription,
       rows: 3,
-      validation: (rule) => rule.required().max(280),
     }),
     defineField({
       name: 'description',
@@ -124,7 +130,8 @@ export const project = defineType({
       type: 'array',
       of: [defineArrayMember({ type: 'string' })],
       options: { layout: 'tags' },
-      validation: (rule) => rule.required().min(1).max(20).unique(),
+      validation: (rule) =>
+        rule.required().min(1).max(CONTENT_LIMITS.projectTechnologies).unique(),
     }),
     defineField({
       name: 'githubUrl',
@@ -155,7 +162,22 @@ export const project = defineType({
       title: 'Project SEO',
       type: 'seo',
     }),
-  ],
+  ].map((field) => ({
+    ...field,
+    group: [
+      'desktopPreview',
+      'coverImage',
+      'additionalScreenshots',
+      'projectVideo',
+      'media',
+    ].includes(field.name)
+      ? 'media'
+      : ['githubUrl', 'liveUrl', 'showGithub', 'showLive'].includes(field.name)
+        ? 'links'
+        : ['extendedDescription', 'description', 'caseStudy', 'seo'].includes(field.name)
+          ? 'advanced'
+          : 'content',
+  })),
   orderings: [
     {
       title: 'Portfolio order',

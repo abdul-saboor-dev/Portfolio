@@ -110,6 +110,7 @@ function CvViewer({ document: cvDocument, label }) {
       <button
         ref={triggerRef}
         className="kinetic-hero__action"
+        data-cms-edit="profile|profile|cvActionLabel"
         type="button"
         onClick={() => phase === 'closed' && setPhase('opening')}
       >

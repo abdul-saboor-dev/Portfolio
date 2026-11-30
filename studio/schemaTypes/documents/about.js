@@ -1,22 +1,58 @@
 import {
+  ABOUT_PARAGRAPHS,
   ABOUT_NARRATIVE_MAX_LENGTH,
   APPROVED_ABOUT_NARRATIVE,
+  CONTENT_LIMITS,
 } from '@portfolio/content-model';
-import { defineField, defineType } from 'sanity';
+import { defineArrayMember, defineField, defineType } from 'sanity';
+import { editorialTextField } from '../fields.js';
 
 export const about = defineType({
   name: 'about',
   title: 'About',
   type: 'document',
   fields: [
+    editorialTextField({
+      name: 'heading',
+      title: 'Section heading',
+      maximum: CONTENT_LIMITS.aboutHeading,
+      initialValue: 'About',
+    }),
+    defineField({
+      name: 'paragraphs',
+      title: 'Three narrative segments',
+      type: 'array',
+      description:
+        'The three segments are read in order as one continuous cinematic paragraph.',
+      initialValue: ABOUT_PARAGRAPHS.map((text, index) => ({
+        _type: 'object',
+        _key: `about-${index + 1}`,
+        text,
+      })),
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            editorialTextField({
+              name: 'text',
+              title: 'Paragraph text',
+              maximum: CONTENT_LIMITS.aboutParagraph,
+              rows: 4,
+            }),
+          ],
+        }),
+      ],
+      validation: (rule) => rule.required().length(3),
+    }),
     defineField({
       name: 'narrative',
-      title: 'About narrative',
+      title: 'Legacy narrative (migration source)',
       type: 'text',
       rows: 12,
-      description: `One continuous paragraph. Maximum ${ABOUT_NARRATIVE_MAX_LENGTH} characters.`,
+      hidden: true,
+      description: `Legacy single paragraph. Maximum ${ABOUT_NARRATIVE_MAX_LENGTH} characters.`,
       initialValue: APPROVED_ABOUT_NARRATIVE,
-      validation: (rule) => rule.required().min(1).max(ABOUT_NARRATIVE_MAX_LENGTH),
+      validation: (rule) => rule.max(ABOUT_NARRATIVE_MAX_LENGTH),
     }),
   ],
   preview: {
