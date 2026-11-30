@@ -51,7 +51,9 @@ test('Contact handoff is scroll-driven and reversible', async ({ page }) => {
   await expect(page.locator('.projects')).toHaveAttribute('aria-hidden', 'false');
 });
 
-test('Contact canvas is populated and its pause control works', async ({ page }) => {
+test('Contact canvas stays populated and pauses only while offscreen', async ({
+  page,
+}) => {
   const metrics = await ready(page);
   await expect(page.locator('.contact__crowd')).toHaveAttribute(
     'data-crowd-playback',
@@ -73,20 +75,7 @@ test('Contact canvas is populated and its pause control works', async ({ page })
     'data-crowd-playback',
     'playing',
   );
-  await page.getByRole('button', { name: 'Pause crowd animation' }).click();
-  await expect(page.locator('.contact__crowd')).toHaveAttribute(
-    'data-crowd-state',
-    'paused',
-  );
-  await expect(page.locator('.contact__crowd')).toHaveAttribute(
-    'data-crowd-playback',
-    'paused',
-  );
-  await page.getByRole('button', { name: 'Resume crowd animation' }).click();
-  await expect(page.locator('.contact__crowd')).toHaveAttribute(
-    'data-crowd-state',
-    'ready',
-  );
+  await expect(page.getByRole('button', { name: /crowd animation/i })).toHaveCount(0);
   await seekContact(page, metrics, 0);
   await expect(page.locator('.contact__crowd')).toHaveAttribute(
     'data-crowd-playback',
@@ -144,8 +133,9 @@ test('Contact navigation, social links, and back to top work', async ({ page }) 
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', /noopener/);
   }
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect(page.locator('.contact__footer')).toBeInViewport();
+  await expect(page.locator('.contact__footer')).toHaveCount(0);
+  if (page.viewportSize().width <= 600)
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Back to top' }).click();
   await expect(page.locator('.kinetic-hero')).toHaveAttribute(
     'data-identity-state',
@@ -195,7 +185,6 @@ test('Contact adapts to desktop, tablet, narrow mobile, and landscape', async ({
         headline: rect('.contact__editorial h2').toJSON(),
         details: rect('.contact__details').toJSON(),
         crowd: rect('.contact__crowd').toJSON(),
-        footer: rect('.contact__footer').toJSON(),
         markLeft: rect('#glyph-a-01').left,
         markTarget: Number(
           document.querySelector('#glyph-a-01').dataset.monogramTargetLeft,
@@ -217,6 +206,10 @@ test('Contact adapts to desktop, tablet, narrow mobile, and landscape', async ({
     if (width <= 900)
       expect(geometry.crowd.top).toBeGreaterThanOrEqual(geometry.details.bottom - 1);
     expect(geometry.tail).toBeGreaterThanOrEqual(0);
+    if (width > 900 && height > 760) {
+      expect(geometry.tail).toBeLessThanOrEqual(1);
+      expect(Math.abs(geometry.crowd.bottom - height)).toBeLessThanOrEqual(2);
+    }
     if ([1440, 390, 320, 844].includes(width)) {
       await page.screenshot({ path: `test-results/contact-${width}x${height}.png` });
     }
@@ -225,9 +218,12 @@ test('Contact adapts to desktop, tablet, narrow mobile, and landscape', async ({
         window.scrollTo(0, document.documentElement.scrollHeight),
       );
       await page.waitForTimeout(120);
-      await expect(page.locator('.contact__footer')).toBeInViewport();
+      const crowdBottom = await page
+        .locator('.contact__crowd')
+        .evaluate((el) => el.getBoundingClientRect().bottom);
+      expect(Math.abs(crowdBottom - height)).toBeLessThanOrEqual(2);
       await page.screenshot({
-        path: `test-results/contact-${width}x${height}-footer.png`,
+        path: `test-results/contact-${width}x${height}-bottom.png`,
       });
     }
   }

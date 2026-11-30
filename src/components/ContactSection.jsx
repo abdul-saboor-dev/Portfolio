@@ -2,10 +2,6 @@ import { useState, useSyncExternalStore } from 'react';
 import CrowdCanvas from './CrowdCanvas.jsx';
 import '../styles/contact.css';
 
-const goHome = () =>
-  window.dispatchEvent(
-    new CustomEvent('kinetic:navigate-section', { detail: { id: 'home' } }),
-  );
 const subscribe = () => () => {};
 
 export default function ContactSection({ contact }) {
@@ -79,30 +75,6 @@ export default function ContactSection({ contact }) {
         </div>
       </div>
       <CrowdCanvas />
-      <footer className="contact__footer">
-        <span className="contact__signature" aria-hidden="true">
-          AS
-        </span>
-        <span>© {new Date().getFullYear()} Abdul Saboor.</span>
-        <button type="button" onClick={goHome}>
-          Back to top <span aria-hidden="true">↑</span>
-        </button>
-        <span className="contact__credits">
-          Animation:{' '}
-          <a
-            href="https://skiper-ui.com/v1/skiper39"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Skiper UI
-          </a>
-          <span aria-hidden="true"> · </span>
-          Illustrations:{' '}
-          <a href="https://www.openpeeps.com/" target="_blank" rel="noopener noreferrer">
-            Open Peeps
-          </a>
-        </span>
-      </footer>
     </section>
   );
 }

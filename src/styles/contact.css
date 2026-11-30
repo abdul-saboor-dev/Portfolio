@@ -5,6 +5,7 @@
   left: 0;
   display: flex;
   width: 100%;
+  height: 100%;
   min-height: 100%;
   flex-direction: column;
   justify-content: space-between;
@@ -104,8 +105,7 @@
   transform: translate(2px, -2px);
 }
 
-.contact__copy,
-.contact__footer button {
+.contact__copy {
   padding: 0.2rem 0;
   border: 0;
   border-bottom: 1px solid currentColor;
@@ -116,8 +116,7 @@
   cursor: pointer;
 }
 
-.contact__copy:hover,
-.contact__footer button:hover {
+.contact__copy:hover {
   color: var(--ink);
 }
 
@@ -149,7 +148,7 @@
 .contact__crowd {
   position: relative;
   width: 100%;
-  height: clamp(190px, 30dvh, 320px);
+  height: clamp(190px, 33dvh, 330px);
   flex: none;
   overflow: hidden;
   pointer-events: none;
@@ -161,58 +160,52 @@
   height: 100%;
 }
 
-.contact__crowd-toggle {
-  position: absolute;
-  z-index: 1;
-  right: max(1.5rem, env(safe-area-inset-right));
-  bottom: 1rem;
-  padding: 0.35rem 0;
-  border: 0;
-  border-bottom: 1px solid currentColor;
-  color: var(--ink);
-  background: var(--canvas);
-  font: inherit;
-  font-size: 0.72rem;
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.contact__footer {
-  display: flex;
-  min-height: 4.25rem;
-  align-items: center;
-  gap: 1rem clamp(1rem, 2vw, 2rem);
-  padding: 0.6rem max(clamp(1.5rem, 5vw, 6rem), env(safe-area-inset-right))
-    max(0.6rem, env(safe-area-inset-bottom));
-  border-top: 1px solid rgb(16 16 16 / 16%);
-  color: var(--text-secondary);
-  font-size: 0.72rem;
-}
-
-.contact__signature {
-  color: var(--ink);
-  font-family: 'League Gothic', Impact, fantasy;
-  font-size: 1.35rem;
-  line-height: 1;
-}
-
-.contact__footer button {
-  color: var(--ink);
-}
-
-.contact__credits {
-  margin-left: auto;
-}
-
-.contact__credits a {
-  color: inherit;
-  text-underline-offset: 0.2em;
-}
-
 .contact a:focus-visible,
 .contact button:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 4px;
+}
+
+.hero-navigation__contact-meta {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.hero-navigation__contact-meta button {
+  padding: 0.2rem 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hero-navigation__contact-meta button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.hero-navigation__contact-meta--desktop {
+  position: absolute;
+  top: 3.25rem;
+  right: 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kinetic-hero[data-contact-active='true'] .hero-navigation__contact-meta--desktop {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hero-navigation__contact-meta--mobile {
+  display: none;
 }
 
 .contact-tail {
@@ -229,6 +222,25 @@
 }
 
 @media (max-width: 900px) {
+  .hero-navigation__contact-meta--desktop {
+    display: none;
+  }
+
+  .hero-navigation__contact-meta--mobile {
+    display: flex;
+    align-self: end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .hero-navigation__panel:has(.hero-navigation__contact-meta--mobile) {
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .contact {
+    height: auto;
+  }
+
   .contact__body {
     grid-template-columns: 1fr;
     gap: clamp(1.5rem, 4vh, 2.5rem);
@@ -274,16 +286,11 @@
   .contact__crowd {
     height: clamp(170px, 26dvh, 240px);
   }
+}
 
-  .contact__footer {
-    flex-wrap: wrap;
-    min-height: 0;
-    padding: 0.8rem 1.25rem max(0.8rem, env(safe-area-inset-bottom));
-  }
-
-  .contact__credits {
-    width: 100%;
-    margin-left: 0;
+@media (max-height: 760px) {
+  .contact {
+    height: auto;
   }
 }
 

@@ -79,6 +79,19 @@ function MenuMark() {
   );
 }
 
+function ContactMeta({ onBackToTop, mobile = false }) {
+  return (
+    <div
+      className={`hero-navigation__contact-meta hero-navigation__contact-meta--${mobile ? 'mobile' : 'desktop'}`}
+    >
+      <span>© {new Date().getFullYear()} Abdul Saboor.</span>
+      <button type="button" onClick={onBackToTop}>
+        Back to top <span aria-hidden="true">↑</span>
+      </button>
+    </div>
+  );
+}
+
 function HeroNavigation() {
   const [availableIds, setAvailableIds] = useState(INITIAL_AVAILABLE_SECTIONS);
   const [activeId, setActiveId] = useState('home');
@@ -355,6 +368,11 @@ function HeroNavigation() {
           ))}
         </ol>
       </nav>
+      {activeId === 'contact' && (
+        <ContactMeta
+          onBackToTop={(event) => navigateToSection(HERO_SECTIONS[0], event)}
+        />
+      )}
 
       <button
         ref={triggerRef}
@@ -412,6 +430,12 @@ function HeroNavigation() {
               ))}
             </ol>
           </nav>
+          {activeId === 'contact' && (
+            <ContactMeta
+              mobile
+              onBackToTop={(event) => navigateToSection(HERO_SECTIONS[0], event)}
+            />
+          )}
         </div>
       </dialog>
     </div>

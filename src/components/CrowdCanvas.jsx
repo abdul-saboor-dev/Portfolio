@@ -4,7 +4,7 @@ import { gsap } from '../animation/gsap.js';
 // Adapted from Skiper 39: https://skiper-ui.com/v1/skiper39
 // Inspired by https://codepen.io/zadvorsky/pen/xxwbBQV
 // Character illustrations: https://www.openpeeps.com/
-// Skiper UI's free-use version requires attribution in the page footer.
+// Skiper UI's free-use attribution is retained in README.md.
 const COLUMNS = 15;
 const ROWS = 7;
 const random = (min, max) => min + Math.random() * (max - min);
@@ -12,10 +12,7 @@ const random = (min, max) => min + Math.random() * (max - min);
 export default function CrowdCanvas() {
   const canvasRef = useRef(null);
   const regionRef = useRef(null);
-  const motionRef = useRef(null);
-  const [paused, setPaused] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -30,17 +27,12 @@ export default function CrowdCanvas() {
     let inView = false;
     let running = false;
     let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let pausedByUser = false;
     let width = 0;
     let height = 0;
     let ratio = 1;
     const people = [];
     const image = new Image();
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduced)
-      queueMicrotask(() => {
-        if (!disposed) setReducedMotion(true);
-      });
 
     const paint = () => {
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -70,7 +62,6 @@ export default function CrowdCanvas() {
         inView &&
         stage.getAttribute('aria-hidden') === 'false' &&
         !document.hidden &&
-        !pausedByUser &&
         !reduced;
       if (shouldRun === running) return;
       running = shouldRun;
@@ -188,15 +179,10 @@ export default function CrowdCanvas() {
     const onVisibility = () => syncPlayback();
     const onMotion = (event) => {
       reduced = event.matches;
-      setReducedMotion(reduced);
       syncPlayback();
     };
     document.addEventListener('visibilitychange', onVisibility);
     motionQuery.addEventListener('change', onMotion);
-    motionRef.current = (value) => {
-      pausedByUser = value;
-      syncPlayback();
-    };
     image.onload = () => {
       if (disposed) return;
       loaded = true;
@@ -212,7 +198,6 @@ export default function CrowdCanvas() {
       disposed = true;
       image.onload = null;
       image.onerror = null;
-      motionRef.current = null;
       observer.disconnect();
       stageObserver.disconnect();
       resizeObserver.disconnect();
@@ -227,25 +212,9 @@ export default function CrowdCanvas() {
     <div
       className="contact__crowd"
       ref={regionRef}
-      data-crowd-state={failed ? 'unavailable' : paused ? 'paused' : 'ready'}
+      data-crowd-state={failed ? 'unavailable' : 'ready'}
     >
       <canvas ref={canvasRef} aria-hidden="true" />
-      {!failed && !reducedMotion && (
-        <button
-          className="contact__crowd-toggle"
-          type="button"
-          aria-label={paused ? 'Resume crowd animation' : 'Pause crowd animation'}
-          aria-pressed={paused}
-          onClick={() => {
-            setPaused((value) => {
-              motionRef.current?.(!value);
-              return !value;
-            });
-          }}
-        >
-          {paused ? 'Play motion' : 'Pause motion'}
-        </button>
-      )}
     </div>
   );
 }

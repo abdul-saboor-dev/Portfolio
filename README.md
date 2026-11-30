@@ -46,6 +46,10 @@ Copy `.env.example` to `.env.local` and `studio/.env.example` to `studio/.env.lo
 
 The Skills import command is a read-only dry run unless `--commit` is supplied. A committed import additionally requires `SANITY_STUDIO_PROJECT_ID` and `SANITY_AUTH_TOKEN`; never put that token in a `VITE_*` variable. Only the approved public marks are bundled locally. Any later symbol must be uploaded through Sanity and behaves like an ordinary selected skill. Devicon assets retain their MIT notice at `public/skills/DEVICON_LICENSE.txt`; motion principles were studied from the supplied Skiper UI reference and reimplemented in GSAP without copying its component or layout.
 
+## Contact animation credits
+
+The Contact crowd adapts the free [Skiper UI Canvas Crowd](https://skiper-ui.com/v1/skiper39), inspired by [Zadvorsky's CodePen](https://codepen.io/zadvorsky/pen/xxwbBQV). Character illustrations are by [Open Peeps](https://www.openpeeps.com/). Skiper UI requires attribution for free use; the implementation also retains these source credits.
+
 ## Project guidance
 
 - `AGENTS.md` contains durable engineering and design rules.
