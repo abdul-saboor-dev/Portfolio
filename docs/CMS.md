@@ -1,122 +1,50 @@
-# CMS setup and deployment
+# Portfolio CMS and visual editing
 
 ## Architecture
 
-The repository is an npm workspace with three distinct responsibilities:
+- The public React/Vite app reads **published** Sanity content with only a public project ID, dataset, and pinned API version.
+- `studio/` contains the authenticated Sanity Studio, document editing, validation, and Presentation Tool.
+- `packages/content-model/` owns shared composition limits. The eleven animated Hero glyphs remain fixed; the editable full name controls accessible identity and metadata.
+- `npm run preview:cms` starts a separate Node/Vite preview origin. It validates Sanity's signed Presentation URL, stores a signed HttpOnly session cookie, and fetches drafts with a **server-only** read token. The public build never contains that token.
 
-- `/` — the public React/Vite portfolio. It reads published content only.
-- `/studio` — Sanity Studio for authenticated content administration.
-- `/packages/content-model` — shared composition constraints, including the six-tagline contract.
+The approved portfolio is the visual baseline. Fallback content works without Sanity. This repository has no configured live project, credentials, Studio hostname, or deployment host, so live upload, publishing, draft retrieval, and click-to-edit against the real Content Lake remain unverified.
 
-The Studio is not embedded in the public application and the frontend remains a Vite application.
+## Configure locally
 
-## What is and is not configured
+1. Create or select a Sanity project and public `production` dataset in [Sanity Manage](https://www.sanity.io/manage). Set member roles there; Studio form controls are not authorization boundaries.
+2. Copy `.env.example` to `.env.local` and set `VITE_SANITY_PROJECT_ID`, `VITE_SANITY_DATASET`, and `VITE_SANITY_API_VERSION`.
+3. Copy `studio/.env.example` to `studio/.env.local` and set `SANITY_STUDIO_PROJECT_ID`, `SANITY_STUDIO_DATASET`, and `SANITY_STUDIO_PREVIEW_URL=http://localhost:4174`.
+4. Put `SANITY_API_READ_TOKEN` and a random `SANITY_PREVIEW_SESSION_SECRET` of at least 32 characters in the **preview server's environment**. Set `SANITY_STUDIO_URL` to the exact Studio origin. Never put tokens in `VITE_*` or commit `.env.local`.
+5. Allow the public origin in Sanity CORS for published browser reads. Allow the exact preview and Studio origins required by the chosen deployment; do not use credentialed wildcards.
+6. Run `npm run studio:dev` and `npm run preview:cms`. Open Presentation inside Studio. The default preview server is `http://localhost:4174`; the normal Vite development server remains independent.
 
-The Studio application, schemas, content organization, published-content query, runtime validation, image URL utilities, caching repository, and React hook are implemented locally.
+Without the server token or signing secret, draft activation fails closed. The preview content endpoint requires a signed, unexpired cookie and same-origin access. A production preview deployment must run `npm run build`, then `npm run preview:cms:production` behind HTTPS. Set `PORTFOLIO_PREVIEW_ORIGIN` to that exact origin. A static-only host cannot serve authenticated drafts; use the separate preview service while leaving the public site static.
 
-A live backend is **not** connected. No Sanity project, dataset, user membership, CORS origin, Studio hostname, or deployment token has been configured in this repository.
+## Editorial workflow
 
-## Create and connect the Sanity project
+1. Edit the appropriate singleton or ordered collection in Studio. Drag items within array fields; for document collections, use **Display order** (lower numbers first). Hidden records remain editable.
+2. Stay within the character counters and asset guidance. Studio validation blocks publishing when required values, dimensions, file formats, or ratios fail. The frontend validates again and uses approved fallbacks for invalid sections.
+3. Use Presentation to open the section location. Education, Development, and Creative records also carry stable record IDs so their location opens the matching scene or card. Click an annotated text field or image to open its document. Draft changes trigger a preview content refresh without a page reload; published visitors continue to see published content only.
+4. Publish when ready and inspect the public site at desktop and mobile sizes. Large collection changes should be checked through a complete scroll sequence.
 
-1. Create or select a project at `https://sanity.io/manage`.
-2. Create a `production` dataset. A public dataset allows the static portfolio to read published documents without a token. A private dataset requires a server-side API layer and must not be queried with a token from Vite.
-3. Copy `.env.example` to `.env.local` and add the public project ID and dataset.
-4. Copy `studio/.env.example` to `studio/.env.local` and add the same project ID and dataset.
-5. Add the local frontend origin (`http://127.0.0.1:4173`) and final production frontend origin to Sanity CORS without credentials for published browser reads.
-6. Run `npm run studio:dev`. Sanity handles user authentication; there is no custom password database in this repository.
+Three About segments are edited separately but joined into the approved continuous reading composition. The fixed Hero glyphs are independent of editable profile text. Creative poster demo fallbacks are local CSS studies; upload real approved artwork before treating those as CMS media.
 
-Project IDs, dataset names, and pinned API dates are public configuration. Tokens and session credentials are secrets.
+Hidden records remain in Studio but are omitted from the rendered composition. To inspect a hidden item in the visual preview, enable its draft visibility and keep that change unpublished until the review is complete. The Studio form remains available without changing visibility.
 
-All repository Studio commands set `DO_NOT_TRACK=1` through `studio/scripts/sanity.mjs`; Sanity CLI telemetry is therefore disabled for this project's scripts.
+## Media rules
 
-## Access and publishing permissions
+The Studio validates image asset metadata before publishing. Skill and institution logos require a transparent PNG/WebP at least 64 × 64 px. Project previews require at least 640 × 360 px and a landscape ratio. Creative artwork accepts a wider portrait-to-landscape range. Favicon images must be square. Social sharing images require at least 1200 × 630 px. The optional advanced crowd sprite requires the existing 2048 × 1290 px, 15-column × 7-row atlas; ordinary editors should leave it unchanged. SVG files are not accepted by the Studio image pipeline here; existing local SVG skill fallbacks remain in place. Uploaded SVG is never injected into the DOM as markup.
 
-Manage members and roles in Sanity Manage rather than in Vite environment variables.
+The Profile CV accepts a PDF below 10 MB. Its title, filename, visibility, download availability, and optional preview image are editable. A published PDF replaces the local fallback in both the viewer and download action.
 
-- Keep Administrator access limited to the owner and people who manage project infrastructure.
-- On plans that support it, use Contributor for draft-only editing and Editor for people allowed to publish.
-- Viewer is read-only.
-- Custom document-type roles require a plan that supports custom roles.
+## Seed and backup
 
-Studio action filtering prevents accidental deletion or duplication of singleton documents, but it is an editing convenience—not a security boundary. Sanity roles are the authorization boundary.
+`npm run cms:seed` is a dry run. It checks local project screenshots and reports which singleton, education, and Development documents could be created. It does not touch Sanity. With `SANITY_STUDIO_PROJECT_ID` and a server-only `SANITY_AUTH_TOKEN`, `npm run cms:seed -- --apply` saves a backup of existing target documents in the operating system temporary directory, creates only missing records, and fills only missing singleton fields. It does not delete or overwrite edited records. Review the backup path printed by the command.
 
-## Content workflow
+The existing `npm run skills:import -- --catalog <path>` workflow prepares the skill library; add `--commit` and credentials only after reviewing the dry run. The three CSS demo poster fallbacks have no approved source image to upload and are intentionally excluded from seeding. Inspect the real dataset before applying any migration.
 
-Sanity automatically maintains draft and published versions of documents. Projects therefore do not use a second, conflicting status field.
+## Verification and remaining live checks
 
-Recommended verification after credentials are configured:
+`npm run verify` checks lint, formatting, content contracts, identity, Studio and frontend builds, and browser behavior. Local automated tests cover asset limits, preview-session tampering, fallback behavior, and a mocked draft content refresh. They cannot prove that a real Sanity project has working permissions, upload, Presentation handshake, release perspectives, or production cookie behavior.
 
-1. Sign in as the owner and confirm the Studio loads.
-2. Create the singleton Profile, About, Skills Presentation, Contact, and Site Settings documents through the dedicated navigation items. Profile owns exactly three Hero statements (32 characters each), the Hero introduction (130), Projects label/destination, CV label, and PDF; About owns the single narrative (650). Skills Presentation owns the bounded editorial heading and description that accompany the dynamic logo formation. Education is a repeatable ordered collection: add, edit, remove, and reorder entries without changing frontend code. Lower display-order values appear first, with start year and document ID providing stable tie-breaks.
-3. Enter the six approved taglines and verify that a seventh, duplicate, multiline, or overlong tagline is rejected.
-4. Use Skills Library to search by name or alias, browse by category, upload or replace a logo, set Working With/Learning status, control public visibility, and assign a numeric display order. Hidden records remain editable without being returned by the public query.
-5. Optionally upload the owner's real CV as a PDF in Profile and confirm the published frontend enables the in-page viewer. Without a published file, the View CV action is withheld.
-6. Create a project draft with cover image, alternative text, technologies, and optional links.
-7. Confirm an editor without publish permission can save a draft but cannot publish.
-8. Publish the project and confirm the public client returns it.
-9. Change the draft without publishing and confirm the public client still returns the published version.
-10. Unpublish the test content or replace it with real owner-provided content.
-
-## Skills Library import
-
-The supplied external icon catalog can seed the library without committing the full source collection:
-
-```bash
-npm run skills:import -- --catalog "D:/path/to/portfolio-skill-icons/ICON_CATALOG.json"
-```
-
-That command validates the catalog and assets only. To create missing Sanity records and upload PNG assets, provide `SANITY_STUDIO_PROJECT_ID`, optional `SANITY_STUDIO_DATASET`, and secret `SANITY_AUTH_TOKEN`, then add `--commit`. Existing skill document IDs are skipped so editor changes are not overwritten. The approved selection is initially visible; other imported library records are hidden until the owner enables them. Less and Prettier were absent from the supplied valid catalog and are not regenerated. Live import and retrieval remain unverified until real project credentials are configured.
-
-Do not use fabricated achievements, projects, qualifications, or metrics for testing in the production dataset. Use a disposable test dataset when realistic fixtures are required.
-
-## Preview status
-
-The Presentation tool is configured to load `SANITY_STUDIO_PREVIEW_URL`. It provides the Studio-side foundation and can display the published Vite frontend.
-
-Draft-enabled frontend preview is intentionally not activated. A static Vite browser bundle has nowhere safe to store the authenticated draft-read token or preview secret. Implement draft mode later with a server-side or serverless preview gateway, then configure the Presentation tool's enable/disable endpoints. Never put such a token in a `VITE_*` variable.
-
-## Media
-
-Image fields use Sanity's asset system, hotspot/crop support, mandatory alternative text where images are displayed, and the frontend image URL builder. Project galleries support images and external video URLs. The Profile singleton also accepts one PDF CV; its public asset URL and filename are validated before the Hero enables the viewer. No read token is exposed to the Vite bundle.
-
-Sanity's organization-level Media Library can be connected later if the selected plan and organization provide it. Its organization and library IDs are not known during this phase.
-
-## Deployment
-
-### Sanity-hosted Studio
-
-From `studio/`, authenticate locally and run:
-
-```bash
-npm run deploy
-```
-
-Choose a `*.sanity.studio` hostname. Sanity serves the static Studio while authentication and Content Lake access remain protected by Sanity.
-
-### Self-hosted Studio
-
-Run `npm run studio:build`, deploy `studio/dist` to a host with SPA fallback routing, add the exact Studio origin to Sanity CORS with credentials, and register the external Studio with `sanity deploy --external --url <studio-url>`.
-
-Do not use broad credentialed wildcards for preview deployments.
-
-### CI/CD
-
-CI deployment requires `SANITY_AUTH_TOKEN` stored in the hosting provider's secret manager. Use a deploy token with only the permissions required for Studio/schema deployment. Never prefix it with `VITE_` or commit it.
-
-## Dependency advisory status
-
-As of November 16, 2026, this repository uses registry-current Sanity Studio `6.23.0`. `npm audit` reports high-severity denial-of-service/prototype-pollution advisories in YAML/TOML parsers pinned inside Sanity CLI's `@vercel/frameworks` dependency. They are build/deployment tooling dependencies, not part of the public portfolio runtime. npm's automatic remediation proposes a breaking downgrade to Sanity 5, so no forced downgrade or untested override has been applied. Recheck after Sanity or `@vercel/frameworks` publishes updated pins.
-
-## Frontend behavior
-
-`src/cms` provides:
-
-- a published-only CDN client;
-- one consolidated GROQ request for portfolio content;
-- section-by-section Zod validation so one malformed document does not erase unrelated content;
-- approved fallback identity, About, Education, Skills presentation, and Skills Library content, plus empty fallbacks for unprovided later sections;
-- cached retrieval so scroll animation code never performs CMS requests;
-- safe image URL and loading helpers; and
-- a reusable `usePortfolioContent` hook for later phases.
-
-Animation components should receive already-loaded content through props or context. They must not call Sanity while ScrollTrigger timelines are running.
+After project credentials and a preview deployment exist, verify: sign in as an editor, upload each supported asset type, reject an invalid asset, edit draft text and an image from Presentation, change visibility/order, test desktop and mobile layout, publish, confirm public content changes, then unpublish and confirm fallback or hidden behavior. Verify the preview cookie in the actual HTTPS iframe host and confirm network responses are uncached and no read token appears in browser requests or bundles.
