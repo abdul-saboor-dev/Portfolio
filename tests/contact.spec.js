@@ -145,8 +145,6 @@ test('Contact navigation, social links, and back to top work', async ({ page }) 
   await expect(page.locator('.contact__ground')).toContainText(
     `© ${new Date().getFullYear()} Abdul Saboor.`,
   );
-  if (page.viewportSize().width <= 600)
-    await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Back to top' }).click();
   await expect(page.locator('.kinetic-hero')).toHaveAttribute(
     'data-identity-state',

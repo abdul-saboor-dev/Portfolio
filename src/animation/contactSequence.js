@@ -13,8 +13,9 @@ export function createContactSequence(root) {
   const headline = stage?.querySelector('h2');
   const details = stage?.querySelector('.contact__details');
   const crowd = stage?.querySelector('.contact__crowd-scene');
+  const indicator = projects?.querySelector('.projects__indicator');
   const outgoingControls = projects?.querySelectorAll(
-    '.projects__indicator, .projects__chapter--design .projects__controls, .projects__chapter--design .projects__continue',
+    '.projects__chapter--design .projects__controls, .projects__chapter--design .projects__continue',
   );
   if (!stage || !projects || !inner || !headline || !details || !crowd)
     return {
@@ -49,6 +50,7 @@ export function createContactSequence(root) {
       force3D: true,
     });
     gsap.set(outgoingControls, { opacity: controlVisibility });
+    if (progress > 0.0001) gsap.set(indicator, { opacity: controlVisibility });
     gsap.set(stage, {
       autoAlpha: progress > 0.0001 ? 1 : 0,
       backgroundColor: `rgba(245, 245, 242, ${backdrop})`,
@@ -74,17 +76,41 @@ export function createContactSequence(root) {
       setProgress(0);
     },
     applyReduced() {
-      gsap.set([stage, projects, inner, headline, details, crowd, ...outgoingControls], {
-        clearProps: 'all',
-      });
+      gsap.set(
+        [
+          stage,
+          projects,
+          indicator,
+          inner,
+          headline,
+          details,
+          crowd,
+          ...outgoingControls,
+        ],
+        {
+          clearProps: 'all',
+        },
+      );
       stage.inert = false;
       stage.setAttribute('aria-hidden', 'false');
       root.dataset.contactActive = 'false';
     },
     destroy() {
-      gsap.set([stage, projects, inner, headline, details, crowd, ...outgoingControls], {
-        clearProps: 'all',
-      });
+      gsap.set(
+        [
+          stage,
+          projects,
+          indicator,
+          inner,
+          headline,
+          details,
+          crowd,
+          ...outgoingControls,
+        ],
+        {
+          clearProps: 'all',
+        },
+      );
       delete root.dataset.contactActive;
     },
   };
