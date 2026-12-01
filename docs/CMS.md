@@ -51,4 +51,6 @@ After project credentials and a preview deployment exist, verify: sign in as an 
 
 ## Dependency advisory status
 
-On November 30, 2026, `npm audit --omit=dev` reports 15 moderate and two high advisories. The high findings are in transitive `js-yaml` and `smol-toml` dependencies; npm proposes a breaking Sanity 5 downgrade as its automatic fix. This phase does not apply an untested major downgrade. Review upstream Sanity dependency updates before production deployment.
+On December 1, 2026, a fresh `npm audit` reported 15 moderate and two high advisories. Scoped overrides update the Sanity CLI's transitive `js-yaml` to 3.15.2 and `smol-toml` to 1.9.1 without downgrading Sanity. After this change, `npm audit` reports 14 moderate and zero high advisories.
+
+The remaining findings trace to `minimatch@10.2.6` through `@oclif/core@4.14.0`, then propagate through Sanity CLI packages and `@sanity/vision`. The patched minimatch release is 11.0.1; Oclif 4 requires minimatch 10, so forcing that major dependency change has not been attempted. The vulnerable glob parsing is in developer/Studio tooling, not the public Vite frontend or preview server request path. Exploitation would require an attacker-controlled glob passed to the CLI; the normal portfolio deployment uses fixed local commands and trusted configuration. Keep build inputs trusted and review a compatible upstream Oclif/Sanity update before deployment. `npm audit` counts dependent packages separately, so the 14 findings do not represent 14 independent vulnerable code paths.
