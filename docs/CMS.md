@@ -7,7 +7,7 @@
 - `packages/content-model/` owns shared composition limits. The eleven animated Hero glyphs remain fixed; the editable full name controls accessible identity and metadata.
 - `npm run preview:cms` starts a separate Node/Vite preview origin. It validates Sanity's signed Presentation URL, stores a signed HttpOnly session cookie, and fetches drafts with a **server-only** read token. The public build never contains that token.
 
-The approved portfolio is the visual baseline. Fallback content works without Sanity. This repository has no configured live project, credentials, Studio hostname, or deployment host, so live upload, publishing, draft retrieval, and click-to-edit against the real Content Lake remain unverified.
+The approved portfolio is the visual baseline. Fallback content works without Sanity. The live project is `6878z4nx` with a public `production` dataset. Local Presentation and click-to-edit have been verified against that dataset. Production deployment details and remaining live checks are in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Configure locally
 
@@ -18,7 +18,7 @@ The approved portfolio is the visual baseline. Fallback content works without Sa
 5. Allow the public origin in Sanity CORS for published browser reads. Allow the exact preview and Studio origins required by the chosen deployment; do not use credentialed wildcards.
 6. Run `npm run studio:dev` and `npm run preview:cms`. Open Presentation inside Studio. The default preview server is `http://localhost:4174`; the normal Vite development server remains independent.
 
-Without the server token or signing secret, draft activation fails closed. The preview content endpoint requires a signed, unexpired cookie and same-origin access. A production preview deployment must run `npm run build`, then `npm run preview:cms:production` behind HTTPS. Set `PORTFOLIO_PREVIEW_ORIGIN` to that exact origin. A static-only host cannot serve authenticated drafts; use the separate preview service while leaving the public site static.
+Without the server token or signing secret, draft activation fails closed. The preview content endpoint requires a signed, unexpired cookie and same-origin access. Locally, `npm run preview:cms:production` serves the built app behind HTTPS when placed behind a suitable proxy. In production, the existing route logic runs in Vercel Node.js Functions on the **same origin** as the static Vite app. Set `PORTFOLIO_PREVIEW_ORIGIN` to that exact HTTPS origin. The `/preview` route serves the static app with a session check; `/api/draft-mode/*` handles authenticated preview requests.
 
 ## Editorial workflow
 
@@ -47,10 +47,10 @@ The existing `npm run skills:import -- --catalog <path>` workflow prepares the s
 
 `npm run verify` checks lint, formatting, content contracts, identity, Studio and frontend builds, and browser behavior. Local automated tests cover asset limits, preview-session tampering, fallback behavior, and a mocked draft content refresh. They cannot prove that a real Sanity project has working permissions, upload, Presentation handshake, release perspectives, or production cookie behavior.
 
-After project credentials and a preview deployment exist, verify: sign in as an editor, upload each supported asset type, reject an invalid asset, edit draft text and an image from Presentation, change visibility/order, test desktop and mobile layout, publish, confirm public content changes, then unpublish and confirm fallback or hidden behavior. Verify the preview cookie in the actual HTTPS iframe host and confirm network responses are uncached and no read token appears in browser requests or bundles.
+The public deployment has retrieved published Sanity data, and the hosted Studio Presentation iframe has loaded the production preview with editable field highlights. The production API rejects unsigned activation and unauthenticated draft reads and marks draft responses private and uncached. Before treating the production editorial workflow as fully verified, complete a reversible click-to-edit and draft edit from the hosted Studio, then confirm a public visitor cannot see the draft. Upload and invalid-asset checks were covered locally, not repeated against production.
 
 ## Dependency advisory status
 
 On December 1, 2026, a fresh `npm audit` reported 15 moderate and two high advisories. Scoped overrides update the Sanity CLI's transitive `js-yaml` to 3.15.2 and `smol-toml` to 1.9.1 without downgrading Sanity. After this change, `npm audit` reports 14 moderate and zero high advisories.
 
-The remaining findings trace to `minimatch@10.2.6` through `@oclif/core@4.14.0`, then propagate through Sanity CLI packages and `@sanity/vision`. The patched minimatch release is 11.0.1; Oclif 4 requires minimatch 10, so forcing that major dependency change has not been attempted. The vulnerable glob parsing is in developer/Studio tooling, not the public Vite frontend or preview server request path. Exploitation would require an attacker-controlled glob passed to the CLI; the normal portfolio deployment uses fixed local commands and trusted configuration. Keep build inputs trusted and review a compatible upstream Oclif/Sanity update before deployment. `npm audit` counts dependent packages separately, so the 14 findings do not represent 14 independent vulnerable code paths.
+The remaining findings trace to `minimatch@10.2.6` through `@oclif/core@4.14.0`, then propagate through Sanity CLI packages and `@sanity/vision`. The patched minimatch release is 11.0.1; Oclif 4 requires minimatch 10, so forcing that major dependency change has not been attempted. The vulnerable glob parsing is in developer/Studio tooling, not the public Vite frontend or preview server request path. Exploitation would require an attacker-controlled glob passed to the CLI; the normal portfolio deployment uses fixed local commands and trusted configuration. Keep build inputs trusted and review a compatible upstream Oclif/Sanity update. `npm audit` counts dependent packages separately, so the 14 findings do not represent 14 independent vulnerable code paths.

@@ -4,6 +4,9 @@ const projectId = process.env.SANITY_STUDIO_PROJECT_ID;
 const dataset = process.env.SANITY_STUDIO_DATASET || 'production';
 
 export default defineCliConfig({
+  deployment: {
+    appId: 'w155f5b9xlr91b976kfq9omk',
+  },
   api: {
     projectId,
     dataset,
