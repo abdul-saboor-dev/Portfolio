@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import CrowdCanvas from './CrowdCanvas.jsx';
 import '../styles/contact.css';
 
@@ -13,12 +13,30 @@ export default function ContactSection({
   uiLabels,
 }) {
   const [copyStatus, setCopyStatus] = useState('');
+  const [automaticYear, setAutomaticYear] = useState(() => new Date().getFullYear());
   const mounted = useSyncExternalStore(
     subscribe,
     () => true,
     () => false,
   );
   const lines = contact.headline.split(/\r?\n/).filter(Boolean);
+
+  useEffect(() => {
+    let timeoutId;
+    const refreshYear = () => {
+      window.clearTimeout(timeoutId);
+      const now = new Date();
+      setAutomaticYear(now.getFullYear());
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timeoutId = window.setTimeout(refreshYear, tomorrow.getTime() - now.getTime() + 10);
+    };
+    refreshYear();
+    document.addEventListener('visibilitychange', refreshYear);
+    return () => {
+      window.clearTimeout(timeoutId);
+      document.removeEventListener('visibilitychange', refreshYear);
+    };
+  }, []);
 
   const copyEmail = async () => {
     try {
@@ -97,10 +115,7 @@ export default function ContactSection({
         <CrowdCanvas src={contact.crowdSpriteUrl || undefined} />
         <div className="contact__ground">
           <span>
-            ©{' '}
-            {useManualCopyrightYear && copyrightYear
-              ? copyrightYear
-              : new Date().getFullYear()}{' '}
+            © {useManualCopyrightYear && copyrightYear ? copyrightYear : automaticYear}{' '}
             {fullName}.
           </span>
           <button

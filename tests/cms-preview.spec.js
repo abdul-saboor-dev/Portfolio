@@ -83,6 +83,38 @@ test('copyright year defaults to the calendar year and allows an explicit overri
   await expect(page.locator('.contact__ground')).toContainText('© 2026 Abdul Saboor.');
 });
 
+test.describe('automatic copyright year rollover', () => {
+  test.use({ timezoneId: 'UTC' });
+
+  test('updates an open page at the new year without a CMS refresh', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-31T23:00:00Z') });
+    await page.addInitScript(() => {
+      window.__PORTFOLIO_PREVIEW__ = true;
+    });
+    await page.route('**/api/draft-mode/content', (route) =>
+      route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ...FALLBACK_CONTENT,
+          siteSettings: {
+            siteTitle: 'Preview Portfolio',
+            copyrightYear: 2026,
+            useManualCopyrightYear: false,
+            seo: {
+              metaTitle: 'Preview Portfolio',
+              metaDescription: 'Preview description.',
+            },
+          },
+        }),
+      }),
+    );
+    await page.goto('/');
+    await expect(page.locator('.contact__ground')).toContainText('© 2026 Abdul Saboor.');
+    await page.clock.fastForward(60 * 60 * 1000 + 1000);
+    await expect(page.locator('.contact__ground')).toContainText('© 2027 Abdul Saboor.');
+  });
+});
+
 test('hosted preview boot requires a valid session before loading draft content', async ({
   page,
 }) => {
