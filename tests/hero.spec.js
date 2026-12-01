@@ -322,6 +322,9 @@ test('reveals the editorial composition inside the existing glyph-settle phrase'
   await page.waitForFunction(
     () => document.querySelector('.kinetic-hero')?.dataset.entrance === 'complete',
   );
+  await page.waitForFunction(
+    () => window.__editorialRevealFrames?.at(-1)?.state === 'complete',
+  );
   const frames = await page.evaluate(() => window.__editorialRevealFrames);
   const earlyFrames = frames.filter(
     ({ state, progress }) => state !== 'complete' && progress < 0.45,
