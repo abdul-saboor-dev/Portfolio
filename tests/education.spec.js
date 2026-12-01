@@ -36,6 +36,17 @@ const setEducationProgress = async (page, progress) => {
   );
 };
 
+const geometryRevision = (page) =>
+  page.locator('.kinetic-hero').getAttribute('data-scroll-geometry-revision');
+
+const waitForGeometryRefresh = (page, previousRevision) =>
+  page.waitForFunction(
+    (previous) =>
+      Number(document.querySelector('.kinetic-hero')?.dataset.scrollGeometryRevision) >
+      Number(previous),
+    previousRevision,
+  );
+
 test('hands About into Education without replacing the completed AS identity', async ({
   page,
 }) => {
@@ -174,6 +185,7 @@ test('recalculates scroll geometry for one, two, and four CMS-driven records', a
   await waitForIdentity(page);
   const stage = page.locator('.education-stage');
 
+  let revision = await geometryRevision(page);
   await page.evaluate(() => {
     const track = document.querySelector('[data-education-track]');
     window.__educationTestRecords = [...track.children].map((record) =>
@@ -182,19 +194,23 @@ test('recalculates scroll geometry for one, two, and four CMS-driven records', a
     track.replaceChildren(window.__educationTestRecords[0].cloneNode(true));
   });
   await expect(stage).toHaveAttribute('data-record-count', '1');
+  await waitForGeometryRefresh(page, revision);
   const oneDistance = Number(
     await page.locator('.kinetic-hero').getAttribute('data-education-scroll-distance'),
   );
 
+  revision = await geometryRevision(page);
   await page.evaluate(() => {
     const track = document.querySelector('[data-education-track]');
     track.append(window.__educationTestRecords[1].cloneNode(true));
   });
   await expect(stage).toHaveAttribute('data-record-count', '2');
+  await waitForGeometryRefresh(page, revision);
   const twoDistance = Number(
     await page.locator('.kinetic-hero').getAttribute('data-education-scroll-distance'),
   );
 
+  revision = await geometryRevision(page);
   await page.evaluate(() => {
     const track = document.querySelector('[data-education-track]');
     track.append(window.__educationTestRecords[2].cloneNode(true));
@@ -203,6 +219,7 @@ test('recalculates scroll geometry for one, two, and four CMS-driven records', a
     track.append(fourth);
   });
   await expect(stage).toHaveAttribute('data-record-count', '4');
+  await waitForGeometryRefresh(page, revision);
   const fourDistance = Number(
     await page.locator('.kinetic-hero').getAttribute('data-education-scroll-distance'),
   );
@@ -210,11 +227,13 @@ test('recalculates scroll geometry for one, two, and four CMS-driven records', a
   expect(twoDistance).toBeGreaterThan(oneDistance);
   expect(fourDistance).toBeGreaterThan(twoDistance);
 
+  revision = await geometryRevision(page);
   await page.evaluate(() => {
     const track = document.querySelector('[data-education-track]');
     track.prepend(track.lastElementChild);
   });
   await expect(stage).toHaveAttribute('data-record-count', '4');
+  await waitForGeometryRefresh(page, revision);
   await setEducationProgress(page, 0.28);
   await expect(page.getByText('Fourth education record')).toBeVisible();
 });

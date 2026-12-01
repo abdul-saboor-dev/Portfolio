@@ -181,6 +181,7 @@ export function createScrollIdentity(root) {
   let cueRevealTween;
   let timeline;
   let trigger;
+  let scrollGeometryRevision = 0;
   let identityDistance = getIdentityScrollDistance();
   let educationDistance = 0;
   let skillsDistance = 0;
@@ -795,6 +796,7 @@ export function createScrollIdentity(root) {
         resizeState = null;
         root.dataset.scrollStart = Math.round(self.start).toString();
         measureScrollDistances();
+        root.dataset.scrollGeometryRevision = (++scrollGeometryRevision).toString();
       },
       onUpdate: (self) => applyScrollState(readScrollState(self)),
       pin: true,
@@ -971,6 +973,7 @@ export function createScrollIdentity(root) {
       delete root.dataset.scrollIdentity;
       delete root.dataset.scrollProgress;
       delete root.dataset.scrollStart;
+      delete root.dataset.scrollGeometryRevision;
       delete root.dataset.scrollDistance;
       delete root.dataset.educationScrollDistance;
       delete root.dataset.skillsScrollDistance;
