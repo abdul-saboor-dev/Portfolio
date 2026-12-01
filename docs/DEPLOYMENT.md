@@ -24,6 +24,8 @@ The Studio build uses `SANITY_STUDIO_PREVIEW_URL=https://portfolio-three-tau-rfd
 
 The domain is attached to the Vercel project but is **not active**. Vercel assigned this CNAME and ownership challenge. The is-a.dev owner must register both records in the is-a.dev repository; do not buy a domain or add a `www` redirect.
 
+Ready-to-copy files are [abdulsaboor.json](is-a-dev/domains/abdulsaboor.json) and [_vercel.abdulsaboor.json](is-a-dev/domains/_vercel.abdulsaboor.json). Copy them into the is-a.dev repository's `domains/` directory when you are ready to register. They are not submitted automatically.
+
 `domains/abdulsaboor.json`:
 
 ```json
