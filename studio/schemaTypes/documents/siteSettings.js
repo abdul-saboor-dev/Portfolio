@@ -71,10 +71,28 @@ export const siteSettings = defineType({
       validation: (rule) => rule.custom(validateImage('favicon')),
     }),
     defineField({
+      name: 'useManualCopyrightYear',
+      title: 'Use a manual copyright year',
+      type: 'boolean',
+      description:
+        'Off by default. The footer otherwise shows the current calendar year.',
+      initialValue: false,
+    }),
+    defineField({
       name: 'copyrightYear',
-      title: 'Copyright year',
+      title: 'Manual copyright year',
       type: 'number',
-      validation: (rule) => rule.integer().min(2000).max(2100),
+      hidden: ({ parent }) => !parent?.useManualCopyrightYear,
+      validation: (rule) =>
+        rule
+          .integer()
+          .min(2000)
+          .max(2100)
+          .custom((value, context) =>
+            context.document?.useManualCopyrightYear && !value
+              ? 'Enter a year when the manual override is enabled.'
+              : true,
+          ),
     }),
     defineField({
       name: 'siteUrl',

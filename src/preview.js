@@ -90,33 +90,36 @@ document
 if (document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready')
   queueMicrotask(navigateToLocation);
 
-const disable = enableVisualEditing({
-  history: {
-    subscribe: (navigate) => {
-      const handler = () => navigate({ type: 'pop', url: location.href });
-      addEventListener('popstate', handler);
-      return () => removeEventListener('popstate', handler);
-    },
-    update: (update) => {
-      if (update.type === 'push') history.pushState(null, '', update.url);
-      if (update.type === 'replace') history.replaceState(null, '', update.url);
-      navigateToLocation();
-    },
-  },
-  refresh: () => {
-    window.dispatchEvent(new Event('portfolio:preview-refresh'));
-    return false;
-  },
-  onPerspectiveChange: async (perspective) => {
-    const value = Array.isArray(perspective) ? perspective.join(',') : perspective;
-    const response = await fetch(
-      `/api/draft-mode/perspective?perspective=${encodeURIComponent(value)}`,
-      { credentials: 'same-origin', cache: 'no-store' },
-    );
-    if (response.status === 200)
-      window.dispatchEvent(new Event('portfolio:preview-refresh'));
-  },
-});
+const disable =
+  window.parent === window
+    ? () => {}
+    : enableVisualEditing({
+        history: {
+          subscribe: (navigate) => {
+            const handler = () => navigate({ type: 'pop', url: location.href });
+            addEventListener('popstate', handler);
+            return () => removeEventListener('popstate', handler);
+          },
+          update: (update) => {
+            if (update.type === 'push') history.pushState(null, '', update.url);
+            if (update.type === 'replace') history.replaceState(null, '', update.url);
+            navigateToLocation();
+          },
+        },
+        refresh: () => {
+          window.dispatchEvent(new Event('portfolio:preview-refresh'));
+          return false;
+        },
+        onPerspectiveChange: async (perspective) => {
+          const value = Array.isArray(perspective) ? perspective.join(',') : perspective;
+          const response = await fetch(
+            `/api/draft-mode/perspective?perspective=${encodeURIComponent(value)}`,
+            { credentials: 'same-origin', cache: 'no-store' },
+          );
+          if (response.status === 200)
+            window.dispatchEvent(new Event('portfolio:preview-refresh'));
+        },
+      });
 
 addEventListener(
   'pagehide',

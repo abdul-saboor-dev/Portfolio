@@ -83,7 +83,7 @@ const singletons = [
     _id: 'siteSettings',
     _type: 'siteSettings',
     siteTitle: 'Abdul Saboor | Portfolio',
-    copyrightYear: new Date().getFullYear(),
+    useManualCopyrightYear: false,
     navigationLabels: Object.fromEntries(
       ['home', 'about', 'education', 'skills', 'projects', 'contact'].map((key) => [
         key,

@@ -47,6 +47,42 @@ test('draft preview updates content and exposes click-to-edit targets', async ({
   );
 });
 
+test('copyright year defaults to the calendar year and allows an explicit override', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2027-01-02T12:00:00Z'));
+  let useManualCopyrightYear = false;
+  await page.addInitScript(() => {
+    window.__PORTFOLIO_PREVIEW__ = true;
+  });
+  await page.route('**/api/draft-mode/content', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ...FALLBACK_CONTENT,
+        siteSettings: {
+          siteTitle: 'Preview Portfolio',
+          copyrightYear: 2026,
+          useManualCopyrightYear,
+          seo: {
+            metaTitle: 'Preview Portfolio',
+            metaDescription: 'Preview description.',
+          },
+        },
+      }),
+    }),
+  );
+  await page.goto('/');
+  await expect(page.locator('.kinetic-hero')).toHaveAttribute(
+    'data-content-status',
+    /ready|partial/,
+  );
+  await expect(page.locator('.contact__ground')).toContainText('© 2027 Abdul Saboor.');
+  useManualCopyrightYear = true;
+  await page.evaluate(() => window.dispatchEvent(new Event('portfolio:preview-refresh')));
+  await expect(page.locator('.contact__ground')).toContainText('© 2026 Abdul Saboor.');
+});
+
 test('editor location opens the selected development card', async ({ page }) => {
   await page.addInitScript(() => {
     window.__PORTFOLIO_PREVIEW__ = true;
@@ -95,6 +131,11 @@ for (const location of [
   },
 ]) {
   test(`editor location opens the selected ${location.type} record`, async ({ page }) => {
+    const reactWarnings = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error' && /Maximum update depth/.test(message.text()))
+        reactWarnings.push(message.text());
+    });
     await page.addInitScript(() => {
       window.__PORTFOLIO_PREVIEW__ = true;
       window.__PORTFOLIO_STUDIO_URL__ = 'http://localhost:3333';
@@ -120,5 +161,6 @@ for (const location of [
         { timeout: 15000 },
       )
       .toBeGreaterThan(location.expected - 0.1);
+    expect(reactWarnings).toEqual([]);
   });
 }

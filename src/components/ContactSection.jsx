@@ -8,6 +8,7 @@ export default function ContactSection({
   contact,
   indicator = 'Contact',
   copyrightYear,
+  useManualCopyrightYear = false,
   fullName = 'Abdul Saboor',
   uiLabels,
 }) {
@@ -96,7 +97,11 @@ export default function ContactSection({
         <CrowdCanvas src={contact.crowdSpriteUrl || undefined} />
         <div className="contact__ground">
           <span>
-            © {copyrightYear || new Date().getFullYear()} {fullName}.
+            ©{' '}
+            {useManualCopyrightYear && copyrightYear
+              ? copyrightYear
+              : new Date().getFullYear()}{' '}
+            {fullName}.
           </span>
           <button
             type="button"

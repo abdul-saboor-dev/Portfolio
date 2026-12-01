@@ -115,6 +115,7 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     siteTitle,
     siteUrl,
     copyrightYear,
+    useManualCopyrightYear,
     navigationLabels,
     sectionIndicators,
     uiLabels,

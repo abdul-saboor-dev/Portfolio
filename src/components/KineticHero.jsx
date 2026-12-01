@@ -94,6 +94,7 @@ function KineticHero({
         contact={contact}
         indicator={siteSettings?.sectionIndicators?.contact}
         copyrightYear={siteSettings?.copyrightYear}
+        useManualCopyrightYear={siteSettings?.useManualCopyrightYear}
         fullName={displayName}
         uiLabels={siteSettings?.uiLabels}
       />
