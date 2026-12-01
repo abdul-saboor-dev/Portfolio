@@ -31,7 +31,7 @@ const setEducationProgress = async (page, progress) => {
       Math.abs(
         Number(document.querySelector('.kinetic-hero')?.dataset.educationProgress) -
           nextProgress,
-      ) < 0.02,
+      ) < 0.001,
     progress,
   );
 };

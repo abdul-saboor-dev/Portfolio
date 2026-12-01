@@ -22,7 +22,7 @@ const setSkillsProgress = async (page, progress) => {
       Math.abs(
         Number(document.querySelector('.kinetic-hero')?.dataset.skillsProgress) -
           nextProgress,
-      ) < 0.02,
+      ) < 0.001,
     progress,
   );
 };
@@ -272,7 +272,6 @@ test('remeasures a partial fan from CSS destinations without a resize jump', asy
 
   await page.setViewportSize({ width: 1439, height: 900 });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.waitForTimeout(120);
   await setSkillsProgress(page, 0.6);
   const after = await readSkillGeometry(page);
 
