@@ -13,3 +13,5 @@ studio/dist/
 studio/.sanity/
 studio/schema.json
 src/cms/sanity.types.ts
+
+.vercel/

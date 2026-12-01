@@ -4,10 +4,9 @@ import { createServer as createHttpServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@sanity/client';
-import { validatePreviewUrl } from '@sanity/preview-url-secret';
 import { loadEnv, createServer as createViteServer } from 'vite';
-import { PORTFOLIO_CONTENT_QUERY } from '../src/cms/queries.js';
 import { createPreviewSecurity } from './preview-security.mjs';
+import { handlePreviewRoute } from './preview-routes.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const production = process.argv.includes('--production');
@@ -103,54 +102,16 @@ const server = createHttpServer(async (req, res) => {
     const url = new URL(req.url, origin);
     if (url.origin !== origin || !['GET', 'HEAD'].includes(req.method))
       return send(res, 405);
-    if (url.pathname === '/api/draft-mode/enable') {
-      if (!sanity || !secret) return send(res, 503, 'Draft preview is not configured.');
-      const result = await validatePreviewUrl(sanity, url.href);
-      if (
-        !result.isValid ||
-        (result.studioOrigin && result.studioOrigin !== new URL(studioUrl).origin)
-      )
-        return send(res, 401, 'Invalid preview URL.');
-      return send(res, 307, '', {
-        'Set-Cookie': security.cookie(
-          security.issueSession(
-            result.studioPreviewPerspective === 'published' ? 'published' : 'drafts',
-          ),
-        ),
-        Location: '/',
-      });
-    }
-    if (url.pathname === '/api/draft-mode/disable')
-      return send(res, 307, '', {
-        'Set-Cookie': security.cookie('', true),
-        Location: '/',
-      });
-    if (url.pathname === '/api/draft-mode/status')
-      return send(res, 200, JSON.stringify({ enabled: security.hasSession(req) }), {
-        'Content-Type': 'application/json',
-      });
-    if (url.pathname === '/api/draft-mode/perspective') {
-      if (!security.sameOrigin(req)) return send(res, 403);
-      const current = security.readSession(req);
-      if (!current) return send(res, 401);
-      const perspective = url.searchParams.get('perspective');
-      if (!['drafts', 'published'].includes(perspective)) return send(res, 400);
-      if (current.perspective === perspective) return send(res, 204);
-      return send(res, 200, '', {
-        'Set-Cookie': security.cookie(security.issueSession(perspective)),
-      });
-    }
-    if (url.pathname === '/api/draft-mode/content') {
-      if (!security.sameOrigin(req) || !security.hasSession(req)) return send(res, 401);
-      if (!sanity) return send(res, 503);
-      const perspective = security.readSession(req).perspective;
-      const content = await sanity
-        .withConfig({ perspective, stega: { enabled: perspective === 'drafts' } })
-        .fetch(PORTFOLIO_CONTENT_QUERY, {}, { cache: 'no-store' });
-      return send(res, 200, JSON.stringify(content), {
-        'Content-Type': 'application/json',
-      });
-    }
+    if (
+      await handlePreviewRoute(req, res, {
+        origin,
+        studioUrl,
+        security,
+        sanity,
+        secret,
+      })
+    )
+      return;
     if (url.pathname === '/') return await serveIndex(req, res, security.hasSession(req));
     if (vite) return vite.middlewares(req, res, () => send(res, 404));
     return await serveStatic(req, res, url.pathname);

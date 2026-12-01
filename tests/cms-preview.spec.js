@@ -83,6 +83,52 @@ test('copyright year defaults to the calendar year and allows an explicit overri
   await expect(page.locator('.contact__ground')).toContainText('© 2026 Abdul Saboor.');
 });
 
+test('hosted preview boot requires a valid session before loading draft content', async ({
+  page,
+}) => {
+  await page.route('**/api/draft-mode/status', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        enabled: true,
+        studioUrl: 'https://portfolio-studio.sanity.studio',
+      }),
+    }),
+  );
+  await page.route('**/api/draft-mode/content', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify(FALLBACK_CONTENT),
+    }),
+  );
+  await page.goto('/preview');
+  await expect(page.locator('.kinetic-hero')).toHaveAttribute(
+    'data-content-status',
+    /ready|partial/,
+  );
+  expect(new URL(page.url()).pathname).toBe('/preview');
+  expect(await page.evaluate(() => window.__PORTFOLIO_STUDIO_URL__)).toBe(
+    'https://portfolio-studio.sanity.studio',
+  );
+});
+
+test('hosted preview route returns to public site without a session', async ({
+  page,
+}) => {
+  await page.route('**/api/draft-mode/status', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ enabled: false }),
+    }),
+  );
+  await page.goto('/preview');
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('.kinetic-hero')).toHaveAttribute(
+    'data-content-status',
+    /loading|unconfigured|ready|partial/,
+  );
+});
+
 test('editor location opens the selected development card', async ({ page }) => {
   await page.addInitScript(() => {
     window.__PORTFOLIO_PREVIEW__ = true;
