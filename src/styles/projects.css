@@ -86,6 +86,11 @@
   flex-direction: column;
   min-width: 0;
 }
+@media (min-width: 1121px) and (min-height: 850px) {
+  .projects__editorial {
+    justify-content: center;
+  }
+}
 .projects h2 {
   margin: 0;
   font-family: 'Archivo', sans-serif;
@@ -635,8 +640,14 @@
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .projects__chapter {
-    padding-top: 3.7rem;
+    padding-top: 4.8rem;
     padding-bottom: 0.8rem;
+  }
+
+  .projects .projects__indicator {
+    top: max(3.3rem, calc(env(safe-area-inset-top) + 2.75rem));
+    left: max(4.5rem, calc(env(safe-area-inset-left) + 4rem));
+    font-size: 0.68rem;
   }
   .projects h2 {
     font-size: clamp(1.65rem, 4.2vw, 2.2rem);
@@ -812,6 +823,74 @@
   .projects__detail > p:not(.projects__category) {
     max-width: none;
     font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 600px) and (min-height: 701px) and (orientation: portrait) {
+  .projects__chapter--build .projects__field {
+    height: clamp(205px, 35vh, 340px);
+  }
+
+  .projects__card {
+    width: min(88vw, 29rem);
+  }
+
+  .projects__chapter--design .projects__field {
+    height: clamp(260px, 44vh, 440px);
+  }
+
+  .projects__artwork {
+    width: min(55vw, 17rem);
+  }
+
+  .projects__detail > p:not(.projects__category) {
+    font-size: clamp(0.86rem, 3.2vw, 1rem);
+    line-height: 1.4;
+  }
+
+  .projects__details,
+  .projects__art-details {
+    margin-top: 0.6rem;
+  }
+
+  .projects__controls {
+    margin-top: clamp(1.25rem, 4vh, 2.25rem);
+  }
+}
+
+@media (min-width: 500px) and (max-width: 600px) and (min-height: 701px) and (orientation: portrait) {
+  .projects__chapter--build .projects__field {
+    height: calc(clamp(190px, 31vh, 300px) + 1rem);
+  }
+
+  .projects__chapter--build .projects__details {
+    margin-top: 1rem;
+  }
+
+  .projects__chapter--design .projects__field {
+    height: calc(clamp(280px, 42vh, 340px) + 1rem);
+  }
+
+  .projects__artwork {
+    width: min(46vw, 15rem);
+  }
+}
+
+@media (max-width: 359px) and (max-height: 700px) and (orientation: portrait) {
+  .projects__chapter--build .projects__field {
+    height: max(27vh, calc(76vw * 9 / 16 + 1rem));
+  }
+
+  .projects__card {
+    width: min(76vw, 21rem);
+  }
+
+  .projects__chapter--design .projects__field {
+    height: max(30vh, calc(46vw * 4 / 3 + 1rem));
+  }
+
+  .projects__artwork {
+    width: min(46vw, 12rem);
   }
 }
 

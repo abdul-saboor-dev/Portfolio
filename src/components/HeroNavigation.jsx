@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from '../animation/gsap.js';
 
 const HERO_SECTIONS = Object.freeze([
   { id: 'home', index: '01', label: 'Home' },
@@ -87,7 +88,6 @@ function HeroNavigation({ labels }) {
   const [availableIds, setAvailableIds] = useState(INITIAL_AVAILABLE_SECTIONS);
   const [activeId, setActiveId] = useState('home');
   const [menuPhase, setMenuPhase] = useState('closed');
-  const [gsapApi, setGsapApi] = useState(null);
   const dialogRef = useRef(null);
   const triggerRef = useRef(null);
   const closeRef = useRef(null);
@@ -96,16 +96,6 @@ function HeroNavigation({ labels }) {
   const previousOverflowRef = useRef('');
   const pageLockedRef = useRef(false);
   const pendingNavigationRef = useRef(null);
-
-  useEffect(() => {
-    let isCurrent = true;
-    import('../animation/gsap.js').then(({ gsap }) => {
-      if (isCurrent) setGsapApi(gsap);
-    });
-    return () => {
-      isCurrent = false;
-    };
-  }, []);
 
   useEffect(() => {
     const syncAvailableSections = () => {
@@ -159,11 +149,11 @@ function HeroNavigation({ labels }) {
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog || !gsapApi || menuPhase === 'closed') return undefined;
-    const gsap = gsapApi;
+    if (!dialog || menuPhase === 'closed') return undefined;
 
     const surface = dialog.querySelector('.hero-navigation__surface');
     const panel = dialog.querySelector('.hero-navigation__panel');
+    const menuLinks = dialog.querySelector('nav');
     const items = [...dialog.querySelectorAll('[data-menu-item]')];
     const menuLabel = dialog.querySelector('.hero-navigation__control-label--menu');
     const closeLabel = dialog.querySelector('.hero-navigation__control-label--close');
@@ -179,15 +169,19 @@ function HeroNavigation({ labels }) {
         pageLockedRef.current = true;
       }
 
+      const resuming = dialog.open;
       dialog.inert = false;
+      menuLinks.inert = false;
       if (!dialog.open) dialog.showModal();
-      gsap.set(surface, { scaleY: 0 });
-      gsap.set(panel, { y: -8 });
-      gsap.set(items, { autoAlpha: 0, y: -14 });
-      gsap.set(menuLabel, { autoAlpha: 1, y: 0 });
-      gsap.set(closeLabel, { autoAlpha: 0, y: 5 });
-      gsap.set(markLines[0], { rotation: 0, y: -3.5, width: '100%' });
-      gsap.set(markLines[1], { rotation: 0, y: 3.5, width: '64%' });
+      if (!resuming) {
+        gsap.set(surface, { scaleY: 0 });
+        gsap.set(panel, { y: -8 });
+        gsap.set(items, { autoAlpha: 0, y: -14 });
+        gsap.set(menuLabel, { autoAlpha: 1, y: 0 });
+        gsap.set(closeLabel, { autoAlpha: 0, y: 5 });
+        gsap.set(markLines[0], { rotation: 0, y: -3.5, width: '100%' });
+        gsap.set(markLines[1], { rotation: 0, y: 3.5, width: '64%' });
+      }
       closeRef.current?.focus({ preventScroll: true });
 
       if (reducedMotion) {
@@ -235,12 +229,13 @@ function HeroNavigation({ labels }) {
     }
 
     if (menuPhase === 'closing') {
-      dialog.inert = true;
+      menuLinks.inert = true;
       const finishClose = () => {
         const pendingNavigation = pendingNavigationRef.current;
         pendingNavigationRef.current = null;
         if (dialog.open) dialog.close();
         dialog.inert = false;
+        menuLinks.inert = false;
         gsap.set([surface, panel, ...items, menuLabel, closeLabel, ...markLines], {
           clearProps: 'all',
         });
@@ -290,7 +285,18 @@ function HeroNavigation({ labels }) {
     }
 
     return undefined;
-  }, [gsapApi, menuPhase]);
+  }, [menuPhase]);
+
+  useEffect(() => {
+    const closeAtDesktop = () => {
+      if (window.innerWidth > 1120)
+        setMenuPhase((phase) =>
+          phase === 'opening' || phase === 'open' ? 'closing' : phase,
+        );
+    };
+    window.addEventListener('resize', closeAtDesktop);
+    return () => window.removeEventListener('resize', closeAtDesktop);
+  }, []);
 
   useEffect(
     () => () => {
@@ -345,7 +351,7 @@ function HeroNavigation({ labels }) {
   const isMenuActive = menuPhase !== 'closed';
 
   return (
-    <div className="hero-navigation">
+    <div className="hero-navigation" data-menu-active={isMenuActive}>
       <nav className="hero-navigation__desktop" aria-label="Portfolio sections">
         <ol>
           {sections.map((section) => (
@@ -377,7 +383,7 @@ function HeroNavigation({ labels }) {
         id="hero-mobile-navigation"
         className="hero-navigation__dialog"
         data-menu-state={menuPhase}
-        aria-labelledby="hero-mobile-navigation-title"
+        aria-label="Portfolio"
         onCancel={(event) => {
           event.preventDefault();
           closeMenu();
@@ -386,13 +392,18 @@ function HeroNavigation({ labels }) {
         <div className="hero-navigation__surface" aria-hidden="true" />
         <div className="hero-navigation__panel">
           <header className="hero-navigation__panel-header">
-            <p id="hero-mobile-navigation-title">Portfolio</p>
             <button
               ref={closeRef}
               className="hero-navigation__close"
               type="button"
-              aria-label="Close navigation menu"
-              onClick={closeMenu}
+              aria-label={
+                menuPhase === 'closing'
+                  ? 'Reopen navigation menu'
+                  : 'Close navigation menu'
+              }
+              onClick={() =>
+                menuPhase === 'closing' ? setMenuPhase('opening') : closeMenu()
+              }
             >
               <span className="hero-navigation__control-label" aria-hidden="true">
                 <span className="hero-navigation__control-label--menu">Menu</span>

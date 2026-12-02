@@ -237,6 +237,7 @@ test('keeps the same glyph rendering scale across the CSS-to-GSAP handoff', asyn
       fontSize: Number.parseFloat(style.fontSize),
       fontWeight: style.fontWeight,
       scale: Math.hypot(matrix.m11, matrix.m12),
+      height: element.offsetHeight * Math.hypot(matrix.m11, matrix.m12),
     };
   });
 
@@ -253,6 +254,7 @@ test('keeps the same glyph rendering scale across the CSS-to-GSAP handoff', asyn
       fontSize: Number.parseFloat(style.fontSize),
       fontWeight: style.fontWeight,
       scale: Math.hypot(matrix.m11, matrix.m12),
+      height: element.offsetHeight * Math.hypot(matrix.m11, matrix.m12),
     };
   });
 
@@ -263,6 +265,7 @@ test('keeps the same glyph rendering scale across the CSS-to-GSAP handoff', asyn
     Math.abs(preparing.scale - running.scale),
     `preparing ${preparing.scale.toFixed(6)}, running ${running.scale.toFixed(6)}`,
   ).toBeLessThan(0.002);
+  expect(Math.abs(preparing.height - running.height)).toBeLessThan(1);
 });
 
 test('uses approved CMS fallback content without fabricating Hero copy', async ({
@@ -732,6 +735,12 @@ test('interrupts rapid mobile menu toggles cleanly at 320px', async ({ page }) =
 
   await trigger.click();
   await page.waitForTimeout(80);
+  await close.click();
+  await expect(dialog).toHaveAttribute('data-menu-state', 'closing');
+  await dialog.getByRole('button', { name: 'Reopen navigation menu' }).click();
+  await expect(dialog).toHaveAttribute('data-menu-state', 'open');
+  await expect(page.locator('[data-monogram-role="a"]')).toBeVisible();
+  await expect(dialog.locator('.hero-navigation__panel-header p')).toHaveCount(0);
   await close.click();
   await expect(dialog).toHaveAttribute('data-menu-state', 'closing');
   await expect(dialog).not.toBeVisible();
