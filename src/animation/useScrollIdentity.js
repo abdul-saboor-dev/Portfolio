@@ -10,6 +10,10 @@ export function useScrollIdentity(rootRef) {
     let disposed = false;
     let pendingDestination;
     const dialog = root.querySelector('.hero-navigation__dialog');
+    const structureObserver = new MutationObserver(() => {
+      if (!controller) start();
+    });
+    structureObserver.observe(root, { childList: true, subtree: true });
 
     const start = () => {
       if (controller || disposed || root.dataset.entrance !== 'complete') return;
@@ -18,6 +22,12 @@ export function useScrollIdentity(rootRef) {
         return;
       }
       controller = createScrollIdentity(root);
+      if (root.dataset.scrollIdentity !== 'ready') {
+        controller = undefined;
+        structureObserver.observe(root, { childList: true, subtree: true });
+        return;
+      }
+      structureObserver.disconnect();
       if (pendingDestination && root.dataset.scrollIdentity === 'ready') {
         window.dispatchEvent(
           new CustomEvent('kinetic:navigate-section', {
@@ -50,6 +60,7 @@ export function useScrollIdentity(rootRef) {
       window.removeEventListener('kinetic:navigate-section', onEarlyNavigation);
       window.removeEventListener('portfolio:content-updated', refreshContent);
       dialog?.removeEventListener('close', start);
+      structureObserver.disconnect();
       controller?.destroy();
     };
   }, [rootRef]);
