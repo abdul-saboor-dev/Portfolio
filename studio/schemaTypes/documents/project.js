@@ -55,6 +55,8 @@ export const project = defineType({
       name: 'desktopPreview',
       title: 'Desktop preview',
       type: 'image',
+      description:
+        'Required gallery screenshot. PNG, WebP, or JPEG; at least 640 × 360px and up to 8 MB.',
       options: { hotspot: false },
       fields: [
         defineField({
@@ -102,8 +104,10 @@ export const project = defineType({
       name: 'coverImage',
       title: 'Cover image',
       type: 'image',
+      description:
+        'Optional image for extended project content. The gallery uses Desktop preview.',
       options: { hotspot: true },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.custom(validateImage('project')),
       fields: [
         defineField({
           name: 'alt',
@@ -118,6 +122,7 @@ export const project = defineType({
       title: 'Short description',
       maximum: CONTENT_LIMITS.projectDescription,
       rows: 3,
+      description: 'Shown beside the selected gallery screenshot.',
     }),
     defineField({
       name: 'description',

@@ -218,7 +218,17 @@ const skillCategorySchema = z.object({
   title: z.string().trim().min(1).max(60),
   description: nullableText(200),
   order: z.number().int().min(0).default(0),
-  skills: z.array(skillSchema).default([]),
+  // The category query intentionally projects summaries, not full skill records.
+  skills: z
+    .array(
+      z.object({
+        _id: z.string(),
+        name: z.string().trim().min(1).max(CONTENT_LIMITS.skillName),
+        description: nullableText(200),
+        order: z.number().int().min(0).default(0),
+      }),
+    )
+    .default([]),
 });
 
 const projectSchema = z.object({
@@ -277,6 +287,7 @@ const creativeWorkSchema = z.object({
   description: z.string().trim().min(1).max(CONTENT_LIMITS.creativeDescription),
   extendedDescription: nullableText(2000),
   artworkUrl: safeAssetUrlSchema,
+  artworkRatio: z.number().min(0.4).max(1.8).nullable().optional(),
   fullSizeUrl: safeAssetUrlSchema.nullable().optional(),
   additionalArtworks: z.array(z.unknown()).nullable().optional(),
   video: z.unknown().nullable().optional(),

@@ -66,7 +66,7 @@ export const PORTFOLIO_CONTENT_QUERY = `{
       order
     }
   },
-  "projects": *[_type == "project"] | order(order asc, _createdAt asc){
+  "projects": *[_type == "project" && visible == true] | order(order asc, _createdAt asc){
     _id,
     title,
     "slug": slug.current,
@@ -96,6 +96,7 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     order, visible, featured, alt, externalUrl, tools, series, video,
     additionalArtworks,
     "artworkUrl": artwork.asset->url,
+    "artworkRatio": artwork.asset->metadata.dimensions.aspectRatio,
     "fullSizeUrl": fullSize.asset->url
   },
   "projectsCopy": *[_type == "projectsSettings" && _id == "projectsSettings"][0]{

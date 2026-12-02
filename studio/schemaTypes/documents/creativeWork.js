@@ -7,11 +7,17 @@ export const creativeWork = defineType({
   name: 'creativeWork',
   title: 'Creative work',
   type: 'document',
+  groups: [
+    { name: 'content', title: 'Content', default: true },
+    { name: 'artwork', title: 'Artwork' },
+    { name: 'advanced', title: 'Additional details' },
+  ],
   fields: [
     editorialTextField({
       name: 'title',
       title: 'Title',
       maximum: CONTENT_LIMITS.creativeTitle,
+      description: 'Appears beside the selected artwork in I DESIGN.',
     }),
     defineField({
       name: 'slug',
@@ -22,6 +28,7 @@ export const creativeWork = defineType({
     defineField({
       name: 'category',
       type: 'string',
+      description: 'A short editorial category shown above the title.',
       validation: (rule) => rule.required().max(80),
     }),
     editorialTextField({
@@ -29,14 +36,24 @@ export const creativeWork = defineType({
       title: 'Description',
       maximum: CONTENT_LIMITS.creativeDescription,
       rows: 3,
+      description: 'Keep this readable beside the artwork on small screens.',
     }),
     defineField({ name: 'extendedDescription', type: 'text', rows: 6 }),
     defineField({
       name: 'artwork',
       type: 'image',
+      description:
+        'Required gallery artwork. PNG, WebP, or JPEG; 600px minimum in each direction, up to 10 MB.',
       validation: (rule) => rule.required().custom(validateImage('artwork')),
     }),
-    defineField({ name: 'fullSize', title: 'Full-size artwork', type: 'image' }),
+    defineField({
+      name: 'fullSize',
+      title: 'Full-size artwork',
+      type: 'image',
+      description:
+        'Optional larger image for View artwork. The gallery image is used when omitted.',
+      validation: (rule) => rule.custom(validateImage('artwork')),
+    }),
     defineField({ name: 'additionalArtworks', type: 'array', of: [{ type: 'image' }] }),
     defineField({ name: 'video', type: 'file' }),
     defineField({
@@ -64,9 +81,22 @@ export const creativeWork = defineType({
       title: 'Show on portfolio',
       type: 'boolean',
       initialValue: false,
+      description:
+        'Publish this record and turn this on to include it in I DESIGN. Hidden records stay editable.',
     }),
     orderField,
-  ],
+  ].map((field) => ({
+    ...field,
+    group: ['artwork', 'fullSize', 'additionalArtworks', 'video', 'alt'].includes(
+      field.name,
+    )
+      ? 'artwork'
+      : ['extendedDescription', 'tools', 'series', 'featured', 'externalUrl'].includes(
+            field.name,
+          )
+        ? 'advanced'
+        : 'content',
+  })),
   orderings: [
     {
       title: 'Portfolio order',
@@ -74,5 +104,18 @@ export const creativeWork = defineType({
       by: [{ field: 'order', direction: 'asc' }],
     },
   ],
-  preview: { select: { title: 'title', subtitle: 'category', media: 'artwork' } },
+  preview: {
+    select: {
+      title: 'title',
+      category: 'category',
+      media: 'artwork',
+      order: 'order',
+      visible: 'visible',
+    },
+    prepare: ({ title, category, media, order, visible }) => ({
+      title: title || 'Untitled artwork',
+      subtitle: `${visible ? '' : 'Hidden · '}${category || 'Creative work'} · Order ${order ?? 0}`,
+      media,
+    }),
+  },
 });
