@@ -49,6 +49,26 @@ const readIdentityGlyphs = (page) =>
     }),
   );
 
+test('activates native scrolling and the first Projects action as the Hero settles', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/');
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.entrance === 'complete',
+  );
+  const hero = page.locator('.kinetic-hero');
+  expect(await hero.getAttribute('data-scroll-identity')).toBe('ready');
+  if (testInfo.project.name === 'desktop-chromium') {
+    await page.mouse.wheel(0, 480);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
+  await page.getByRole('link', { name: /Explore Projects/i }).click();
+  await expect(
+    page.locator('.hero-navigation__desktop a[href="#projects"]'),
+  ).toHaveAttribute('aria-current', 'page', { timeout: 12000 });
+});
+
 test('moves the original unchanged A and S into a compact monogram and reverses cleanly', async ({
   page,
 }) => {
