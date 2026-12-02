@@ -175,7 +175,6 @@ export function createScrollIdentity(root) {
   let activeSection = null;
   let refreshState = { education: 0, identity: 0, skills: 0, projects: 0, contact: 0 };
   let resizeFrame = 0;
-  let resizeTimer = 0;
   let resizeState = null;
   let contentFrame = 0;
   let cueRevealTween;
@@ -630,8 +629,8 @@ export function createScrollIdentity(root) {
     root.dataset.masterScrollDistance = Math.round(totalDistance).toString();
   };
 
-  const readScrollState = (self, scrollPosition = self.scroll()) => {
-    const offset = gsap.utils.clamp(0, totalDistance, scrollPosition - self.start);
+  const readScrollState = (self) => {
+    const offset = gsap.utils.clamp(0, totalDistance, self.scroll() - self.start);
     return {
       education:
         educationDistance > 0
@@ -916,13 +915,8 @@ export function createScrollIdentity(root) {
     resizeState = trigger
       ? readScrollState(trigger)
       : { education: 0, identity: 0, skills: 0, projects: 0, contact: 0 };
-    window.clearTimeout(resizeTimer);
     window.cancelAnimationFrame(resizeFrame);
     resizeFrame = window.requestAnimationFrame(() => ScrollTrigger.refresh());
-    resizeTimer = window.setTimeout(() => {
-      resizeState = trigger ? readScrollState(trigger, window.scrollY) : resizeState;
-      resizeFrame = window.requestAnimationFrame(() => ScrollTrigger.refresh());
-    }, 160);
   };
   window.visualViewport?.addEventListener('resize', onResize, { passive: true });
 
@@ -937,7 +931,6 @@ export function createScrollIdentity(root) {
       educationObserver.disconnect();
       skillsObserver.disconnect();
       window.cancelAnimationFrame(resizeFrame);
-      window.clearTimeout(resizeTimer);
       window.cancelAnimationFrame(contentFrame);
       trigger?.kill();
       timeline?.kill();
