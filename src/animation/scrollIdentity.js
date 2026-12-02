@@ -177,7 +177,6 @@ export function createScrollIdentity(root) {
   let resizeFrame = 0;
   let resizeTimer = 0;
   let resizeState = null;
-  let resizeScrollPosition = null;
   let contentFrame = 0;
   let cueRevealTween;
   let timeline;
@@ -765,13 +764,7 @@ export function createScrollIdentity(root) {
       end: () => `+=${totalDistance}`,
       invalidateOnRefresh: true,
       onRefreshInit: (self) => {
-        // A visitor can scroll after resize but before the queued refresh runs.
-        refreshState =
-          resizeState &&
-          resizeScrollPosition !== null &&
-          Math.abs(window.scrollY - resizeScrollPosition) > 1
-            ? readScrollState(self, window.scrollY)
-            : (resizeState ?? readScrollState(self));
+        refreshState = resizeState ?? readScrollState(self);
         timeline.progress(0, true);
         educationSequence.resetBoundary();
         skillsSequence.resetBoundary();
@@ -801,7 +794,6 @@ export function createScrollIdentity(root) {
         applyScrollState(refreshState);
         contactSequence.measure();
         resizeState = null;
-        resizeScrollPosition = null;
         root.dataset.scrollStart = Math.round(self.start).toString();
         measureScrollDistances();
         root.dataset.scrollGeometryRevision = (++scrollGeometryRevision).toString();
@@ -921,9 +913,8 @@ export function createScrollIdentity(root) {
 
   const onResize = () => {
     if (reducedMotion) return;
-    resizeScrollPosition = window.scrollY;
     resizeState = trigger
-      ? readScrollState(trigger, resizeScrollPosition)
+      ? readScrollState(trigger)
       : { education: 0, identity: 0, skills: 0, projects: 0, contact: 0 };
     window.clearTimeout(resizeTimer);
     window.cancelAnimationFrame(resizeFrame);
