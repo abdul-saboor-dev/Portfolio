@@ -177,6 +177,7 @@ export function createScrollIdentity(root) {
   let resizeFrame = 0;
   let resizeTimer = 0;
   let resizeState = null;
+  let resizeScrollPosition = null;
   let contentFrame = 0;
   let cueRevealTween;
   let timeline;
@@ -630,8 +631,8 @@ export function createScrollIdentity(root) {
     root.dataset.masterScrollDistance = Math.round(totalDistance).toString();
   };
 
-  const readScrollState = (self) => {
-    const offset = gsap.utils.clamp(0, totalDistance, self.scroll() - self.start);
+  const readScrollState = (self, scrollPosition = self.scroll()) => {
+    const offset = gsap.utils.clamp(0, totalDistance, scrollPosition - self.start);
     return {
       education:
         educationDistance > 0
@@ -764,7 +765,13 @@ export function createScrollIdentity(root) {
       end: () => `+=${totalDistance}`,
       invalidateOnRefresh: true,
       onRefreshInit: (self) => {
-        refreshState = resizeState ?? readScrollState(self);
+        // A visitor can scroll after resize but before the queued refresh runs.
+        refreshState =
+          resizeState &&
+          resizeScrollPosition !== null &&
+          Math.abs(window.scrollY - resizeScrollPosition) > 1
+            ? readScrollState(self, window.scrollY)
+            : (resizeState ?? readScrollState(self));
         timeline.progress(0, true);
         educationSequence.resetBoundary();
         skillsSequence.resetBoundary();
@@ -794,6 +801,7 @@ export function createScrollIdentity(root) {
         applyScrollState(refreshState);
         contactSequence.measure();
         resizeState = null;
+        resizeScrollPosition = null;
         root.dataset.scrollStart = Math.round(self.start).toString();
         measureScrollDistances();
         root.dataset.scrollGeometryRevision = (++scrollGeometryRevision).toString();
@@ -913,14 +921,15 @@ export function createScrollIdentity(root) {
 
   const onResize = () => {
     if (reducedMotion) return;
+    resizeScrollPosition = window.scrollY;
     resizeState = trigger
-      ? readScrollState(trigger)
+      ? readScrollState(trigger, resizeScrollPosition)
       : { education: 0, identity: 0, skills: 0, projects: 0, contact: 0 };
     window.clearTimeout(resizeTimer);
     window.cancelAnimationFrame(resizeFrame);
     resizeFrame = window.requestAnimationFrame(() => ScrollTrigger.refresh());
     resizeTimer = window.setTimeout(() => {
-      resizeState = trigger ? readScrollState(trigger) : resizeState;
+      resizeState = trigger ? readScrollState(trigger, window.scrollY) : resizeState;
       resizeFrame = window.requestAnimationFrame(() => ScrollTrigger.refresh());
     }, 160);
   };
