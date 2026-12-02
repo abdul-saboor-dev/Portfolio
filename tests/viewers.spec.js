@@ -1,5 +1,133 @@
 import { expect, test } from '@playwright/test';
 
+test('CV header leads the body reveal and leaves after the body retracts', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
+  );
+  await page.evaluate(() => {
+    window.__cvMotionFrames = [];
+    const sample = () => {
+      const dialog = document.querySelector('.cv-viewer');
+      if (dialog?.open) {
+        const clip = getComputedStyle(dialog).clipPath;
+        const bottomInset = Number(clip.match(/^inset\(0px 0px ([\d.]+)px/)?.[1] || 0);
+        window.__cvMotionFrames.push({
+          top: dialog.querySelector('.cv-viewer__header').getBoundingClientRect().top,
+          visibleHeight: dialog.offsetHeight - bottomInset,
+          headerHeight: dialog.querySelector('.cv-viewer__header').offsetHeight,
+        });
+      }
+      if (window.__cvMotionFrames.length < 180) requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+
+  const trigger = page.getByRole('button', { name: 'View CV' });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'CV' });
+  await expect(dialog).toBeVisible();
+  await expect
+    .poll(() => dialog.evaluate((element) => getComputedStyle(element).clipPath))
+    .toContain('inset(0px round 16px)');
+  const opening = await page.evaluate(() => window.__cvMotionFrames);
+  expect(
+    opening.some(
+      (frame) => frame.top < 0 && frame.visibleHeight <= frame.headerHeight + 2,
+    ),
+  ).toBe(true);
+  expect(
+    opening.some(
+      (frame) => frame.top >= 0 && frame.visibleHeight <= frame.headerHeight + 2,
+    ),
+  ).toBe(true);
+
+  await page.evaluate(() => {
+    window.__cvMotionFrames = [];
+  });
+  await dialog.getByRole('button', { name: 'Close CV viewer' }).click();
+  await expect(dialog).not.toBeVisible();
+  const closing = await page.evaluate(() => window.__cvMotionFrames);
+  expect(
+    closing.some(
+      (frame) => frame.top >= 0 && frame.visibleHeight <= frame.headerHeight + 2,
+    ),
+  ).toBe(true);
+  expect(
+    closing.some(
+      (frame) => frame.top < 0 && frame.visibleHeight <= frame.headerHeight + 2,
+    ),
+  ).toBe(true);
+  await expect(trigger).toBeFocused();
+});
+
+test('CV shell opens before a delayed document preview loads', async ({ page }) => {
+  let releaseImage;
+  const blockedImage = new Promise((resolve) => {
+    releaseImage = resolve;
+  });
+  await page.route('**/demo-cv-preview.png', async (route) => {
+    await blockedImage;
+    await route.continue();
+  });
+  await page.goto('/');
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
+  );
+  const trigger = page.getByRole('button', { name: 'View CV' });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'CV' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.cv-viewer__document')).toHaveAttribute(
+    'data-document-state',
+    'loading',
+  );
+  await expect(dialog.getByText('Opening document…')).toBeVisible();
+  releaseImage();
+  await expect(dialog.locator('.cv-viewer__document')).toHaveAttribute(
+    'data-document-state',
+    'ready',
+  );
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+});
+
+test('CV preview retries after a failed load and the viewer reopens', async ({
+  page,
+}) => {
+  let requests = 0;
+  await page.route('**/demo-cv-preview.png', async (route) => {
+    requests += 1;
+    if (requests === 1) {
+      await route.fulfill({ status: 404, body: 'Not found' });
+      return;
+    }
+    await route.continue();
+  });
+  await page.goto('/');
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
+  );
+  const trigger = page.getByRole('button', { name: 'View CV' });
+  const dialog = page.getByRole('dialog', { name: 'CV' });
+  await trigger.click();
+  await expect(dialog.locator('.cv-viewer__document')).toHaveAttribute(
+    'data-document-state',
+    'error',
+  );
+  await dialog.getByRole('button', { name: 'Close CV viewer' }).click();
+  await expect(dialog).not.toBeVisible();
+  await trigger.click();
+  await expect(dialog.locator('.cv-viewer__document')).toHaveAttribute(
+    'data-document-state',
+    'ready',
+  );
+  expect(requests).toBe(2);
+});
+
 test('local demo CV opens, downloads, and restores focus and scroll', async ({
   page,
 }) => {

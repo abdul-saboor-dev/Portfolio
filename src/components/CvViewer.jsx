@@ -5,6 +5,7 @@ import ViewerCloseButton from './ViewerCloseButton.jsx';
 function CvViewer({ document: cvDocument, label }) {
   const [phase, setPhase] = useState('closed');
   const [zoom, setZoom] = useState(1);
+  const [documentState, setDocumentState] = useState('idle');
   const dialogRef = useRef(null);
   const triggerRef = useRef(null);
   const closeRef = useRef(null);
@@ -22,18 +23,23 @@ function CvViewer({ document: cvDocument, label }) {
     if (phase === 'closed') return undefined;
     const dialog = dialogRef.current;
     const root = document.documentElement;
-    const panel = dialog.querySelector('.cv-viewer__panel');
+    const header = dialog.querySelector('.cv-viewer__header');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     timelineRef.current?.kill();
+    const headerClip = () =>
+      `inset(0 0 ${Math.max(0, dialog.offsetHeight - header.offsetHeight)}px 0 round 16px)`;
+    const aboveViewport = () =>
+      -(dialog.getBoundingClientRect().top + header.offsetHeight + 8);
     const finishClose = () => {
       if (dialog.open) dialog.close();
       dialog.inert = false;
-      gsap.set([dialog, panel], { clearProps: 'all' });
+      gsap.set(dialog, { clearProps: 'clipPath,transform' });
       if (pageLockedRef.current) {
         root.style.overflow = previousOverflowRef.current;
         window.scrollTo(0, scrollPositionRef.current);
         pageLockedRef.current = false;
       }
+      setDocumentState((state) => (state === 'error' ? 'idle' : state));
       setPhase('closed');
       requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
     };
@@ -47,26 +53,28 @@ function CvViewer({ document: cvDocument, label }) {
       }
       if (!dialog.open) dialog.showModal();
       dialog.inert = false;
-      gsap.set(dialog, { clipPath: 'inset(0 0 100% 0 round 16px)', y: -8 });
-      gsap.set(panel, { autoAlpha: 0, y: -8 });
+      const startY = aboveViewport();
+      gsap.set(dialog, { clipPath: headerClip(), y: startY });
       closeRef.current?.focus({ preventScroll: true });
+      const requestDocument = requestAnimationFrame(() => {
+        setDocumentState((state) => (state === 'idle' ? 'loading' : state));
+      });
       if (reduced) {
-        gsap.set(dialog, { clipPath: 'inset(0 0 0% 0 round 16px)', y: 0 });
-        gsap.set(panel, { autoAlpha: 1, y: 0 });
+        gsap.set(dialog, { clipPath: 'inset(0 0 0px 0 round 16px)', y: 0 });
         requestAnimationFrame(() => setPhase('open'));
-        return undefined;
+        return () => cancelAnimationFrame(requestDocument);
       }
       const timeline = gsap.timeline({ onComplete: () => setPhase('open') });
       timelineRef.current = timeline;
-      timeline
-        .to(dialog, {
-          clipPath: 'inset(0 0 0% 0 round 16px)',
-          y: 0,
-          duration: 0.44,
-          ease: 'power3.out',
-        })
-        .to(panel, { autoAlpha: 1, y: 0, duration: 0.34, ease: 'power3.out' }, 0.04);
-      return () => timeline.kill();
+      timeline.to(dialog, { y: 0, duration: 0.38, ease: 'power3.out' }).to(dialog, {
+        clipPath: 'inset(0 0 0px 0 round 16px)',
+        duration: 0.5,
+        ease: 'power3.inOut',
+      });
+      return () => {
+        cancelAnimationFrame(requestDocument);
+        timeline.kill();
+      };
     }
     if (phase === 'closing') {
       dialog.inert = true;
@@ -77,17 +85,8 @@ function CvViewer({ document: cvDocument, label }) {
       const timeline = gsap.timeline({ onComplete: finishClose });
       timelineRef.current = timeline;
       timeline
-        .to(panel, { autoAlpha: 0, y: -6, duration: 0.24, ease: 'power2.inOut' })
-        .to(
-          dialog,
-          {
-            clipPath: 'inset(0 0 100% 0 round 16px)',
-            y: -8,
-            duration: 0.28,
-            ease: 'power2.inOut',
-          },
-          0.1,
-        );
+        .to(dialog, { clipPath: headerClip(), duration: 0.42, ease: 'power3.inOut' })
+        .to(dialog, { y: aboveViewport, duration: 0.32, ease: 'power3.in' });
       return () => timeline.kill();
     }
     return undefined;
@@ -143,16 +142,38 @@ function CvViewer({ document: cvDocument, label }) {
             />
           </header>
 
-          <div className="cv-viewer__document">
-            {cvDocument.previewImageUrl ? (
+          <div
+            className={`cv-viewer__document${cvDocument.previewImageUrl ? ' cv-viewer__document--image' : ''}`}
+            aria-busy={documentState === 'loading'}
+            data-document-state={documentState}
+          >
+            {documentState === 'loading' && (
+              <p className="cv-viewer__loading" role="status">
+                Opening document…
+              </p>
+            )}
+            {documentState === 'error' && (
+              <p className="cv-viewer__loading" role="status">
+                Preview unavailable. Download the PDF below.
+              </p>
+            )}
+            {documentState !== 'idle' && cvDocument.previewImageUrl ? (
               <img
                 src={cvDocument.previewImageUrl}
                 alt={`${cvDocument.title} document preview`}
+                decoding="async"
+                onLoad={() => setDocumentState('ready')}
+                onError={() => setDocumentState('error')}
                 style={{ width: `${zoom * 100}%`, maxWidth: `${zoom * 46}rem` }}
               />
-            ) : (
-              <iframe src={cvDocument.url} title={cvDocument.title} />
-            )}
+            ) : documentState !== 'idle' && !cvDocument.previewImageUrl ? (
+              <iframe
+                src={cvDocument.url}
+                title={cvDocument.title}
+                onLoad={() => setDocumentState('ready')}
+                onError={() => setDocumentState('error')}
+              />
+            ) : null}
           </div>
 
           <footer className="cv-viewer__footer">
