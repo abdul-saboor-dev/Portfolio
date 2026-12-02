@@ -68,11 +68,21 @@ export function usePortfolioContent() {
           state.content[key].map((item) => item._id).join('|') !==
           previousContent.current[key].map((item) => item._id).join('|'),
       );
+      const projectStructureChanged = ['projects', 'creativeWork'].some(
+        (key) =>
+          state.content[key].map((item) => item._id).join('|') !==
+          previousContent.current[key].map((item) => item._id).join('|'),
+      );
+      const otherStructureChanged = ['education', 'skills'].some(
+        (key) =>
+          state.content[key].map((item) => item._id).join('|') !==
+          previousContent.current[key].map((item) => item._id).join('|'),
+      );
       previousContent.current = state.content;
       requestAnimationFrame(() =>
         window.dispatchEvent(
           new CustomEvent('portfolio:content-updated', {
-            detail: { structureChanged },
+            detail: { structureChanged, projectStructureChanged, otherStructureChanged },
           }),
         ),
       );

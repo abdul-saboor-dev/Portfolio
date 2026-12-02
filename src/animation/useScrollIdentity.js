@@ -46,6 +46,10 @@ export function useScrollIdentity(rootRef) {
     window.addEventListener('kinetic:navigate-section', onEarlyNavigation);
     const refreshContent = (event) => {
       if (!event.detail?.structureChanged) return;
+      if (event.detail.projectStructureChanged && !event.detail.otherStructureChanged) {
+        controller?.refreshProjects?.();
+        return;
+      }
       controller?.destroy();
       controller = undefined;
       requestAnimationFrame(start);

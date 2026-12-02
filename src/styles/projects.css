@@ -892,6 +892,30 @@
   .projects__artwork {
     width: min(46vw, 12rem);
   }
+  .projects__chapter:has(.projects__detail[data-dense='true'][aria-hidden='false'])
+    .projects__field {
+    height: max(19vh, calc(68vw * 9 / 16 + 0.25rem));
+  }
+  .projects__chapter--design:has(
+      .projects__detail[data-dense='true'][aria-hidden='false']
+    )
+    .projects__field {
+    height: max(22vh, calc(42vw * 4 / 3 + 0.25rem));
+  }
+  .projects__chapter--build:has(.projects__detail[data-dense='true'][aria-hidden='false'])
+    .projects__card {
+    width: min(68vw, 21rem);
+  }
+  .projects__chapter:has(.projects__detail[data-dense='true'][aria-hidden='false'])
+    .projects__controls {
+    margin-top: 0.25rem;
+  }
+  .projects__chapter--design:has(
+      .projects__detail[data-dense='true'][aria-hidden='false']
+    )
+    .projects__artwork {
+    width: min(42vw, 12rem);
+  }
 }
 
 .projects__reduced h2 {

@@ -3,6 +3,8 @@ import test from 'node:test';
 import { perspectiveCard } from '../../src/animation/projectsSequence.js';
 import { validatePortfolioContent } from '../../src/cms/validation.js';
 import { PROJECTS_FALLBACK } from '../../src/projects/content.js';
+import { CREATIVE_DEMOS } from '../../src/projects/content.js';
+import { galleryWindow } from '../../src/projects/galleryWindow.js';
 
 test('signed-distance perspective mirrors passed and upcoming cards', () => {
   const active = perspectiveCard(0, 900, 600);
@@ -46,7 +48,7 @@ test('projects stay ordered, hidden entries stay hidden, and invalid records do 
 });
 
 test('project ordering and signed-distance geometry support changing collection sizes', () => {
-  for (const count of [0, 1, 3, 7, 20]) {
+  for (const count of [0, 1, 3, 10, 20]) {
     const records = Array.from({ length: count }, (_, index) => ({
       ...PROJECTS_FALLBACK[0],
       _id: `project-${index}`,
@@ -67,4 +69,44 @@ test('project ordering and signed-distance geometry support changing collection 
       assert.ok(geometry.opacity >= 0 && geometry.opacity <= 1);
     }
   }
+});
+
+test('both CMS galleries accept 0, 1, 3, 10, and 20 records while mounting a bounded perspective window', () => {
+  for (const count of [0, 1, 3, 10, 20]) {
+    const projects = Array.from({ length: count }, (_, index) => ({
+      ...PROJECTS_FALLBACK[0],
+      _id: `development-${index}`,
+      order: index,
+    }));
+    const creativeWork = Array.from({ length: count }, (_, index) => ({
+      ...CREATIVE_DEMOS[0],
+      _id: `creative-${index}`,
+      order: index,
+      artworkUrl: '/projects/dae2uni-desktop.png',
+      artworkRatio: 16 / 9,
+      alt: 'Creative artwork fixture',
+    }));
+    const { content, issues } = validatePortfolioContent({ projects, creativeWork });
+    assert.deepEqual(issues, []);
+    assert.equal(content.projects.length, count);
+    assert.equal(content.creativeWork.length, count);
+    for (const position of [0, count / 2, count]) {
+      const indices = galleryWindow(count, position);
+      assert.ok(indices.length <= 8);
+      assert.ok(indices.includes(Math.floor(position)));
+      assert.ok(indices.every((index) => index >= 0 && index <= count));
+    }
+    assert.deepEqual(galleryWindow(count, count).at(-1), count);
+  }
+});
+
+test('an intentional empty Creative collection does not restore demo posters', () => {
+  assert.equal(
+    validatePortfolioContent({ creativeWork: [] }).content.creativeWork.length,
+    0,
+  );
+  assert.equal(
+    validatePortfolioContent({ creativeWork: null }).content.creativeWork.length,
+    CREATIVE_DEMOS.length,
+  );
 });

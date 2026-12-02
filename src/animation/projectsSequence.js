@@ -36,10 +36,10 @@ export function createProjectsSequence(root) {
   const icons = [...(skills?.querySelectorAll('[data-skill-index]') ?? [])];
   const build = scene?.querySelector('.projects__chapter--build');
   const design = scene?.querySelector('.projects__chapter--design');
-  const cards = [...(scene?.querySelectorAll('[data-project-card]') ?? [])];
-  const arts = [...(scene?.querySelectorAll('[data-artwork]') ?? [])];
-  const buildDetails = [...(scene?.querySelectorAll('[data-project-detail]') ?? [])];
-  const artDetails = [...(scene?.querySelectorAll('[data-art-detail]') ?? [])];
+  const cards = () => [...scene.querySelectorAll('[data-project-card]')];
+  const arts = () => [...scene.querySelectorAll('[data-artwork]')];
+  const buildDetails = () => [...scene.querySelectorAll('[data-project-detail]')];
+  const artDetails = () => [...scene.querySelectorAll('[data-art-detail]')];
   const buildField = scene?.querySelector('.projects__field--build');
   const artField = scene?.querySelector('.projects__field--design');
   const indicator = scene?.querySelector('.projects__indicator');
@@ -50,18 +50,20 @@ export function createProjectsSequence(root) {
     '[data-projects-discipline="development"]',
   );
   const creativeLabel = indicator?.querySelector('[data-projects-discipline="creative"]');
-  const buildCount = Math.max(0, cards.length - 1);
-  const artCount = Math.max(0, arts.length - 1);
+  const buildCount = Number(scene?.dataset.projectCount || 0);
+  const artCount = Number(scene?.dataset.artCount || 0);
+  const projectIds = JSON.parse(scene?.dataset.projectIds || '[]');
+  const artIds = JSON.parse(scene?.dataset.artIds || '[]');
   const buildStart = 0.85;
   const handoffStart = buildStart + buildCount + 0.35;
   const designStart = handoffStart + 1;
-  const total = designStart + artCount + 0.8;
+  const total = 3 + buildCount + artCount;
   let progress = 0;
   let currentBuild = -1;
   let currentArt = -1;
   let buildSize = { width: 1, height: 1 };
   let artSize = { width: 1, height: 1 };
-  if (!scene || !skills || !build || !design || !cards.length || !arts.length)
+  if (!scene || !skills || !build || !design)
     return {
       setProgress() {},
       resetBoundary() {},
@@ -75,9 +77,29 @@ export function createProjectsSequence(root) {
   const measureFields = () => {
     buildSize = { width: buildField.clientWidth, height: buildField.clientHeight };
     artSize = { width: artField.clientWidth, height: artField.clientHeight };
+    arts().forEach((card) => {
+      if (card.classList.contains('projects__artwork--ending')) return;
+      const ratio = Number(card.dataset.artworkRatio) || 0.75;
+      card.style.width = '';
+      const baseWidth = Number.parseFloat(getComputedStyle(card).width);
+      card.style.width = `${Math.max(1, Math.min((baseWidth * ratio) / 0.75, artSize.width * 0.85, (artSize.height - 16) * ratio))}px`;
+      card.style.aspectRatio = String(ratio);
+    });
   };
   measureFields();
   window.addEventListener('resize', measureFields);
+  let currentWindow = { build: -1, design: -1 };
+  let currentDensity = '';
+  const onWindowReady = () => {
+    if (
+      Number(scene.dataset.projectCount) !== buildCount ||
+      Number(scene.dataset.artCount) !== artCount
+    )
+      return;
+    measureFields();
+    setProgress(progress);
+  };
+  window.addEventListener('portfolio:projects-window-ready', onWindowReady);
   const controls = (kind, selected, max) => {
     const counter = scene.querySelector('[data-chapter-counter="' + kind + '"]');
     const previous = scene.querySelector('[data-chapter-previous="' + kind + '"]');
@@ -92,13 +114,14 @@ export function createProjectsSequence(root) {
     else currentArt = selected;
   };
   const details = (elements, position, reveal) => {
-    elements.forEach((element, i) => {
+    elements.forEach((element) => {
       // The text withdraws before its neighbor arrives, while the cards keep
       // moving continuously. No two long descriptions occupy the same space.
-      const opacity = reveal * smooth((0.5 - Math.abs(i - position)) * 2);
+      const index = Number(element.dataset.projectDetail ?? element.dataset.artDetail);
+      const opacity = reveal * smooth((0.5 - Math.abs(index - position)) * 2);
       gsap.set(element, {
         opacity,
-        y: (i - position) * 14,
+        y: (index - position) * 14,
         visibility: opacity > 0.005 ? 'visible' : 'hidden',
       });
       element.inert = opacity < 0.7;
@@ -106,7 +129,8 @@ export function createProjectsSequence(root) {
     });
   };
   const field = (elements, size, position, direction, reveal) => {
-    elements.forEach((card, index) => {
+    elements.forEach((card) => {
+      const index = Number(card.dataset.projectCard ?? card.dataset.artwork);
       if (Math.abs(index - position) > 4.2) {
         if (card.style.visibility !== 'hidden') gsap.set(card, { visibility: 'hidden' });
         return;
@@ -146,6 +170,19 @@ export function createProjectsSequence(root) {
     const chapterTravel = viewportHeight * (compactHandoff ? 0.18 : 0.24);
     const buildPosition = clamp(0, buildCount, u - buildStart);
     const artPosition = clamp(0, artCount, u - designStart);
+    const nextWindow = {
+      build: Math.floor(buildPosition),
+      design: Math.floor(artPosition),
+    };
+    if (
+      nextWindow.build !== currentWindow.build ||
+      nextWindow.design !== currentWindow.design
+    ) {
+      currentWindow = nextWindow;
+      window.dispatchEvent(
+        new CustomEvent('portfolio:projects-window', { detail: nextWindow }),
+      );
+    }
     gsap.set(scene, { autoAlpha: u > 0.01 ? 1 : 0 });
     scene.dataset.projectsState =
       u < buildStart
@@ -242,13 +279,20 @@ export function createProjectsSequence(root) {
     design.inert = handoff < 0.8;
     build.setAttribute('aria-hidden', String(build.inert));
     design.setAttribute('aria-hidden', String(design.inert));
-    field(cards, buildSize, buildPosition, 1, 1);
-    field(arts, artSize, artPosition, -1, 1);
-    details(buildDetails, buildPosition, 1);
-    details(artDetails, artPosition, 1);
+    details(buildDetails(), buildPosition, 1);
+    details(artDetails(), artPosition, 1);
+    const density = `${build.querySelector('.projects__detail[aria-hidden="false"]')?.dataset.dense || 'false'}:${design.querySelector('.projects__detail[aria-hidden="false"]')?.dataset.dense || 'false'}`;
+    if (density !== currentDensity) {
+      currentDensity = density;
+      measureFields();
+    }
+    field(cards(), buildSize, buildPosition, 1, 1);
+    field(arts(), artSize, artPosition, -1, 1);
     controls('build', Math.round(buildPosition), buildCount);
     controls('design', Math.round(artPosition), artCount);
     scene.dataset.artIndex = String(Math.round(artPosition));
+    scene.dataset.buildSelectedId = projectIds[Math.round(buildPosition)] || '';
+    scene.dataset.artSelectedId = artIds[Math.round(artPosition)] || '';
     scene.inert = u < 0.35;
     scene.setAttribute('aria-hidden', String(scene.inert));
   };
@@ -272,8 +316,10 @@ export function createProjectsSequence(root) {
       scene.querySelector('.projects__scene').inert = true;
       scene.querySelector('.projects__reduced').inert = false;
     },
-    destroy() {
+    destroy({ preserveScene = false } = {}) {
       window.removeEventListener('resize', measureFields);
+      window.removeEventListener('portfolio:projects-window-ready', onWindowReady);
+      if (preserveScene) return;
       gsap.set(
         [
           scene,
@@ -281,10 +327,10 @@ export function createProjectsSequence(root) {
           skillsHeader,
           skillsCopy,
           ...icons,
-          ...cards,
-          ...arts,
-          ...buildDetails,
-          ...artDetails,
+          ...cards(),
+          ...arts(),
+          ...buildDetails(),
+          ...artDetails(),
           build,
           design,
           indicator,

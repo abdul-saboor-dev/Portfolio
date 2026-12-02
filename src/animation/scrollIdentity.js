@@ -177,6 +177,7 @@ export function createScrollIdentity(root) {
   let resizeFrame = 0;
   let resizeTimer = 0;
   let resizeRestoredScroll = null;
+  let resizeSourceScroll = null;
   let resizeState = null;
   let contentFrame = 0;
   let cueRevealTween;
@@ -557,7 +558,7 @@ export function createScrollIdentity(root) {
     educationStage,
     root,
   });
-  const projectsSequence = createProjectsSequence(root);
+  let projectsSequence = createProjectsSequence(root);
   const contactSequence = createContactSequence(root);
   const onProjectsNavigation = (event) => {
     if (!trigger) return;
@@ -593,11 +594,9 @@ export function createScrollIdentity(root) {
       return;
     }
     if (type === 'project' || type === 'creativeWork') {
-      const selector = type === 'project' ? '[data-project-card]' : '[data-artwork]';
-      const cards = [...root.querySelectorAll(selector)];
-      const index = cards.findIndex(
-        (item) => item.dataset.recordId?.replace(/^drafts\./, '') === id,
-      );
+      const key = type === 'project' ? 'projectIds' : 'artIds';
+      const ids = JSON.parse(projectsStage.dataset[key] || '[]');
+      const index = ids.findIndex((recordId) => recordId.replace(/^drafts\./, '') === id);
       if (index < 0) return;
       const anchor = projectsSequence.getRecordAnchor(type, index);
       window.scrollTo({
@@ -767,7 +766,15 @@ export function createScrollIdentity(root) {
       end: () => `+=${totalDistance}`,
       invalidateOnRefresh: true,
       onRefreshInit: (self) => {
-        refreshState = resizeState ?? readScrollState(self);
+        // A visitor may scroll during the frame between a resize and its
+        // refresh. In that case, preserve the new scroll position instead of
+        // restoring the chapter that was active when resizing began.
+        refreshState =
+          resizeState !== null &&
+          (resizeSourceScroll === null ||
+            Math.abs(self.scroll() - resizeSourceScroll) <= 1)
+            ? resizeState
+            : readScrollState(self);
         timeline.progress(0, true);
         educationSequence.resetBoundary();
         skillsSequence.resetBoundary();
@@ -798,6 +805,7 @@ export function createScrollIdentity(root) {
         contactSequence.measure();
         if (resizeTimer) resizeRestoredScroll = skillsRestoredScroll;
         resizeState = null;
+        resizeSourceScroll = null;
         root.dataset.scrollStart = Math.round(self.start).toString();
         measureScrollDistances();
         root.dataset.scrollGeometryRevision = (++scrollGeometryRevision).toString();
@@ -918,6 +926,7 @@ export function createScrollIdentity(root) {
   const onResize = () => {
     if (reducedMotion) return;
     resizeRestoredScroll = null;
+    resizeSourceScroll = trigger?.scroll() ?? window.scrollY;
     resizeState = trigger
       ? readScrollState(trigger)
       : { education: 0, identity: 0, skills: 0, projects: 0, contact: 0 };
@@ -939,6 +948,34 @@ export function createScrollIdentity(root) {
   window.visualViewport?.addEventListener('resize', onResize, { passive: true });
 
   return {
+    refreshProjects() {
+      if (reducedMotion || !trigger) return;
+      const oldState = readScrollState(trigger);
+      const oldScene = projectsStage.dataset;
+      const inDesign = oldScene.projectsState === 'design';
+      const oldPosition = Number(
+        oldScene[inDesign ? 'artProgress' : 'buildProgress'] || 0,
+      );
+      const selectedId = oldScene[inDesign ? 'artSelectedId' : 'buildSelectedId'];
+      const ids = JSON.parse(oldScene[inDesign ? 'artIds' : 'projectIds'] || '[]');
+      const nextIndex = selectedId ? ids.indexOf(selectedId) : ids.length;
+      projectsSequence.destroy({ preserveScene: true });
+      projectsSequence = createProjectsSequence(root);
+      if (oldState.projects > 0 && oldState.contact === 0) {
+        const targetIndex = Math.max(
+          0,
+          nextIndex < 0 ? Math.min(Math.round(oldPosition), ids.length) : nextIndex,
+        );
+        const fractional = oldPosition - Math.round(oldPosition);
+        const anchor = projectsSequence.getRecordAnchor(
+          inDesign ? 'creativeWork' : 'project',
+          Math.max(0, Math.min(ids.length, targetIndex + fractional)),
+        );
+        oldState.projects = anchor / projectsSequence.total;
+      }
+      resizeState = oldState;
+      ScrollTrigger.refresh();
+    },
     destroy() {
       window.visualViewport?.removeEventListener('resize', onResize);
       window.removeEventListener('kinetic:navigate-section', onNavigationRequest);

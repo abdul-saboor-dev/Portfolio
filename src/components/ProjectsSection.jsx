@@ -1,8 +1,20 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import ViewerCloseButton from './ViewerCloseButton.jsx';
+import { galleryWindow } from '../projects/galleryWindow.js';
 import '../styles/projects.css';
 
 const subscribe = () => () => {};
+const subscribeReducedMotion = (notify) => {
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  media.addEventListener('change', notify);
+  return () => media.removeEventListener('change', notify);
+};
 const navigate = (destination) =>
   window.dispatchEvent(
     new CustomEvent('kinetic:projects-navigate', { detail: { destination } }),
@@ -153,15 +165,39 @@ function ProjectsSection({
     () => true,
     () => false,
   );
-  const [viewIndex, setViewIndex] = useState(null);
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => false,
+  );
+  const [viewId, setViewId] = useState(null);
+  const [windowPosition, setWindowPosition] = useState({ build: 0, design: 0 });
   const dialogRef = useRef(null);
   const viewerCloseRef = useRef(null);
   const focusRef = useRef(null);
   const pointerRef = useRef(null);
   const viewerScrollRef = useRef(0);
-  const work = viewIndex === null ? null : creativeWork[viewIndex];
+  const work = creativeWork.find((item) => item._id === viewId) || null;
+  const hasWork = Boolean(work);
+  const buildWindow = galleryWindow(projects.length, windowPosition.build);
+  const designWindow = galleryWindow(creativeWork.length, windowPosition.design);
   useEffect(() => {
-    if (!work || !dialogRef.current) return undefined;
+    const update = (event) => {
+      const { build, design } = event.detail || {};
+      setWindowPosition((current) =>
+        current.build === build && current.design === design
+          ? current
+          : { build, design },
+      );
+    };
+    window.addEventListener('portfolio:projects-window', update);
+    return () => window.removeEventListener('portfolio:projects-window', update);
+  }, []);
+  useLayoutEffect(() => {
+    window.dispatchEvent(new Event('portfolio:projects-window-ready'));
+  }, [windowPosition, projects, creativeWork]);
+  useEffect(() => {
+    if (!hasWork || !dialogRef.current) return undefined;
     const dialog = dialogRef.current;
     const root = document.documentElement;
     const priorOverflow = root.style.overflow;
@@ -175,7 +211,7 @@ function ProjectsSection({
       window.scrollTo(0, viewerScrollRef.current);
       requestAnimationFrame(() => focusRef.current?.focus({ preventScroll: true }));
     };
-  }, [work]);
+  }, [viewId, hasWork]);
   if (!mounted) return null;
   return (
     <section
@@ -187,6 +223,8 @@ function ProjectsSection({
       data-projects-state="pending"
       data-project-count={projects.length}
       data-art-count={creativeWork.length}
+      data-project-ids={JSON.stringify(projects.map((item) => item._id))}
+      data-art-ids={JSON.stringify(creativeWork.map((item) => item._id))}
       data-timeline-units={3 + projects.length + creativeWork.length}
     >
       <div className="projects__scene">
@@ -222,17 +260,28 @@ function ProjectsSection({
           <div className="projects__body">
             <div className="projects__editorial">
               <div className="projects__details">
-                {projects.map((project, index) => (
-                  <article
-                    key={project._id}
-                    className="projects__detail"
-                    data-project-detail={index}
-                    aria-hidden="true"
-                    inert
-                  >
-                    <ProjectDetail project={project} uiLabels={uiLabels} />
-                  </article>
-                ))}
+                {buildWindow
+                  .filter((index) => index < projects.length)
+                  .map((index) => {
+                    const project = projects[index];
+                    return (
+                      <article
+                        key={project._id}
+                        className="projects__detail"
+                        data-project-detail={index}
+                        data-record-id={project._id}
+                        data-dense={
+                          project.shortDescription.length > 180 ||
+                          project.technologies.length > 7 ||
+                          project.title.length > 32
+                        }
+                        aria-hidden="true"
+                        inert
+                      >
+                        <ProjectDetail project={project} uiLabels={uiLabels} />
+                      </article>
+                    );
+                  })}
               </div>
               <ChapterControls kind="build" total={projects.length + 1} />
             </div>
@@ -240,30 +289,37 @@ function ProjectsSection({
               className="projects__field projects__field--build"
               aria-label="Project screenshots"
             >
-              {projects.map((project, index) => (
+              {buildWindow
+                .filter((index) => index < projects.length)
+                .map((index) => {
+                  const project = projects[index];
+                  return (
+                    <div
+                      key={project._id}
+                      className="projects__card"
+                      data-project-card={index}
+                      data-record-id={project._id}
+                      aria-hidden="true"
+                    >
+                      <ProjectImage project={project} priority={index === 0} />
+                    </div>
+                  );
+                })}
+              {buildWindow.includes(projects.length) && (
                 <div
-                  key={project._id}
-                  className="projects__card"
-                  data-project-card={index}
-                  data-record-id={project._id}
+                  className="projects__card projects__card--ending"
+                  data-project-card={projects.length}
                   aria-hidden="true"
                 >
-                  <ProjectImage project={project} priority={index === 0} />
+                  <small>TO BE CONTINUED</small>
+                  <strong data-cms-edit="projectsSettings|projectsSettings|closingTitle">
+                    {copy.closingTitle}
+                  </strong>
+                  <span data-cms-edit="projectsSettings|projectsSettings|closingDescription">
+                    {copy.closingDescription}
+                  </span>
                 </div>
-              ))}
-              <div
-                className="projects__card projects__card--ending"
-                data-project-card={projects.length}
-                aria-hidden="true"
-              >
-                <small>TO BE CONTINUED</small>
-                <strong data-cms-edit="projectsSettings|projectsSettings|closingTitle">
-                  {copy.closingTitle}
-                </strong>
-                <span data-cms-edit="projectsSettings|projectsSettings|closingDescription">
-                  {copy.closingDescription}
-                </span>
-              </div>
+              )}
             </div>
           </div>
           <ChapterContinue kind="build" label={uiLabels?.continue} />
@@ -293,82 +349,101 @@ function ProjectsSection({
                 pointerRef.current = null;
               }}
             >
-              {creativeWork.map((item, index) => (
+              {designWindow
+                .filter((index) => index < creativeWork.length)
+                .map((index) => {
+                  const item = creativeWork[index];
+                  return (
+                    <div
+                      key={item._id}
+                      className="projects__artwork"
+                      data-artwork={index}
+                      data-record-id={item._id}
+                      data-artwork-ratio={item.artworkRatio || 0.75}
+                      aria-hidden="true"
+                    >
+                      <Artwork work={item} />
+                    </div>
+                  );
+                })}
+              {designWindow.includes(creativeWork.length) && (
                 <div
-                  key={item._id}
-                  className="projects__artwork"
-                  data-artwork={index}
-                  data-record-id={item._id}
+                  className="projects__artwork projects__artwork--ending"
+                  data-artwork={creativeWork.length}
                   aria-hidden="true"
                 >
-                  <Artwork work={item} />
+                  <small>MORE TO COME</small>
+                  <strong data-cms-edit="projectsSettings|projectsSettings|creativeClosingTitle">
+                    {copy.creativeClosingTitle}
+                  </strong>
+                  <span data-cms-edit="projectsSettings|projectsSettings|creativeClosingDescription">
+                    {copy.creativeClosingDescription}
+                  </span>
                 </div>
-              ))}
-              <div
-                className="projects__artwork projects__artwork--ending"
-                data-artwork={creativeWork.length}
-                aria-hidden="true"
-              >
-                <small>MORE TO COME</small>
-                <strong data-cms-edit="projectsSettings|projectsSettings|creativeClosingTitle">
-                  {copy.creativeClosingTitle}
-                </strong>
-                <span data-cms-edit="projectsSettings|projectsSettings|creativeClosingDescription">
-                  {copy.creativeClosingDescription}
-                </span>
-              </div>
+              )}
             </div>
             <div className="projects__editorial">
               <div className="projects__art-details">
-                {creativeWork.map((item, index) => (
-                  <article
-                    key={item._id}
-                    className="projects__detail"
-                    data-art-detail={index}
-                    aria-hidden="true"
-                    inert
-                  >
-                    <p
-                      className="projects__category"
-                      data-cms-edit={`creativeWork|${item._id}|category`}
-                    >
-                      {item.category}
-                    </p>
-                    <h3 data-cms-edit={`creativeWork|${item._id}|title`}>{item.title}</h3>
-                    <p data-cms-edit={`creativeWork|${item._id}|description`}>
-                      {item.description}
-                    </p>
-                    {item.tools?.length > 0 && (
-                      <p
-                        className="projects__tech"
-                        data-cms-edit={`creativeWork|${item._id}|tools`}
+                {designWindow
+                  .filter((index) => index < creativeWork.length)
+                  .map((index) => {
+                    const item = creativeWork[index];
+                    return (
+                      <article
+                        key={item._id}
+                        className="projects__detail"
+                        data-art-detail={index}
+                        data-record-id={item._id}
+                        data-dense={
+                          item.description.length > 180 || item.title.length > 32
+                        }
+                        aria-hidden="true"
+                        inert
                       >
-                        {item.tools.join(' / ')}
-                      </p>
-                    )}
-                    <div className="projects__links">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          focusRef.current = document.activeElement;
-                          setViewIndex(index);
-                        }}
-                      >
-                        {uiLabels?.viewArtwork || 'View artwork'}
-                      </button>
-                      {item.externalUrl && (
-                        <a
-                          href={item.externalUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          data-cms-edit={`creativeWork|${item._id}|externalUrl`}
+                        <p
+                          className="projects__category"
+                          data-cms-edit={`creativeWork|${item._id}|category`}
                         >
-                          Open ↗
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                ))}
+                          {item.category}
+                        </p>
+                        <h3 data-cms-edit={`creativeWork|${item._id}|title`}>
+                          {item.title}
+                        </h3>
+                        <p data-cms-edit={`creativeWork|${item._id}|description`}>
+                          {item.description}
+                        </p>
+                        {item.tools?.length > 0 && (
+                          <p
+                            className="projects__tech"
+                            data-cms-edit={`creativeWork|${item._id}|tools`}
+                          >
+                            {item.tools.join(' / ')}
+                          </p>
+                        )}
+                        <div className="projects__links">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              focusRef.current = document.activeElement;
+                              setViewId(item._id);
+                            }}
+                          >
+                            {uiLabels?.viewArtwork || 'View artwork'}
+                          </button>
+                          {item.externalUrl && (
+                            <a
+                              href={item.externalUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              data-cms-edit={`creativeWork|${item._id}|externalUrl`}
+                            >
+                              Open ↗
+                            </a>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
               </div>
               <ChapterControls kind="design" total={creativeWork.length + 1} />
             </div>
@@ -376,31 +451,33 @@ function ProjectsSection({
           <ChapterContinue kind="design" label={uiLabels?.continue} />
         </section>
       </div>
-      <div className="projects__reduced">
-        <h2>Projects · Development</h2>
-        {projects.map((project) => (
-          <article key={project._id}>
-            <ProjectImage project={project} />
-            <ProjectDetail project={project} uiLabels={uiLabels} />
-          </article>
-        ))}
-        <h3>{copy.closingTitle}</h3>
-        <h2>Projects · Creative</h2>
-        {creativeWork.map((item) => (
-          <article key={item._id}>
-            <Artwork work={item} />
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
-          </article>
-        ))}
-        <h3>{copy.creativeClosingTitle}</h3>
-      </div>
+      {reducedMotion && (
+        <div className="projects__reduced">
+          <h2>Projects · Development</h2>
+          {projects.map((project) => (
+            <article key={project._id}>
+              <ProjectImage project={project} />
+              <ProjectDetail project={project} uiLabels={uiLabels} />
+            </article>
+          ))}
+          <h3>{copy.closingTitle}</h3>
+          <h2>Projects · Creative</h2>
+          {creativeWork.map((item) => (
+            <article key={item._id}>
+              <Artwork work={item} />
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </article>
+          ))}
+          <h3>{copy.creativeClosingTitle}</h3>
+        </div>
+      )}
       {work && (
         <dialog
           ref={dialogRef}
           className="projects__viewer"
           aria-label={work.title}
-          onClose={() => setViewIndex(null)}
+          onClose={() => setViewId(null)}
         >
           <ViewerCloseButton
             ref={viewerCloseRef}
