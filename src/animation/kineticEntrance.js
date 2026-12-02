@@ -105,7 +105,7 @@ const buildReleaseRoutes = ({ circle, finalCenters, orbitAngles, rotation }) => 
     };
     const rowOffset = circle.radius * (circle.compact ? 2.05 : 2.45);
     const arcDepth = circle.radius * (circle.compact ? 0.42 : 0.58);
-    const wordSpread = index < 5 ? 1.12 : 1.16;
+    const wordSpread = index < 5 ? 1.12 : 1;
     const midpointCenterX = lerp(circle.center.x, wordCenterX, 0.45);
     const midpoint = {
       x: midpointCenterX + (end.x - wordCenterX) * wordSpread,

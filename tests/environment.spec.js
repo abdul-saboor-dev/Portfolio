@@ -34,6 +34,13 @@ const readVerticalScrollMetrics = (page) =>
 
 test('boots the React development shell without runtime errors', async ({ page }) => {
   const errors = [];
+  await page.route(/https:\/\/[^/]+\.sanity\.io\/.*$/, (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: '{"result":{}}',
+    }),
+  );
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
