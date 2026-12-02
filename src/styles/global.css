@@ -256,7 +256,7 @@ html:not([data-reduced-motion='true'])
   left: var(--loader-left);
   line-height: 1;
   transform: translate(-50%, -50%) rotate(var(--loader-rotation))
-    scale(var(--kinetic-loader-scale, 1));
+    scale(var(--kinetic-loader-scale, 0.25));
 }
 
 html:not([data-reduced-motion='true'])

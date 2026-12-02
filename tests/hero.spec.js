@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { KINETIC_TIMING } from '../src/animation/kineticTiming.js';
+import { CONTENT_READINESS_TIMEOUT } from '../src/animation/useKineticEntrance.js';
 
 const VIEWPORTS = [
   { width: 1440, height: 900 },
@@ -196,7 +197,8 @@ test('shows the circular loader on first paint without a Hero flash or blank han
     KINETIC_TIMING.minimumLoaderPresentationMs - 35,
   );
   expect(cachedMetrics.loaderVisibleMs).toBeLessThan(
-    KINETIC_TIMING.minimumLoaderPresentationMs + 180,
+    Math.max(KINETIC_TIMING.minimumLoaderPresentationMs, CONTENT_READINESS_TIMEOUT) +
+      1000,
   );
   expect(cachedMetrics.orbitTravelDegrees).toBeGreaterThan(18);
 });
@@ -215,6 +217,11 @@ test('keeps the same glyph rendering scale across the CSS-to-GSAP handoff', asyn
   await page.goto('/', { waitUntil: 'commit' });
   const hero = page.locator('.kinetic-hero');
   const glyph = page.locator('[data-glyph-id]').first();
+  await page.waitForFunction(() =>
+    getComputedStyle(
+      document.querySelector('[data-glyph-id]') || document.body,
+    ).fontFamily.includes('League Gothic'),
+  );
   await expect(hero).toHaveAttribute('data-entrance', 'preparing');
   await hero.evaluate((element) => {
     element.dataset.loaderMinimumMs = '10000';

@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react';
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 const FONT_READINESS_TIMEOUT = 4000;
+export const CONTENT_READINESS_TIMEOUT = 1200;
 
 const getLoaderStartTime = () => {
   const now = performance.now();
@@ -32,6 +33,30 @@ const waitForDisplayFont = async () => {
   window.clearTimeout(timeoutId);
   return status;
 };
+
+const waitForContent = (root) =>
+  new Promise((resolve) => {
+    if (root.dataset.contentStatus !== 'loading') {
+      resolve(root.dataset.contentStatus);
+      return;
+    }
+    const finish = (status) => {
+      observer.disconnect();
+      window.clearTimeout(timeoutId);
+      resolve(status);
+    };
+    const observer = new MutationObserver(() => {
+      if (root.dataset.contentStatus !== 'loading') finish(root.dataset.contentStatus);
+    });
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ['data-content-status'],
+    });
+    const timeoutId = window.setTimeout(
+      () => finish('fallback'),
+      CONTENT_READINESS_TIMEOUT,
+    );
+  });
 
 export function useKineticEntrance(rootRef) {
   useLayoutEffect(() => {
@@ -66,6 +91,7 @@ export function useKineticEntrance(rootRef) {
       root.dataset.reducedMotion = 'false';
       const entranceModule = import('./kineticEntrance.js');
       const fontReadiness = waitForDisplayFont();
+      const contentReadiness = waitForContent(root);
       const minimumPresentation = waitForMinimumPresentation(
         loaderStartedAt,
         minimumLoaderDuration,
@@ -89,9 +115,13 @@ export function useKineticEntrance(rootRef) {
       }
 
       controller.remeasure();
-      await minimumPresentation;
+      const [, contentStatus] = await Promise.all([
+        minimumPresentation,
+        contentReadiness,
+      ]);
       if (disposed || reducedMotion.matches) return;
 
+      root.dataset.startupContent = contentStatus;
       root.dataset.loaderVisibleMs = (performance.now() - loaderStartedAt).toFixed(1);
       controller.release();
     };
