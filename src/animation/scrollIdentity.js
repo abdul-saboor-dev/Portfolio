@@ -175,6 +175,8 @@ export function createScrollIdentity(root) {
   let activeSection = null;
   let refreshState = { education: 0, identity: 0, skills: 0, projects: 0, contact: 0 };
   let resizeFrame = 0;
+  let resizeTimer = 0;
+  let resizeRestoredScroll = null;
   let resizeState = null;
   let contentFrame = 0;
   let cueRevealTween;
@@ -792,6 +794,7 @@ export function createScrollIdentity(root) {
           self.scroll(skillsRestoredScroll);
         applyScrollState(refreshState);
         contactSequence.measure();
+        if (resizeTimer) resizeRestoredScroll = skillsRestoredScroll;
         resizeState = null;
         root.dataset.scrollStart = Math.round(self.start).toString();
         measureScrollDistances();
@@ -912,11 +915,24 @@ export function createScrollIdentity(root) {
 
   const onResize = () => {
     if (reducedMotion) return;
+    resizeRestoredScroll = null;
     resizeState = trigger
       ? readScrollState(trigger)
       : { education: 0, identity: 0, skills: 0, projects: 0, contact: 0 };
+    window.clearTimeout(resizeTimer);
     window.cancelAnimationFrame(resizeFrame);
     resizeFrame = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    resizeTimer = window.setTimeout(() => {
+      resizeTimer = 0;
+      // Recheck settled geometry only if no new scroll has followed the resize.
+      if (
+        resizeRestoredScroll !== null &&
+        Math.abs(window.scrollY - resizeRestoredScroll) > 1
+      )
+        return;
+      resizeState = trigger ? readScrollState(trigger) : resizeState;
+      resizeFrame = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    }, 160);
   };
   window.visualViewport?.addEventListener('resize', onResize, { passive: true });
 
@@ -931,6 +947,7 @@ export function createScrollIdentity(root) {
       educationObserver.disconnect();
       skillsObserver.disconnect();
       window.cancelAnimationFrame(resizeFrame);
+      window.clearTimeout(resizeTimer);
       window.cancelAnimationFrame(contentFrame);
       trigger?.kill();
       timeline?.kill();
