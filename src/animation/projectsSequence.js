@@ -22,7 +22,7 @@ export function perspectiveCard(relative, fieldWidth, fieldHeight, direction = 1
     z: -distance * (mobile ? 170 : 260),
     rotationY: baseTilt + side * Math.min(40, distance * 17),
     rotationZ: -direction * 0.8 + side * Math.min(5, distance * 1.8),
-    scale: Math.max(mobile ? 0.36 : 0.42, 1 - distance * (mobile ? 0.7 : 0.22)),
+    scale: Math.max(mobile ? 0.36 : 0.42, 1 - distance * (mobile ? 0.9 : 0.22)),
     opacity: Math.max(0, 1 - distance * 0.34),
     visible: distance < 2.95,
   };
@@ -43,6 +43,9 @@ export function createProjectsSequence(root) {
   const buildField = scene?.querySelector('.projects__field--build');
   const artField = scene?.querySelector('.projects__field--design');
   const indicator = scene?.querySelector('.projects__indicator');
+  const designControls = scene?.querySelectorAll(
+    '.projects__chapter--design .projects__controls, .projects__chapter--design .projects__continue',
+  );
   const developmentLabel = indicator?.querySelector(
     '[data-projects-discipline="development"]',
   );
@@ -134,13 +137,13 @@ export function createProjectsSequence(root) {
   const setProgress = (value) => {
     progress = clamp(0, 1, value);
     const u = progress * total;
-    const exit = smooth(u / 0.76);
+    const exit = smooth((u - 0.1) / 0.75);
     const handoff = clamp(0, 1, u - handoffStart);
-    const entrance = smooth((u - 0.34) / 0.46);
+    const entrance = smooth((u - 0.56) / 0.16);
     const turn = smooth(handoff);
     const viewportHeight = window.visualViewport?.height || window.innerHeight;
     const compactHandoff = window.innerWidth <= 600 || viewportHeight < 500;
-    const chapterTravel = viewportHeight * (window.innerWidth <= 600 ? 0.3 : 0.55);
+    const chapterTravel = viewportHeight * (compactHandoff ? 0.18 : 0.24);
     const buildPosition = clamp(0, buildCount, u - buildStart);
     const artPosition = clamp(0, artCount, u - designStart);
     gsap.set(scene, { autoAlpha: u > 0.01 ? 1 : 0 });
@@ -162,7 +165,9 @@ export function createProjectsSequence(root) {
     );
     const indicatorVisibility =
       1 - smooth((handoff - 0.12) / 0.3) + smooth((handoff - 0.58) / 0.3);
-    gsap.set(indicator, { opacity: entrance * indicatorVisibility });
+    gsap.set(indicator, {
+      opacity: entrance * smooth((u - 0.6) / 0.12) * indicatorVisibility,
+    });
     gsap.set(developmentLabel, {
       opacity: 1 - smooth(handoff / 0.5),
       y: -6 * handoff,
@@ -183,64 +188,58 @@ export function createProjectsSequence(root) {
             Math.abs(signed) * icon.offsetHeight * 0.15),
         rotation: signed * exit * 24,
         scale: 1 - exit * 0.18,
-        opacity: 1 - smooth(u / 0.64),
+        opacity: 1 - smooth((u - 0.36) / 0.48),
       });
     });
-    gsap.set(skills, { autoAlpha: u < 0.76 ? 1 : 0 });
+    gsap.set(skills, { autoAlpha: u < 0.88 ? 1 : 0 });
     gsap.set([skillsHeader, skillsCopy], {
-      x: -window.innerWidth * 0.045 * exit,
+      x: -window.innerWidth * (compactHandoff ? 0 : 0.045) * exit,
       y: -18 * exit,
-      opacity: 1 - smooth((u - 0.3) / 0.22),
+      opacity: 1 - smooth((u - 0.5) / 0.15),
     });
     gsap.set(build, {
-      autoAlpha:
-        entrance *
-        (1 -
-          smooth(
-            (handoff - (compactHandoff ? 0.08 : 0.05)) / (compactHandoff ? 0.37 : 0.75),
-          )),
+      autoAlpha: entrance * (1 - smooth((handoff - 0.16) / 0.28)),
       y: -chapterTravel * turn,
       z: -200 * turn,
       scale: 1 - 0.06 * turn,
       force3D: true,
     });
     gsap.set(design, {
-      autoAlpha: compactHandoff
-        ? smooth((handoff - 0.25) / 0.4)
-        : smooth((handoff - 0.2) / 0.6),
+      autoAlpha: smooth((handoff - 0.22) / 0.3),
       y: chapterTravel * (1 - turn),
       z: -200 * (1 - turn),
       scale: 0.94 + 0.06 * turn,
       force3D: true,
     });
+    gsap.set(designControls, { opacity: smooth((handoff - 0.65) / 0.25) });
     gsap.set(build.querySelector('.projects__editorial'), {
-      x: (1 - entrance) * window.innerWidth * 0.075,
+      x: (1 - entrance) * window.innerWidth * (compactHandoff ? 0.1 : 0.32),
       y: (1 - entrance) * 22,
       scale: 0.96 + entrance * 0.04,
       transformOrigin: 'left center',
     });
     gsap.set(design.querySelector('.projects__editorial'), {
-      x: 0,
+      x: window.innerWidth * 0.06 * (1 - turn),
       y: 0,
-      scale: 1,
+      scale: 0.97 + 0.03 * turn,
     });
     gsap.set(buildField, {
-      x: (1 - entrance) * window.innerWidth * 0.2,
-      y: 0,
-      z: -(1 - entrance) * 220,
+      x: (1 - entrance) * window.innerWidth * 0.2 - window.innerWidth * 0.08 * turn,
+      y: (1 - entrance) * (compactHandoff ? viewportHeight * 0.16 : 0),
+      z: -(1 - entrance) * 220 - 120 * turn,
       scale: 1,
-      rotationY: 0,
+      rotationY: -6 * turn,
       opacity: 1,
     });
     gsap.set(artField, {
-      x: 0,
+      x: -window.innerWidth * 0.12 * (1 - turn),
       y: 0,
-      z: 0,
-      scale: 1,
-      rotationY: 0,
+      z: -120 * (1 - turn),
+      scale: 0.94 + 0.06 * turn,
+      rotationY: 6 * (1 - turn),
     });
     build.inert = entrance < 0.7 || handoff > 0.4;
-    design.inert = handoff < 0.7;
+    design.inert = handoff < 0.8;
     build.setAttribute('aria-hidden', String(build.inert));
     design.setAttribute('aria-hidden', String(design.inert));
     field(cards, buildSize, buildPosition, 1, 1);
@@ -291,6 +290,7 @@ export function createProjectsSequence(root) {
           indicator,
           developmentLabel,
           creativeLabel,
+          ...designControls,
         ],
         { clearProps: 'all' },
       );

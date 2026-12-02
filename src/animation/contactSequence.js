@@ -31,7 +31,7 @@ export function createContactSequence(root) {
   const setProgress = (value) => {
     const progress = clamp(0, 1, value);
     const departure = smooth(progress / 0.62);
-    const projectVisibility = 1 - smooth((progress - 0.43) / 0.2);
+    const projectVisibility = 1 - smooth((progress - 0.38) / 0.18);
     const controlVisibility = 1 - smooth((progress - 0.06) / 0.2);
     const arrival = smooth((progress - 0.32) / 0.44);
     const crowdArrival = smooth((progress - 0.15) / 0.6);

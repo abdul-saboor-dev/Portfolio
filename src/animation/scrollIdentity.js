@@ -270,7 +270,9 @@ export function createScrollIdentity(root) {
     contactProgress = 0,
   ) => {
     const contactAccessible = contactProgress > 0.5;
-    const projectsAccessible = projectsProgress > 0.001 && !contactAccessible;
+    const projectsAccessible =
+      projectsProgress * Number(projectsStage.dataset.timelineUnits || 1) > 0.78 &&
+      !contactAccessible;
     const skillsAccessible = skillsProgress > 0.12 && !projectsAccessible;
     const educationAccessible =
       educationProgress > 0.03 && !skillsAccessible && !projectsAccessible;
@@ -301,7 +303,7 @@ export function createScrollIdentity(root) {
     const nextSection =
       contactProgress > 0.68
         ? 'contact'
-        : projectsProgress > 0.001
+        : projectsProgress * Number(projectsStage.dataset.timelineUnits || 1) > 0.78
           ? 'projects'
           : skillsProgress >= SKILLS_ACTIVE_THRESHOLD
             ? 'skills'

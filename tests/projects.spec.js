@@ -247,6 +247,114 @@ test('compact handoff clears the outgoing card before it reaches the header', as
   }
 });
 
+test('Creative artwork is inside the viewport at the handoff midpoint', async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const metrics = await openProjects(page);
+    const projectCount = Number(
+      await page.locator('.projects').getAttribute('data-project-count'),
+    );
+    await seek(page, metrics, 0.85 + projectCount + 0.35 + 0.5);
+    const artwork = await page
+      .locator('[data-artwork="0"]')
+      .evaluate((element) => element.getBoundingClientRect().toJSON());
+    expect(artwork.top).toBeGreaterThan(0);
+    expect(artwork.bottom).toBeLessThan(viewport.height);
+  }
+});
+
+test('tall mobile and compact tablet Projects keep media, details, and actions in view', async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 430, height: 932 },
+    { width: 540, height: 720 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const metrics = await openProjects(page);
+    for (const [unit, chapter, mediaSelector] of [
+      [0.95, 'build', '[data-project-card="0"]'],
+      [5.25, 'design', '[data-artwork="0"]'],
+    ]) {
+      await seek(page, metrics, unit);
+      const bounds = await page.evaluate(
+        ({ chapterName, selector }) => {
+          const root = document.querySelector(`.projects__chapter--${chapterName}`);
+          return {
+            media: document.querySelector(selector).getBoundingClientRect().toJSON(),
+            details: root
+              .querySelector(
+                chapterName === 'build' ? '.projects__details' : '.projects__art-details',
+              )
+              .getBoundingClientRect()
+              .toJSON(),
+            controls: root
+              .querySelector('.projects__controls')
+              .getBoundingClientRect()
+              .toJSON(),
+            nav: root.querySelector('.projects__nav').getBoundingClientRect().toJSON(),
+            continue: root
+              .querySelector('.projects__continue')
+              .getBoundingClientRect()
+              .toJSON(),
+          };
+        },
+        { chapterName: chapter, selector: mediaSelector },
+      );
+      expect(bounds.media.bottom).toBeLessThan(bounds.details.top);
+      expect(bounds.controls.bottom).toBeLessThan(viewport.height);
+      expect(bounds.continue.bottom).toBeLessThan(viewport.height);
+      const horizontalOverlap =
+        Math.min(bounds.nav.right, bounds.continue.right) -
+        Math.max(bounds.nav.left, bounds.continue.left);
+      const verticalOverlap =
+        Math.min(bounds.nav.bottom, bounds.continue.bottom) -
+        Math.max(bounds.nav.top, bounds.continue.top);
+      expect(horizontalOverlap > 0 && verticalOverlap > 0).toBe(false);
+    }
+  }
+});
+
+test('wide Projects keep information aligned with their media', async ({ page }) => {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 2560, height: 1440 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const metrics = await openProjects(page);
+    for (const [unit, chapter, mediaSelector] of [
+      [0.95, 'build', '[data-project-card="0"]'],
+      [5.25, 'design', '[data-artwork="0"]'],
+    ]) {
+      await seek(page, metrics, unit);
+      const bounds = await page.evaluate(
+        ({ chapterName, selector }) => {
+          const root = document.querySelector(`.projects__chapter--${chapterName}`);
+          return {
+            media: document.querySelector(selector).getBoundingClientRect().toJSON(),
+            details: root
+              .querySelector(
+                chapterName === 'build' ? '.projects__details' : '.projects__art-details',
+              )
+              .getBoundingClientRect()
+              .toJSON(),
+          };
+        },
+        { chapterName: chapter, selector: mediaSelector },
+      );
+      const mediaCenter = (bounds.media.top + bounds.media.bottom) / 2;
+      const detailsCenter = (bounds.details.top + bounds.details.bottom) / 2;
+      expect(Math.abs(mediaCenter - detailsCenter)).toBeLessThan(viewport.height * 0.12);
+    }
+  }
+});
+
 test('both chapters share a Continue anchor and Build Continue uses the scroll timeline', async ({
   page,
 }) => {

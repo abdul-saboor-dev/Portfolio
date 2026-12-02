@@ -193,8 +193,18 @@ test('preserves partial transformation state through a responsive resize', async
   await waitForScrollIdentity(page);
   await setScrollProgress(page, 0.52);
 
+  const geometryRevision = Number(
+    await page.locator('.kinetic-hero').getAttribute('data-scroll-geometry-revision'),
+  );
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(300);
+  await expect
+    .poll(() =>
+      page
+        .locator('.kinetic-hero')
+        .getAttribute('data-scroll-geometry-revision')
+        .then(Number),
+    )
+    .toBeGreaterThanOrEqual(geometryRevision + 2);
   const resized = await page.evaluate(() => ({
     entranceStage: document.querySelector('.kinetic-hero')?.dataset.entranceStage,
     horizontalOverflow:
