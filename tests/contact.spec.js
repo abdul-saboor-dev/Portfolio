@@ -61,24 +61,29 @@ test('Contact handoff is scroll-driven and reversible', async ({ page }) => {
 
 test('Contact canvas stays populated and pauses only while offscreen', async ({
   page,
-}) => {
+}, testInfo) => {
   const metrics = await ready(page);
+  await expect(page.locator('.contact__crowd')).toHaveAttribute(
+    'data-crowd-state',
+    'ready',
+  );
+  const canvas = page.locator('.contact__crowd canvas');
+  const hasPaintedPixels = () =>
+    canvas.evaluate((el) => {
+      const pixels = el.getContext('2d').getImageData(0, 0, el.width, el.height).data;
+      for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) return true;
+      return false;
+    });
+  expect(await hasPaintedPixels()).toBe(true);
   await expect(page.locator('.contact__crowd')).toHaveAttribute(
     'data-crowd-playback',
     'paused',
   );
   await seekContact(page, metrics, 1);
-  const canvas = page.locator('.contact__crowd canvas');
-  await expect
-    .poll(async () =>
-      canvas.evaluate((el) => {
-        const ctx = el.getContext('2d');
-        const pixels = ctx.getImageData(0, 0, el.width, el.height).data;
-        for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) return true;
-        return false;
-      }),
-    )
-    .toBe(true);
+  expect(await hasPaintedPixels()).toBe(true);
+  await page.screenshot({
+    path: `test-results/contact-hotfix-${testInfo.project.name}.png`,
+  });
   await expect(page.locator('.contact__crowd')).toHaveAttribute(
     'data-crowd-playback',
     'playing',

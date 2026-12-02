@@ -28,7 +28,6 @@ export default function CrowdCanvas({ src = '/images/peeps/all-peeps.png' }) {
 
     let disposed = false;
     let loaded = false;
-    let requested = false;
     let inView = false;
     let running = false;
     let animating = false;
@@ -177,13 +176,7 @@ export default function CrowdCanvas({ src = '/images/peeps/all-peeps.png' }) {
     );
     observer.observe(region);
     region.dataset.crowdPlayback = 'paused';
-    const onStageVisibility = () => {
-      if (stage.dataset.contactReveal === 'true' && !requested) {
-        requested = true;
-        image.src = src;
-      }
-      syncPlayback();
-    };
+    const onStageVisibility = () => syncPlayback();
     const stageObserver = new MutationObserver(onStageVisibility);
     stageObserver.observe(stage, {
       attributes: true,
@@ -211,26 +204,36 @@ export default function CrowdCanvas({ src = '/images/peeps/all-peeps.png' }) {
     };
     document.addEventListener('visibilitychange', onVisibility);
     motionQuery.addEventListener('change', onMotion);
-    image.onload = () => {
+    const loadFallback = () => {
+      if (image.src !== new URL('/images/peeps/all-peeps.png', location.href).href) {
+        image.src = '/images/peeps/all-peeps.png';
+      } else {
+        setFailed(true);
+      }
+    };
+    image.onload = async () => {
       if (disposed) return;
       if (image.naturalWidth !== 2048 || image.naturalHeight !== 1290) {
-        if (image.src !== new URL('/images/peeps/all-peeps.png', location.href).href) {
-          image.src = '/images/peeps/all-peeps.png';
-          return;
-        }
-        setFailed(true);
+        loadFallback();
         return;
       }
+      try {
+        await image.decode();
+      } catch {
+        if (!disposed) loadFallback();
+        return;
+      }
+      if (disposed) return;
       loaded = true;
       width = 0;
       resize();
+      region.dataset.crowdState = 'ready';
     };
     image.onerror = () => {
       if (disposed) return;
-      if (image.src !== new URL('/images/peeps/all-peeps.png', location.href).href)
-        image.src = '/images/peeps/all-peeps.png';
-      else setFailed(true);
+      loadFallback();
     };
+    image.src = src;
     onStageVisibility();
 
     return () => {
@@ -251,7 +254,7 @@ export default function CrowdCanvas({ src = '/images/peeps/all-peeps.png' }) {
     <div
       className="contact__crowd"
       ref={regionRef}
-      data-crowd-state={failed ? 'unavailable' : 'ready'}
+      data-crowd-state={failed ? 'unavailable' : 'loading'}
     >
       <canvas ref={canvasRef} aria-hidden="true" />
     </div>
