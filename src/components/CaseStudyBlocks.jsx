@@ -1,10 +1,12 @@
 function BlockHeading({ number, label, title }) {
   return (
     <div className="case-block__heading">
-      <p className="case-block__index">
-        {String(number).padStart(2, '0')}
-        {label ? ` / ${label}` : ''}
-      </p>
+      {number != null && (
+        <p className="case-block__index">
+          {String(number).padStart(2, '0')}
+          {label ? ` / ${label}` : ''}
+        </p>
+      )}
       <h2>{title}</h2>
     </div>
   );
@@ -167,7 +169,7 @@ function CaseStudyBlock({ block, number, onReturn, gallery, onInspect }) {
   if (block._type === 'caseClosing')
     return (
       <section {...common}>
-        <BlockHeading number={number} label={block.chapterLabel} title={block.headline} />
+        <BlockHeading number={null} label={block.chapterLabel} title={block.headline} />
         {block.supporting && <p className="case-block__supporting">{block.supporting}</p>}
         <button type="button" className="case-block__return" onClick={onReturn}>
           Return to portfolio ↗

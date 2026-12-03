@@ -1,0 +1,159 @@
+{
+  "projectId": "dae2uni-pathway",
+  "category": "Education Technology / Full-Stack Web Application",
+  "introduction": "From Diploma to University. DAE2UNI Pathway is an education technology platform for DAE CIT students to explore university pathways, relevant computing programs, and source-backed academic information. It is actively being developed as a final year project.",
+  "technologyIds": [
+    "skill-react",
+    "skill-vite",
+    "skill-tailwind",
+    "skill-javascript",
+    "skill-nodejs",
+    "skill-express",
+    "skill-mongodb",
+    "skill-zod"
+  ],
+  "gallery": {
+    "heading": "A CLOSER LOOK.",
+    "introduction": "Student-facing routes and the administrator workspace, shown in original application captures.",
+    "images": [
+      {
+        "key": "student-registration",
+        "file": "student-registration.png",
+        "alt": "DAE2UNI student registration form with email and password fields",
+        "caption": "Student registration",
+        "featured": false
+      },
+      {
+        "key": "university-detail",
+        "file": "university-detail.png",
+        "alt": "DAE2UNI university detail page showing campus and official source information",
+        "caption": "University detail and source attribution",
+        "featured": false
+      },
+      {
+        "key": "program-filters",
+        "file": "program-filters.png",
+        "alt": "Narrow DAE2UNI program filter panel with search, university, city, credential, level, mode, and sort controls",
+        "caption": "Program discovery filters",
+        "featured": false
+      },
+      {
+        "key": "admin-dashboard",
+        "file": "admin-dashboard.png",
+        "alt": "DAE2UNI administrator dashboard summarizing catalogue and data readiness records",
+        "caption": "Administrator catalogue overview",
+        "featured": true
+      },
+      {
+        "key": "manage-universities",
+        "file": "manage-universities.png",
+        "alt": "DAE2UNI administrator university list with filters, review statuses, and edit controls",
+        "caption": "University management",
+        "featured": false
+      }
+    ]
+  },
+  "blocks": [
+    {
+      "_key": "problem",
+      "_type": "caseStatement",
+      "chapterLabel": "The problem",
+      "headline": "THE INFORMATION EXISTS. FINDING IT IS THE PROBLEM.",
+      "supporting": "For DAE CIT students, admission information is scattered across institutional websites. Requirements vary by university and program, making relevant options difficult to compare. The challenge is to find trustworthy context for the next academic step, not simply a list of institutions."
+    },
+    {
+      "_key": "solution",
+      "_type": "caseTextMedia",
+      "chapterLabel": "The solution",
+      "heading": "ONE PLATFORM. CLEARER PATHWAYS.",
+      "paragraphs": [
+        "DAE2UNI connects institutional records and undergraduate computing programs in a catalogue built around diploma students. Public university and program pages provide official-source attribution alongside the information needed to begin exploring.",
+        "Student accounts and academic profiles provide the foundation for more personal guidance. Verified rules and formulas power conditional eligibility and merit tools when suitable information is available; the application does not promise admission."
+      ]
+    },
+    {
+      "_key": "journey",
+      "_type": "caseTextMedia",
+      "chapterLabel": "Product exploration",
+      "heading": "BUILT AROUND THE STUDENT JOURNEY.",
+      "paragraphs": [
+        "University and program discovery bring searchable, filterable catalogue records together. Location, credential, degree level, and study mode help students narrow the program view; URL-synchronized filters make a search easy to revisit or share.",
+        "Registration, email verification, sign-in, and profile onboarding let students save academic information. The eligibility view explains what a verified rule can evaluate and identifies missing information or cases needing manual review.",
+        "A separate merit calculator uses verified formulas and saved academic marks, with entry-test scores entered when required. It is a calculation, not an admission decision.",
+        "The administrator workspace manages universities, campuses, programs, source reviews, and controlled catalogue imports. Records are published only through explicit review states."
+      ]
+    },
+    {
+      "_key": "gallery",
+      "_type": "caseGalleryChapter",
+      "chapterLabel": "Product gallery",
+      "heading": "A CLOSER LOOK.",
+      "introduction": "Original captures of student-facing and administrative routes, including the narrow program-filter layout."
+    },
+    {
+      "_key": "technology",
+      "_type": "caseTechnology",
+      "chapterLabel": "Technology stack",
+      "heading": "UNDER THE HOOD."
+    },
+    {
+      "_key": "architecture",
+      "_type": "caseArchitecture",
+      "chapterLabel": "System architecture",
+      "heading": "HOW IT WORKS.",
+      "explanation": "A React client reads public catalogue endpoints and sends authenticated requests for student or administrator work. The Express API validates inputs and applies publication and role rules before reaching MongoDB.",
+      "layers": [
+        {
+          "name": "Presentation",
+          "description": "React and Vite render the student and administrator routes; Tailwind CSS supports the responsive interface."
+        },
+        {
+          "name": "Application",
+          "description": "Node.js and Express expose public catalogue, account, student, and administrator APIs."
+        },
+        {
+          "name": "Validation and data access",
+          "description": "Zod validates API requests; Mongoose models and services enforce record relationships and access rules."
+        },
+        {
+          "name": "Persistence",
+          "description": "MongoDB stores catalogue, academic-profile, account, and source-review records."
+        }
+      ]
+    },
+    {
+      "_key": "engineering",
+      "_type": "caseEngineering",
+      "chapterLabel": "Engineering decisions",
+      "requirement": "DESIGNED BEYOND THE INTERFACE.",
+      "decision": "Public catalogue endpoints require both published records and verified sources. Administrative routes check current server-side roles. Search, filters, sort, and pagination are reflected in the URL, while Zod and relationship checks validate incoming data.",
+      "reasoning": "Institutional facts can change, so draft review and official-source attribution are part of the data flow. Reproducible catalogue URLs help students return to a useful search, and server-side checks keep editorial permissions independent of hidden interface controls.",
+      "tradeoff": "Eligibility and merit results depend on suitable verified rules or formulas. An unavailable or manual-review state is more honest than an unsupported admission claim."
+    },
+    {
+      "_key": "outcome",
+      "_type": "caseOutcome",
+      "chapterLabel": "Current direction",
+      "heading": "A FOUNDATION FOR WHAT COMES NEXT.",
+      "currentOutcome": "The application now has public discovery, student accounts, an administrator catalogue workflow, and conditional eligibility and merit tools. It remains in development, with results dependent on verified institutional records and formulas.",
+      "implemented": [
+        "University and program discovery with shareable search and filters",
+        "Student registration, email verification, and academic profile onboarding",
+        "Administrator catalogue editing, controlled imports, and source review",
+        "Eligibility evaluation against verified rules, including manual-review states",
+        "Merit calculation using verified formulas and saved academic marks"
+      ],
+      "planned": [
+        "Admission deadline management and application tracking",
+        "Entry-test preparation resources",
+        "Broader reviewed university, program, and admissions information"
+      ]
+    },
+    {
+      "_key": "closing",
+      "_type": "caseClosing",
+      "headline": "BUILDING PATHWAYS. NOT JUST WEBSITES.",
+      "supporting": "Making the next academic step clearer for diploma students."
+    }
+  ]
+}

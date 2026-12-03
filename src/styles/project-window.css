@@ -440,6 +440,9 @@
 .bento-gallery__row:nth-child(even) {
   margin-left: auto;
 }
+.bento-gallery__row:has(> .bento-gallery__tile:only-child) {
+  margin-inline: auto;
+}
 .bento-gallery__tile {
   flex: none;
   max-width: 100%;
