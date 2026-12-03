@@ -9,8 +9,10 @@ function imageSource(image, width) {
   return `${image.url}?w=${target}&fit=max&auto=format&q=85`;
 }
 
-function GalleryImage({ item, onInspect }) {
+function GalleryImage({ item, onInspect, editSource }) {
   const { image, width } = item;
+  const imageEdit = editSource && `${editSource}.images[_key=="${image._key}"].image`;
+  const captionEdit = editSource && `${editSource}.images[_key=="${image._key}"].caption`;
   return (
     <figure
       className="bento-gallery__tile"
@@ -24,6 +26,7 @@ function GalleryImage({ item, onInspect }) {
           onClick={(event) => onInspect(item.index, event.currentTarget)}
         >
           <img
+            data-cms-edit={imageEdit}
             src={imageSource(image, width)}
             alt={image.alt}
             width={image.width}
@@ -34,6 +37,7 @@ function GalleryImage({ item, onInspect }) {
         </button>
       ) : (
         <img
+          data-cms-edit={imageEdit}
           src={imageSource(image, width)}
           alt={image.alt}
           width={image.width}
@@ -42,12 +46,22 @@ function GalleryImage({ item, onInspect }) {
           decoding="async"
         />
       )}
-      {image.caption && <figcaption>{image.caption}</figcaption>}
+      {image.caption && (
+        <figcaption data-cms-edit={captionEdit}>{image.caption}</figcaption>
+      )}
     </figure>
   );
 }
 
-function BentoGallery({ gallery, heading, introduction, onInspect }) {
+function BentoGallery({
+  gallery,
+  heading,
+  introduction,
+  onInspect,
+  editSource,
+  headingEdit,
+  introductionEdit,
+}) {
   const containerRef = useRef(null);
   const [width, setWidth] = useState(0);
   const images =
@@ -75,9 +89,16 @@ function BentoGallery({ gallery, heading, introduction, onInspect }) {
       className="bento-gallery"
       aria-label={heading || gallery.heading || 'Project images'}
     >
-      {(heading || gallery.heading) && <h2>{heading || gallery.heading}</h2>}
+      {(heading || gallery.heading) && (
+        <h2 data-cms-edit={headingEdit || (editSource && `${editSource}.heading`)}>
+          {heading || gallery.heading}
+        </h2>
+      )}
       {(introduction || gallery.introduction) && (
-        <p className="bento-gallery__introduction">
+        <p
+          className="bento-gallery__introduction"
+          data-cms-edit={introductionEdit || (editSource && `${editSource}.introduction`)}
+        >
           {introduction || gallery.introduction}
         </p>
       )}
@@ -90,12 +111,21 @@ function BentoGallery({ gallery, heading, introduction, onInspect }) {
           >
             {row.type === 'row' ? (
               row.items.map((item) => (
-                <GalleryImage key={item.image._key} item={item} onInspect={onInspect} />
+                <GalleryImage
+                  key={item.image._key}
+                  item={item}
+                  onInspect={onInspect}
+                  editSource={editSource}
+                />
               ))
             ) : (
               <>
                 {row.portraitOffset === 0 && (
-                  <GalleryImage item={row.items[0]} onInspect={onInspect} />
+                  <GalleryImage
+                    item={row.items[0]}
+                    onInspect={onInspect}
+                    editSource={editSource}
+                  />
                 )}
                 <div
                   className="bento-gallery__stack"
@@ -110,11 +140,16 @@ function BentoGallery({ gallery, heading, introduction, onInspect }) {
                         key={item.image._key}
                         item={item}
                         onInspect={onInspect}
+                        editSource={editSource}
                       />
                     ))}
                 </div>
                 {row.portraitOffset === 2 && (
-                  <GalleryImage item={row.items[2]} onInspect={onInspect} />
+                  <GalleryImage
+                    item={row.items[2]}
+                    onInspect={onInspect}
+                    editSource={editSource}
+                  />
                 )}
               </>
             )}

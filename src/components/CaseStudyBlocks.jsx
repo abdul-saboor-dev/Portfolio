@@ -1,21 +1,46 @@
-function BlockHeading({ number, label, title }) {
+function BlockHeading({ number, label, title, labelEdit, titleEdit }) {
   return (
     <div className="case-block__heading">
       {number != null && (
-        <p className="case-block__index">
+        <p className="case-block__index" data-cms-edit={labelEdit}>
           {String(number).padStart(2, '0')}
           {label ? ` / ${label}` : ''}
         </p>
       )}
-      <h2>{title}</h2>
+      <h2 data-cms-edit={titleEdit}>{title}</h2>
     </div>
   );
 }
 
 import BentoGallery from './BentoGallery.jsx';
 
-function CaseStudyBlock({ block, number, onReturn, gallery, onInspect }) {
+function CaseStudyBlock({
+  block,
+  number,
+  onReturn,
+  gallery,
+  onInspect,
+  editRoot,
+  galleryEditRoot,
+}) {
   const title = block.heading || block.headline || block.title || block.requirement;
+  const source = block._key ? `${editRoot}[_key=="${block._key}"]` : editRoot;
+  const edit = (name) => `${source}.${name}`;
+  const heading = {
+    number,
+    label: block.chapterLabel,
+    title,
+    labelEdit: edit('chapterLabel'),
+    titleEdit: edit(
+      block.heading
+        ? 'heading'
+        : block.headline
+          ? 'headline'
+          : block.title
+            ? 'title'
+            : 'requirement',
+    ),
+  };
   const common = {
     className: `case-block case-block--${block._type}`,
     'data-case-block': block._type,
@@ -24,30 +49,39 @@ function CaseStudyBlock({ block, number, onReturn, gallery, onInspect }) {
   if (block._type === 'caseStatement')
     return (
       <section {...common}>
-        <BlockHeading number={number} label={block.chapterLabel} title={block.headline} />
-        {block.supporting && <p className="case-block__supporting">{block.supporting}</p>}
+        <BlockHeading {...heading} />
+        {block.supporting && (
+          <p className="case-block__supporting" data-cms-edit={edit('supporting')}>
+            {block.supporting}
+          </p>
+        )}
       </section>
     );
   if (block._type === 'caseTextMedia')
     return (
       <section {...common} data-image-side={block.alignment}>
-        <BlockHeading number={number} label={block.chapterLabel} title={title} />
+        <BlockHeading {...heading} />
         <div className="case-block__text-media">
           <div className="case-block__prose">
             {block.paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
+              <p key={index} data-cms-edit={edit(`paragraphs[${index}]`)}>
+                {paragraph}
+              </p>
             ))}
           </div>
           {block.imageUrl && (
             <figure>
               <img
+                data-cms-edit={edit('image')}
                 src={block.imageUrl}
                 alt={block.imageAlt || ''}
                 width={block.imageWidth || undefined}
                 height={block.imageHeight || undefined}
                 loading="lazy"
               />
-              {block.caption && <figcaption>{block.caption}</figcaption>}
+              {block.caption && (
+                <figcaption data-cms-edit={edit('caption')}>{block.caption}</figcaption>
+              )}
             </figure>
           )}
         </div>
@@ -56,15 +90,23 @@ function CaseStudyBlock({ block, number, onReturn, gallery, onInspect }) {
   if (block._type === 'caseContribution')
     return (
       <section {...common}>
-        <BlockHeading number={number} label={block.chapterLabel} title={title} />
+        <BlockHeading {...heading} />
         {block.introduction && (
-          <p className="case-block__supporting">{block.introduction}</p>
+          <p className="case-block__supporting" data-cms-edit={edit('introduction')}>
+            {block.introduction}
+          </p>
         )}
         <ol className="case-block__list">
           {block.responsibilities.map((item, index) => (
             <li key={index}>
-              <strong>{item.title}</strong>
-              {item.description && <p>{item.description}</p>}
+              <strong data-cms-edit={edit(`responsibilities[${index}].title`)}>
+                {item.title}
+              </strong>
+              {item.description && (
+                <p data-cms-edit={edit(`responsibilities[${index}].description`)}>
+                  {item.description}
+                </p>
+              )}
             </li>
           ))}
         </ol>
@@ -73,10 +115,12 @@ function CaseStudyBlock({ block, number, onReturn, gallery, onInspect }) {
   if (block._type === 'caseFeature')
     return (
       <section {...common}>
-        <BlockHeading number={number} label={block.chapterLabel} title={title} />
-        <p className="case-block__supporting">{block.explanation}</p>
+        <BlockHeading {...heading} />
+        <p className="case-block__supporting" data-cms-edit={edit('explanation')}>
+          {block.explanation}
+        </p>
         {block.annotation && (
-          <p className="case-block__annotation">
+          <p className="case-block__annotation" data-cms-edit={edit('annotation')}>
             <span aria-hidden="true">↘</span>
             {block.annotation}
           </p>
@@ -86,23 +130,19 @@ function CaseStudyBlock({ block, number, onReturn, gallery, onInspect }) {
   if (block._type === 'caseEngineering')
     return (
       <section {...common}>
-        <BlockHeading
-          number={number}
-          label={block.chapterLabel}
-          title={block.requirement}
-        />
+        <BlockHeading {...heading} />
         <div className="case-block__decision">
           <div>
             <small>Decision</small>
-            <p>{block.decision}</p>
+            <p data-cms-edit={edit('decision')}>{block.decision}</p>
           </div>
           <div>
             <small>Reasoning</small>
-            <p>{block.reasoning}</p>
+            <p data-cms-edit={edit('reasoning')}>{block.reasoning}</p>
           </div>
         </div>
         {block.tradeoff && (
-          <p className="case-block__tradeoff">
+          <p className="case-block__tradeoff" data-cms-edit={edit('tradeoff')}>
             <strong>Trade-off</strong> {block.tradeoff}
           </p>
         )}
@@ -111,16 +151,20 @@ function CaseStudyBlock({ block, number, onReturn, gallery, onInspect }) {
   if (block._type === 'caseArchitecture')
     return (
       <section {...common}>
-        <BlockHeading number={number} label={block.chapterLabel} title={title} />
+        <BlockHeading {...heading} />
         {block.explanation && (
-          <p className="case-block__supporting">{block.explanation}</p>
+          <p className="case-block__supporting" data-cms-edit={edit('explanation')}>
+            {block.explanation}
+          </p>
         )}
         <ol className="case-block__layers">
           {block.layers.map((layer, index) => (
             <li key={index}>
               <span>{String(index + 1).padStart(2, '0')}</span>
-              <strong>{layer.name}</strong>
-              <p>{layer.description}</p>
+              <strong data-cms-edit={edit(`layers[${index}].name`)}>{layer.name}</strong>
+              <p data-cms-edit={edit(`layers[${index}].description`)}>
+                {layer.description}
+              </p>
             </li>
           ))}
         </ol>
@@ -129,12 +173,12 @@ function CaseStudyBlock({ block, number, onReturn, gallery, onInspect }) {
   if (block._type === 'caseTechnology')
     return (
       <section {...common}>
-        <BlockHeading number={number} label={block.chapterLabel} title={title} />
+        <BlockHeading {...heading} />
         <ul className="case-block__technologies">
           {block.technologyRefs.map((item) => (
             <li key={item._id}>
               {item.logoUrl && <img src={item.logoUrl} alt="" loading="lazy" />}
-              <span>{item.name}</span>
+              <span data-cms-edit={`skill|${item._id}|name`}>{item.name}</span>
             </li>
           ))}
         </ul>
@@ -143,12 +187,14 @@ function CaseStudyBlock({ block, number, onReturn, gallery, onInspect }) {
   if (block._type === 'caseOutcome')
     return (
       <section {...common}>
-        <BlockHeading number={number} label={block.chapterLabel} title={title} />
-        <p className="case-block__supporting">{block.currentOutcome}</p>
+        <BlockHeading {...heading} />
+        <p className="case-block__supporting" data-cms-edit={edit('currentOutcome')}>
+          {block.currentOutcome}
+        </p>
         <div className="case-block__roadmap">
           <div>
             <h3>Implemented</h3>
-            <ul>
+            <ul data-cms-edit={edit('implemented')}>
               {block.implemented.map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
@@ -156,21 +202,29 @@ function CaseStudyBlock({ block, number, onReturn, gallery, onInspect }) {
           </div>
           <div>
             <h3>Planned</h3>
-            <ul>
+            <ul data-cms-edit={edit('planned')}>
               {block.planned.map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
             </ul>
           </div>
         </div>
-        {block.evidence && <p className="case-block__evidence">{block.evidence}</p>}
+        {block.evidence && (
+          <p className="case-block__evidence" data-cms-edit={edit('evidence')}>
+            {block.evidence}
+          </p>
+        )}
       </section>
     );
   if (block._type === 'caseClosing')
     return (
       <section {...common}>
-        <BlockHeading number={null} label={block.chapterLabel} title={block.headline} />
-        {block.supporting && <p className="case-block__supporting">{block.supporting}</p>}
+        <BlockHeading {...heading} number={null} />
+        {block.supporting && (
+          <p className="case-block__supporting" data-cms-edit={edit('supporting')}>
+            {block.supporting}
+          </p>
+        )}
         <button type="button" className="case-block__return" onClick={onReturn}>
           Return to portfolio ↗
         </button>
@@ -179,7 +233,7 @@ function CaseStudyBlock({ block, number, onReturn, gallery, onInspect }) {
   if (block._type === 'caseGalleryChapter')
     return (
       <section {...common}>
-        <p className="case-block__index">
+        <p className="case-block__index" data-cms-edit={edit('chapterLabel')}>
           {String(number).padStart(2, '0')}
           {block.chapterLabel ? ` / ${block.chapterLabel}` : ''}
         </p>
@@ -187,6 +241,9 @@ function CaseStudyBlock({ block, number, onReturn, gallery, onInspect }) {
           gallery={gallery}
           heading={block.heading}
           introduction={block.introduction}
+          editSource={galleryEditRoot}
+          headingEdit={edit('heading')}
+          introductionEdit={edit('introduction')}
           onInspect={onInspect}
         />
       </section>
@@ -202,13 +259,17 @@ function CaseStudyBlocks({ project, kind, onReturn, onInspect }) {
       block._type !== 'caseGalleryChapter' ||
       (project.gallery?.enabled && project.gallery.images?.length),
   );
+  const editBase = `${kind === 'creative' ? 'creativeWork' : 'project'}|${project._id}|`;
+  const editRoot = `${editBase}caseStudy.blocks`;
   return (
-    <div
-      className="case-study__chapters"
-      data-cms-edit={`${kind === 'creative' ? 'creativeWork' : 'project'}|${project._id}|caseStudy.blocks`}
-    >
+    <div className="case-study__chapters">
       {study.introduction && (
-        <p className="case-study__introduction">{study.introduction}</p>
+        <p
+          className="case-study__introduction"
+          data-cms-edit={`${editBase}caseStudy.introduction`}
+        >
+          {study.introduction}
+        </p>
       )}
       {visibleBlocks.map((block, index) => (
         <CaseStudyBlock
@@ -218,6 +279,8 @@ function CaseStudyBlocks({ project, kind, onReturn, onInspect }) {
           onReturn={onReturn}
           gallery={project.gallery}
           onInspect={onInspect}
+          editRoot={editRoot}
+          galleryEditRoot={`${editBase}gallery`}
         />
       ))}
     </div>

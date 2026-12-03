@@ -34,6 +34,9 @@ function ProjectWindow({
   const [progress, setProgress] = useState(0);
   const [inspector, setInspector] = useState(null);
   const actions = project ? projectExternalActions(project, kind) : null;
+  const editSource = project
+    ? `${kind === 'creative' ? 'creativeWork' : 'project'}|${project._id}|`
+    : '';
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const clearOverlay = () => {
@@ -245,14 +248,18 @@ function ProjectWindow({
       <div ref={scrollRef} className="project-window__scroll" onScroll={updateProgress}>
         {project ? (
           <article className="project-window__article">
-            <p className="project-window__eyebrow">
+            <p
+              className="project-window__eyebrow"
+              data-cms-edit={`${editSource}category`}
+            >
               {kind === 'creative' ? 'Creative' : 'Development'} <span>·</span>{' '}
               {project.category}
             </p>
-            <h1>{project.title}</h1>
+            <h1 data-cms-edit={`${editSource}title`}>{project.title}</h1>
             <div className="project-window__opening">
               <div className="project-window__cover" ref={coverRef}>
                 <img
+                  data-cms-edit={`${editSource}${kind === 'creative' ? 'artwork' : 'desktopPreview'}`}
                   src={
                     kind === 'creative' ? project.artworkUrl : project.desktopPreviewUrl
                   }
@@ -265,24 +272,45 @@ function ProjectWindow({
                 />
               </div>
               <div className="project-window__overview">
-                <p>
+                <p
+                  data-cms-edit={`${editSource}${kind === 'creative' ? 'description' : 'shortDescription'}`}
+                >
                   {kind === 'creative' ? project.description : project.shortDescription}
                 </p>
-                {project.status && <small>{project.status}</small>}
-                {project.projectRole && <small>{project.projectRole}</small>}
+                {project.status && (
+                  <small data-cms-edit={`${editSource}status`}>{project.status}</small>
+                )}
+                {project.projectRole && (
+                  <small data-cms-edit={`${editSource}projectRole`}>
+                    {project.projectRole}
+                  </small>
+                )}
                 {(project.technologies?.length || project.tools?.length) > 0 && (
-                  <p className="project-window__technologies">
+                  <p
+                    className="project-window__technologies"
+                    data-cms-edit={`${editSource}${kind === 'creative' ? (project.toolRefs?.length ? 'toolRefs' : 'tools') : project.technologyRefs?.length ? 'technologyRefs' : 'technologies'}`}
+                  >
                     {(project.technologies || project.tools).join(' / ')}
                   </p>
                 )}
                 <div className="project-window__actions">
                   {actions.live && (
-                    <a href={actions.live} target="_blank" rel="noreferrer">
+                    <a
+                      href={actions.live}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-cms-edit={`${editSource}${kind === 'creative' && !project.liveUrl ? 'externalUrl' : 'liveUrl'}`}
+                    >
                       Live ↗
                     </a>
                   )}
                   {actions.github && (
-                    <a href={actions.github} target="_blank" rel="noreferrer">
+                    <a
+                      href={actions.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-cms-edit={`${editSource}githubUrl`}
+                    >
                       GitHub ↗
                     </a>
                   )}
@@ -291,7 +319,9 @@ function ProjectWindow({
             </div>
             {project.extendedDescription && (
               <section className="project-window__body">
-                <p>{project.extendedDescription}</p>
+                <p data-cms-edit={`${editSource}extendedDescription`}>
+                  {project.extendedDescription}
+                </p>
               </section>
             )}
             {mode === 'caseStudy' && (
@@ -307,6 +337,7 @@ function ProjectWindow({
             {mode === 'details' && (
               <BentoGallery
                 gallery={project.gallery}
+                editSource={`${editSource}gallery`}
                 onInspect={(index, trigger) =>
                   setInspector({ index, source: trigger.querySelector('img') })
                 }

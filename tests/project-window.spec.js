@@ -4,6 +4,7 @@ import { PROJECTS_FALLBACK } from '../src/projects/content.js';
 async function mockDetailProject(page, projectPatch = {}) {
   await page.addInitScript(() => {
     window.__PORTFOLIO_PREVIEW__ = true;
+    window.__PORTFOLIO_STUDIO_URL__ = 'http://localhost:3333';
   });
   await page.route('**/api/draft-mode/content', (route) =>
     route.fulfill({
@@ -67,6 +68,18 @@ test('case study chapters retain editorial order and natural reading progress', 
     '2',
   );
   await expect(dialog.getByText('Zod', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'DAE2UNI Pathway' })).toHaveAttribute(
+    'data-sanity',
+    /project/,
+  );
+  await expect(dialog.locator('.case-study__introduction')).toHaveAttribute(
+    'data-sanity',
+    /caseStudy/,
+  );
+  await expect(dialog.getByRole('heading', { name: 'THE PROBLEM.' })).toHaveAttribute(
+    'data-sanity',
+    /caseStudy/,
+  );
   await dialog.locator('.project-window__scroll').evaluate((element) => {
     element.scrollTop = element.scrollHeight;
   });

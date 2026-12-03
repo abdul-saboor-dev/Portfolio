@@ -78,7 +78,8 @@ const observer = new MutationObserver(() => {
   annotate();
   if (pendingNavigation) navigateToLocation();
 });
-observer.observe(document.getElementById('root'), { childList: true, subtree: true });
+// Project windows render in a portal beside #root, so include them in click-to-edit.
+observer.observe(document.body, { childList: true, subtree: true });
 const onContentUpdated = () => {
   annotate();
   if (pendingNavigation) navigateToLocation();
