@@ -86,7 +86,7 @@ function ProjectDetail({ project, uiLabels }) {
       {project.technologies?.length > 0 && (
         <p
           className="projects__tech"
-          data-cms-edit={`project|${project._id}|technologies`}
+          data-cms-edit={`project|${project._id}|${project.technologyRefs?.length ? 'technologyRefs' : 'technologies'}`}
         >
           {project.technologies.join(' / ')}
         </p>

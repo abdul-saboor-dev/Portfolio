@@ -76,6 +76,10 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     shortDescription,
     description,
     technologies,
+    "technologyRefs": technologyRefs[]->{
+      _id, name, "logoUrl": logo.asset->url, "logoAlt": logo.alt,
+      "category": category->title
+    },
     githubUrl,
     liveUrl,
     media,
@@ -93,7 +97,12 @@ export const PORTFOLIO_CONTENT_QUERY = `{
   },
   "creativeWork": *[_type == "creativeWork" && visible == true] | order(order asc, _createdAt asc){
     _id, title, "slug": slug.current, category, description, extendedDescription,
-    order, visible, featured, alt, externalUrl, tools, series, video,
+    order, visible, featured, alt, externalUrl, tools,
+    "toolRefs": toolRefs[]->{
+      _id, name, "logoUrl": logo.asset->url, "logoAlt": logo.alt,
+      "category": category->title
+    },
+    series, video,
     additionalArtworks,
     "artworkUrl": artwork.asset->url,
     "artworkRatio": artwork.asset->metadata.dimensions.aspectRatio,

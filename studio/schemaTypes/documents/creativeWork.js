@@ -1,6 +1,6 @@
 import { CONTENT_LIMITS } from '@portfolio/content-model';
 import { defineField, defineType } from 'sanity';
-import { editorialTextField, orderField } from '../fields.js';
+import { editorialTextField, orderField, technologyReferencesField } from '../fields.js';
 import { validateImage } from '../assetValidation.js';
 
 export const creativeWork = defineType({
@@ -58,10 +58,12 @@ export const creativeWork = defineType({
     defineField({ name: 'video', type: 'file' }),
     defineField({
       name: 'tools',
+      title: 'Legacy tool labels',
       type: 'array',
       of: [{ type: 'string' }],
       options: { layout: 'tags' },
     }),
+    technologyReferencesField({ name: 'toolRefs', title: 'Tools and technologies' }),
     defineField({ name: 'series', type: 'string' }),
     defineField({ name: 'featured', type: 'boolean', initialValue: false }),
     defineField({
@@ -91,9 +93,14 @@ export const creativeWork = defineType({
       field.name,
     )
       ? 'artwork'
-      : ['extendedDescription', 'tools', 'series', 'featured', 'externalUrl'].includes(
-            field.name,
-          )
+      : [
+            'extendedDescription',
+            'tools',
+            'toolRefs',
+            'series',
+            'featured',
+            'externalUrl',
+          ].includes(field.name)
         ? 'advanced'
         : 'content',
   })),

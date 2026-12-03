@@ -231,74 +231,114 @@ const skillCategorySchema = z.object({
     .default([]),
 });
 
-const projectSchema = z.object({
-  _id: z.string(),
-  title: z.string().trim().min(1).max(CONTENT_LIMITS.projectTitle),
-  slug: z.string().trim().min(1).max(96),
-  order: z.number().int().min(0).default(0),
-  featured: z
-    .boolean()
-    .nullish()
-    .transform((value) => value ?? false),
-  coverImage: z.record(z.string(), z.unknown()).nullable().optional(),
-  shortDescription: z.string().trim().min(1).max(CONTENT_LIMITS.projectDescription),
-  description: portableTextSchema,
-  technologies: z
-    .array(editorialText(60))
-    .min(1)
-    .max(CONTENT_LIMITS.projectTechnologies)
-    .refine(
-      (items) => new Set(items.map((item) => item.toLowerCase())).size === items.length,
-      'Technologies must be unique.',
-    ),
-  githubUrl: safeExternalUrlSchema.nullable().optional(),
-  liveUrl: safeExternalUrlSchema.nullable().optional(),
-  media: z
-    .array(z.unknown())
-    .nullish()
-    .transform((value) => value ?? []),
-  caseStudy: z.record(z.string(), z.unknown()).nullable().optional(),
-  seo: z.record(z.string(), z.unknown()).nullable().optional(),
-  category: z.string().trim().min(1).max(90).default('Project'),
-  extendedDescription: nullableText(2000),
-  projectRole: nullableText(120),
-  status: nullableText(80),
-  desktopPreviewUrl: safeAssetUrlSchema,
-  imageAlt: z.string().trim().min(1).max(160),
-  showGithub: z
-    .boolean()
-    .nullish()
-    .transform((value) => value ?? true),
-  showLive: z
-    .boolean()
-    .nullish()
-    .transform((value) => value ?? true),
-  visible: z
-    .boolean()
-    .nullish()
-    .transform((value) => value ?? false),
+const technologyReferenceSchema = z.object({
+  _id: z.string().trim().min(1),
+  name: editorialText(CONTENT_LIMITS.skillName),
+  logoUrl: safeAssetUrlSchema.nullable().optional(),
+  logoAlt: nullableText(120),
+  category: nullableText(CONTENT_LIMITS.skillCategory),
 });
+const technologyReferencesSchema = z
+  .array(technologyReferenceSchema.nullable())
+  .max(CONTENT_LIMITS.projectTechnologies)
+  .transform((items) => items.filter(Boolean))
+  .refine((items) => new Set(items.map((item) => item._id)).size === items.length, {
+    message: 'Technology references must be unique.',
+  })
+  .nullish()
+  .transform((items) => items ?? []);
 
-const creativeWorkSchema = z.object({
-  _id: z.string(),
-  title: z.string().trim().min(1).max(CONTENT_LIMITS.creativeTitle),
-  slug: nullableText(100),
-  category: z.string().trim().min(1).max(80),
-  description: z.string().trim().min(1).max(CONTENT_LIMITS.creativeDescription),
-  extendedDescription: nullableText(2000),
-  artworkUrl: safeAssetUrlSchema,
-  artworkRatio: z.number().min(0.4).max(1.8).nullable().optional(),
-  fullSizeUrl: safeAssetUrlSchema.nullable().optional(),
-  additionalArtworks: z.array(z.unknown()).nullable().optional(),
-  video: z.unknown().nullable().optional(),
-  tools: z.array(z.string().trim().min(1).max(80)).nullable().optional(),
-  series: nullableText(120),
-  featured: z.boolean().nullable().optional(),
-  alt: z.string().trim().min(1).max(160),
-  externalUrl: safeExternalUrlSchema.nullable().optional(),
-  visible: z.boolean().default(true),
-  order: z.number().int().min(0).default(0),
-});
+const projectSchema = z
+  .object({
+    _id: z.string(),
+    title: z.string().trim().min(1).max(CONTENT_LIMITS.projectTitle),
+    slug: z.string().trim().min(1).max(96),
+    order: z.number().int().min(0).default(0),
+    featured: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? false),
+    coverImage: z.record(z.string(), z.unknown()).nullable().optional(),
+    shortDescription: z.string().trim().min(1).max(CONTENT_LIMITS.projectDescription),
+    description: portableTextSchema,
+    technologies: z
+      .array(editorialText(60))
+      .max(CONTENT_LIMITS.projectTechnologies)
+      .refine(
+        (items) => new Set(items.map((item) => item.toLowerCase())).size === items.length,
+        'Technologies must be unique.',
+      )
+      .nullish()
+      .transform((items) => items ?? []),
+    technologyRefs: technologyReferencesSchema,
+    githubUrl: safeExternalUrlSchema.nullable().optional(),
+    liveUrl: safeExternalUrlSchema.nullable().optional(),
+    media: z
+      .array(z.unknown())
+      .nullish()
+      .transform((value) => value ?? []),
+    caseStudy: z.record(z.string(), z.unknown()).nullable().optional(),
+    seo: z.record(z.string(), z.unknown()).nullable().optional(),
+    category: z.string().trim().min(1).max(90).default('Project'),
+    extendedDescription: nullableText(2000),
+    projectRole: nullableText(120),
+    status: nullableText(80),
+    desktopPreviewUrl: safeAssetUrlSchema,
+    imageAlt: z.string().trim().min(1).max(160),
+    showGithub: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? true),
+    showLive: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? true),
+    visible: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? false),
+  })
+  .refine((project) => project.technologies.length || project.technologyRefs.length, {
+    message: 'At least one valid technology is required.',
+    path: ['technologyRefs'],
+  })
+  .transform((project) => ({
+    ...project,
+    legacyTechnologies: project.technologies,
+    technologies: project.technologyRefs.length
+      ? project.technologyRefs.map((technology) => technology.name)
+      : project.technologies,
+  }));
+
+const creativeWorkSchema = z
+  .object({
+    _id: z.string(),
+    title: z.string().trim().min(1).max(CONTENT_LIMITS.creativeTitle),
+    slug: nullableText(100),
+    category: z.string().trim().min(1).max(80),
+    description: z.string().trim().min(1).max(CONTENT_LIMITS.creativeDescription),
+    extendedDescription: nullableText(2000),
+    artworkUrl: safeAssetUrlSchema,
+    artworkRatio: z.number().min(0.4).max(1.8).nullable().optional(),
+    fullSizeUrl: safeAssetUrlSchema.nullable().optional(),
+    additionalArtworks: z.array(z.unknown()).nullable().optional(),
+    video: z.unknown().nullable().optional(),
+    tools: z.array(z.string().trim().min(1).max(80)).nullable().optional(),
+    toolRefs: technologyReferencesSchema,
+    series: nullableText(120),
+    featured: z.boolean().nullable().optional(),
+    alt: z.string().trim().min(1).max(160),
+    externalUrl: safeExternalUrlSchema.nullable().optional(),
+    visible: z.boolean().default(true),
+    order: z.number().int().min(0).default(0),
+  })
+  .transform((work) => ({
+    ...work,
+    legacyTools: work.tools ?? [],
+    tools: work.toolRefs.length
+      ? work.toolRefs.map((technology) => technology.name)
+      : (work.tools ?? []),
+  }));
 
 const projectsCopySchema = z.object({
   developmentLabel: z

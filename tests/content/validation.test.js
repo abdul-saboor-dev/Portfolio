@@ -155,6 +155,38 @@ test('Skills records are visible-only and sorted by editor order', () => {
   assert.equal(result.issues.length, 0);
 });
 
+test('project technology references resolve hidden library records and preserve legacy labels', () => {
+  const reference = {
+    _id: 'skill-zod',
+    name: 'Zod',
+    logoUrl: '/skills/png/zod.png',
+    logoAlt: 'Zod logo',
+    category: 'Tools',
+  };
+  const project = {
+    ...PROJECTS_FALLBACK[0],
+    technologies: ['React'],
+    technologyRefs: [reference],
+  };
+  const resolved = validatePortfolioContent({ projects: [project] });
+  assert.deepEqual(resolved.content.projects[0].technologies, ['Zod']);
+  assert.deepEqual(resolved.content.projects[0].legacyTechnologies, ['React']);
+  assert.equal(resolved.content.projects[0].technologyRefs[0].logoUrl, reference.logoUrl);
+  assert.equal(resolved.issues.length, 0);
+
+  const unavailable = validatePortfolioContent({
+    projects: [{ ...project, technologyRefs: [null] }],
+  });
+  assert.deepEqual(unavailable.content.projects[0].technologies, ['React']);
+  assert.equal(unavailable.issues.length, 0);
+
+  const duplicate = validatePortfolioContent({
+    projects: [{ ...project, technologyRefs: [reference, reference] }],
+  });
+  assert.equal(duplicate.content.projects.length, 0);
+  assert.equal(duplicate.issues[0].path, 'projects.0');
+});
+
 test('published CV metadata is validated without requiring a privileged token', () => {
   const result = validatePortfolioContent({
     profile: {

@@ -1,5 +1,5 @@
-import { defineField } from 'sanity';
-import { isCleanEditorialText } from '@portfolio/content-model';
+import { defineArrayMember, defineField } from 'sanity';
+import { CONTENT_LIMITS, isCleanEditorialText } from '@portfolio/content-model';
 import CharacterCountInput from './CharacterCountInput.js';
 
 export function editorialTextField({
@@ -54,5 +54,30 @@ export function requiredUrlField({ name, title, description }) {
     type: 'url',
     description,
     validation: (rule) => rule.required().uri({ scheme: ['http', 'https'] }),
+  });
+}
+
+export function technologyReferencesField({ name, title }) {
+  return defineField({
+    name,
+    title,
+    type: 'array',
+    description:
+      'Choose and reorder records from the Skills Library. Hidden portfolio skills remain available here.',
+    of: [
+      defineArrayMember({
+        type: 'reference',
+        to: [{ type: 'skill' }],
+        options: { filter: '!(_id in path("drafts.**"))' },
+      }),
+    ],
+    validation: (rule) =>
+      rule.max(CONTENT_LIMITS.projectTechnologies).custom((items) => {
+        if (!items) return true;
+        const references = items.map((item) => item?._ref);
+        return references.every(Boolean) && new Set(references).size === references.length
+          ? true
+          : 'Choose each published technology only once.';
+      }),
   });
 }

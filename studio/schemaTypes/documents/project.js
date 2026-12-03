@@ -1,6 +1,6 @@
 import { CONTENT_LIMITS } from '@portfolio/content-model';
 import { defineArrayMember, defineField, defineType } from 'sanity';
-import { editorialTextField, orderField } from '../fields.js';
+import { editorialTextField, orderField, technologyReferencesField } from '../fields.js';
 import { validateImage } from '../assetValidation.js';
 
 export const project = defineType({
@@ -131,13 +131,15 @@ export const project = defineType({
     }),
     defineField({
       name: 'technologies',
-      title: 'Technologies',
+      title: 'Legacy technology labels',
       type: 'array',
       of: [defineArrayMember({ type: 'string' })],
       options: { layout: 'tags' },
-      validation: (rule) =>
-        rule.required().min(1).max(CONTENT_LIMITS.projectTechnologies).unique(),
+      description:
+        'Existing labels remain as a fallback. Use the Skills Library selections for newly edited projects.',
+      validation: (rule) => rule.max(CONTENT_LIMITS.projectTechnologies).unique(),
     }),
+    technologyReferencesField({ name: 'technologyRefs', title: 'Technologies' }),
     defineField({
       name: 'githubUrl',
       title: 'GitHub URL',
@@ -183,6 +185,12 @@ export const project = defineType({
           ? 'advanced'
           : 'content',
   })),
+  validation: (rule) =>
+    rule.custom((value) =>
+      value?.technologyRefs?.length || value?.technologies?.length
+        ? true
+        : 'Select at least one Skills Library technology or keep a legacy label.',
+    ),
   orderings: [
     {
       title: 'Portfolio order',
