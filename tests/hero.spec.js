@@ -1258,6 +1258,8 @@ test('scales and travels together without forming a miniature intermediate wordm
           const rect = element.getBoundingClientRect();
           return {
             distanceFromDestination: Math.hypot(matrix.m41, matrix.m42),
+            x: matrix.m41,
+            y: matrix.m42,
             scale: Math.hypot(matrix.m11, matrix.m12),
             left: rect.left,
             right: rect.right,
@@ -1293,6 +1295,9 @@ test('scales and travels together without forming a miniature intermediate wordm
       const normalized = sample.transforms.map((item, index) => ({
         scale: (item.scale - orbit[index].scale) / (1 - orbit[index].scale),
         travel: 1 - item.distanceFromDestination / orbit[index].distanceFromDestination,
+        displacement:
+          Math.hypot(item.x - orbit[index].x, item.y - orbit[index].y) /
+          orbit[index].distanceFromDestination,
       }));
       return {
         progress: sample.progress,
@@ -1300,6 +1305,9 @@ test('scales and travels together without forming a miniature intermediate wordm
           normalized.reduce((total, item) => total + item.scale, 0) / normalized.length,
         averageTravel:
           normalized.reduce((total, item) => total + item.travel, 0) / normalized.length,
+        averageDisplacement:
+          normalized.reduce((total, item) => total + item.displacement, 0) /
+          normalized.length,
         spanWidth:
           Math.max(...sample.transforms.map(({ right }) => right)) -
           Math.min(...sample.transforms.map(({ left }) => left)),
@@ -1315,9 +1323,12 @@ test('scales and travels together without forming a miniature intermediate wordm
   expect(midpoint.averageScale).toBeLessThan(threeQuarter.averageScale);
   expect(quarter.averageTravel).toBeLessThan(midpoint.averageTravel);
   expect(midpoint.averageTravel).toBeLessThan(threeQuarter.averageTravel);
+  expect(quarter.averageDisplacement).toBeLessThan(midpoint.averageDisplacement);
+  expect(midpoint.averageDisplacement).toBeLessThan(threeQuarter.averageDisplacement);
   expect(midpoint.averageScale).toBeGreaterThan(0.35);
   expect(midpoint.averageScale).toBeLessThan(0.65);
-  expect(midpoint.averageTravel).toBeGreaterThan(0.25);
+  expect(midpoint.averageDisplacement).toBeGreaterThan(0.55);
+  expect(midpoint.averageDisplacement).toBeLessThan(0.8);
   expect(midpoint.averageTravel).toBeLessThan(0.7);
   for (const checkpoint of checkpoints) {
     expect(checkpoint.averageTravel - checkpoint.averageScale).toBeLessThan(0.18);

@@ -27,7 +27,7 @@
           return height || window.visualViewport?.height || window.innerHeight;
         };
         const signature = () => ({
-          width: window.innerWidth,
+          width: root.clientWidth || window.innerWidth,
           orientation:
             screen.orientation?.type ||
             (matchMedia('(orientation: portrait)').matches ? 'portrait' : 'landscape'),
@@ -35,6 +35,7 @@
         });
         let sceneSignature = signature();
         let sceneHeight = stableSceneHeight();
+        let wasEntering = false;
         const read = () => {
           const viewport = window.visualViewport;
           return {
@@ -48,15 +49,27 @@
         const sync = () => {
           const viewport = read();
           const next = signature();
+          const hero = document.querySelector('.kinetic-hero');
+          const entering = hero && hero.dataset.entrance !== 'complete';
+          const justCompleted = wasEntering && !entering;
           const mobile = matchMedia('(pointer: coarse)').matches && next.width <= 1100;
           const changed =
             next.width !== sceneSignature.width ||
             next.orientation !== sceneSignature.orientation ||
             next.fullscreen !== sceneSignature.fullscreen;
-          const nextHeight = changed || !mobile ? stableSceneHeight() : sceneHeight;
+          const nextHeight = entering
+            ? viewport.height
+            : justCompleted
+              ? stableSceneHeight()
+              : changed
+                ? root.clientHeight
+                : !mobile
+                  ? stableSceneHeight()
+                  : sceneHeight;
           const geometryChanged = changed || Math.abs(nextHeight - sceneHeight) > 1;
           sceneSignature = next;
           sceneHeight = nextHeight;
+          wasEntering = Boolean(entering);
           root.style.setProperty(
             '--kinetic-viewport-center-x',
             `${viewport.left + viewport.width / 2}px`,
@@ -76,6 +89,12 @@
         window.addEventListener('resize', sync, { passive: true });
         window.visualViewport?.addEventListener('resize', sync, { passive: true });
         document.addEventListener('fullscreenchange', sync);
+        document.addEventListener('DOMContentLoaded', () => {
+          document
+            .querySelector('.kinetic-hero')
+            ?.addEventListener('kinetic:entrance-complete', sync);
+          sync();
+        });
       })();
     </script>
     <link rel="stylesheet" href="/src/styles/global.css" />
