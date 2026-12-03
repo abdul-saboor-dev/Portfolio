@@ -27,6 +27,68 @@ const setSkillsProgress = async (page, progress) => {
   );
 };
 
+test('Skills navigation lands in the settled interactive interval from every chapter', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize(
+    testInfo.project.name === 'mobile-chromium'
+      ? { width: 390, height: 844 }
+      : { width: 1280, height: 800 },
+  );
+  await waitForIdentity(page);
+  for (const origin of [
+    'home',
+    'about',
+    'education',
+    'development',
+    'creative',
+    'contact',
+  ]) {
+    await page.evaluate((chapter) => {
+      const root = document.querySelector('.kinetic-hero');
+      const start = Number(root.dataset.scrollStart);
+      const identity = Number(root.dataset.scrollDistance);
+      const education = Number(root.dataset.educationScrollDistance);
+      const skills = Number(root.dataset.skillsScrollDistance);
+      const projects = Number(root.dataset.projectsScrollDistance);
+      const contact = Number(root.dataset.contactScrollDistance);
+      const offsets = {
+        home: 0,
+        about: identity * 0.55,
+        education: identity + education * 0.5,
+        development: identity + education + skills + projects * 0.1,
+        creative: identity + education + skills + projects * 0.88,
+        contact: identity + education + skills + projects + contact,
+      };
+      window.scrollTo(0, start + offsets[chapter]);
+    }, origin);
+    if (testInfo.project.name === 'mobile-chromium') {
+      await page.getByRole('button', { name: 'Menu', exact: true }).click();
+      await page
+        .locator('.hero-navigation__dialog')
+        .getByRole('link', { name: /Skills/ })
+        .click();
+    } else {
+      await page
+        .locator('.hero-navigation__desktop')
+        .getByRole('link', { name: /Skills/ })
+        .click();
+    }
+    await expect
+      .poll(() =>
+        page
+          .locator('.kinetic-hero')
+          .evaluate((root) => Number(root.dataset.skillsProgress)),
+      )
+      .toBeGreaterThanOrEqual(0.84);
+    await expect(page.locator('.skills-stage')).toHaveAttribute(
+      'data-callouts-ready',
+      'true',
+    );
+    await expect(page.locator('.skills-stage__trigger').first()).toBeVisible();
+  }
+});
+
 const readSkillGeometry = (page) =>
   page.locator('[data-skill-index]').evaluateAll((items) =>
     items.map((item) => {
@@ -576,7 +638,7 @@ test('skill annotations draw only after formation and retract on exit', async ({
 
 test('every visible skill arrow follows its curve and clears its label', async ({
   page,
-}) => {
+}, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await waitForIdentity(page);
   await setSkillsProgress(page, 0.92);
@@ -604,9 +666,9 @@ test('every visible skill arrow follows its curve and clears its label', async (
         .getAttribute('d')
         .match(/-?\d+(?:\.\d+)?/g)
         .map(Number);
-      const wingA = { x: coordinates[0], y: coordinates[1] };
-      const tip = { x: coordinates[2], y: coordinates[3] };
-      const wingB = { x: coordinates[4], y: coordinates[5] };
+      const tip = { x: coordinates[0], y: coordinates[1] };
+      const wingA = { x: coordinates[2], y: coordinates[3] };
+      const wingB = { x: coordinates[6], y: coordinates[7] };
       const rect = label.getBoundingClientRect();
       const stage = callout.getBoundingClientRect();
       const tipX = stage.left + tip.x;
@@ -618,6 +680,7 @@ test('every visible skill arrow follows its curve and clears its label', async (
       const tangent = { x: end.x - before.x, y: end.y - before.y };
       return {
         tipError: Math.hypot(tip.x - end.x, tip.y - end.y),
+        duplicateTipError: Math.hypot(tip.x - coordinates[4], tip.y - coordinates[5]),
         wingDifference: Math.abs(
           Math.hypot(tip.x - wingA.x, tip.y - wingA.y) -
             Math.hypot(tip.x - wingB.x, tip.y - wingB.y),
@@ -628,10 +691,15 @@ test('every visible skill arrow follows its curve and clears its label', async (
       };
     });
     expect(geometry.tipError).toBeLessThan(0.1);
+    expect(geometry.duplicateTipError).toBeLessThan(0.1);
     expect(geometry.wingDifference).toBeLessThan(0.1);
     expect(geometry.headingA).toBeGreaterThan(0);
     expect(geometry.headingB).toBeGreaterThan(0);
     expect(geometry.labelGap).toBeGreaterThanOrEqual(5);
+    if (process.env.CAPTURE_VISUAL && (index === 0 || index === 9))
+      await page.screenshot({
+        path: `test-results/skill-arrow-${index}-${testInfo.project.name}.png`,
+      });
   }
 });
 

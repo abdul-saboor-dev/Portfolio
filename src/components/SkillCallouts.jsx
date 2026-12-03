@@ -74,8 +74,8 @@ function placeCallout(stage, icon, label) {
   const uy = dy / length;
   const startX = cx + ux * iconRect.width * 0.46;
   const startY = cy + uy * iconRect.height * 0.46;
-  const endX = targetX - ux * 8;
-  const endY = targetY - uy * 8;
+  const endX = targetX - ux * 10;
+  const endY = targetY - uy * 10;
   const travel = Math.hypot(endX - startX, endY - startY);
   const bend = Math.min(29, travel * 0.36) * (ux >= 0 ? 1 : -1);
   const c1x = startX + (endX - startX) * 0.34 - uy * bend;
@@ -83,15 +83,18 @@ function placeCallout(stage, icon, label) {
   const tail = Math.min(20, travel * 0.3);
   const c2x = endX - ux * tail;
   const c2y = endY - uy * tail;
-  const tangentLength = Math.hypot(endX - c2x, endY - c2y) || 1;
-  const tx = (endX - c2x) / tangentLength;
-  const ty = (endY - c2y) / tangentLength;
-  const wingBack = 7;
-  const wingSpread = 4.4;
+  const tangentLength = Math.hypot(endX - c2x, endY - c2y);
+  const tx = tangentLength < 0.001 ? ux : (endX - c2x) / tangentLength;
+  const ty = tangentLength < 0.001 ? uy : (endY - c2y) / tangentLength;
+  const headLength = Math.min(8, Math.max(4, travel * 0.22));
+  const wingBack = headLength * Math.cos(Math.PI / 6);
+  const wingSpread = headLength * Math.sin(Math.PI / 6);
   const offsetX = stageRect.left;
   const offsetY = stageRect.top;
+  const tipX = endX - offsetX;
+  const tipY = endY - offsetY;
   return {
-    arrow: `M ${endX - tx * wingBack - ty * wingSpread - offsetX} ${endY - ty * wingBack + tx * wingSpread - offsetY} L ${endX - offsetX} ${endY - offsetY} L ${endX - tx * wingBack + ty * wingSpread - offsetX} ${endY - ty * wingBack - tx * wingSpread - offsetY}`,
+    arrow: `M ${tipX} ${tipY} L ${endX - tx * wingBack - ty * wingSpread - offsetX} ${endY - ty * wingBack + tx * wingSpread - offsetY} M ${tipX} ${tipY} L ${endX - tx * wingBack + ty * wingSpread - offsetX} ${endY - ty * wingBack - tx * wingSpread - offsetY}`,
     labelX: best.left - offsetX,
     labelY: best.top - offsetY,
     path: `M ${startX - offsetX} ${startY - offsetY} C ${c1x - offsetX} ${c1y - offsetY}, ${c2x - offsetX} ${c2y - offsetY}, ${endX - offsetX} ${endY - offsetY}`,
@@ -183,8 +186,8 @@ function useSkillCallouts(stageRef, mounted) {
     timelineRef.current = timeline;
     timeline
       .to(path, { strokeDashoffset: 0, duration: 0.31, ease: 'power2.out' }, 0)
-      .to(head, { strokeDashoffset: 0, duration: 0.1, ease: 'power2.out' }, 0.3)
-      .to(label, { opacity: 1, y: 0, duration: 0.1, ease: 'power2.out' }, 0.34);
+      .to(head, { strokeDashoffset: 0, duration: 0.14, ease: 'power2.out' }, 0.31)
+      .to(label, { opacity: 1, y: 0, duration: 0.1, ease: 'power2.out' }, 0.35);
     return () => timeline.kill();
   }, [active, layoutVersion, ready, stageRef]);
 

@@ -13,7 +13,6 @@ import {
   createSkillsSequence,
   SKILLS_ACTIVE_THRESHOLD,
   SKILLS_FORMATION_END,
-  SKILLS_INTRO_END,
 } from './skillsSequence.js';
 
 const A_SOURCE_ID = 'glyph-a-01';
@@ -519,7 +518,7 @@ export function createScrollIdentity(root) {
           : id === 'skills'
             ? identityDistance +
               educationDistance +
-              skillsDistance * Math.min(1, SKILLS_INTRO_END + 0.02)
+              skillsDistance * (SKILLS_FORMATION_END + (1 - SKILLS_FORMATION_END) / 2)
             : id === 'education'
               ? identityDistance + educationDistance * EDUCATION_INTRO_END
               : id === 'about'
