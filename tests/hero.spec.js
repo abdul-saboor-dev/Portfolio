@@ -795,7 +795,10 @@ test('interrupts rapid mobile menu toggles cleanly at 320px', async ({ page }) =
   await page.waitForTimeout(80);
   await close.click();
   await expect(dialog).toHaveAttribute('data-menu-state', 'closing');
-  await dialog.getByRole('button', { name: 'Reopen navigation menu' }).click();
+  // Dispatch during the closing transition before Playwright waits for a stable target.
+  await dialog
+    .getByRole('button', { name: 'Reopen navigation menu' })
+    .dispatchEvent('click');
   await expect(dialog).toHaveAttribute('data-menu-state', 'open');
   await expect(page.locator('[data-monogram-role="a"]')).toBeVisible();
   await expect(dialog.locator('.hero-navigation__panel-header p')).toHaveCount(0);
@@ -1047,33 +1050,16 @@ test('holds a compact circular loader at the true viewport center while the font
   await page.goto('/', { waitUntil: 'commit' });
   const hero = page.locator('.kinetic-hero');
   await expect(hero).toHaveAttribute('data-entrance', 'running');
-  await expect(hero).toHaveAttribute('data-entrance-stage', 'orbit');
-  await expect
-    .poll(() => page.evaluate(() => document.fonts.check('400 1em "League Gothic"')))
-    .toBe(true);
-  await page.evaluate(
-    () =>
-      new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      ),
-  );
-  const glyphs = page.locator('[data-glyph-id]');
-  await expect
-    .poll(
-      () =>
-        glyphs.evaluateAll((elements) => {
-          const bounds = elements.map((element) => element.getBoundingClientRect());
-          const centerX =
-            (Math.min(...bounds.map((rect) => rect.left)) +
-              Math.max(...bounds.map((rect) => rect.right))) /
-            2;
-          return Math.abs(centerX - window.innerWidth / 2);
-        }),
-      { timeout: 1500 },
+  // Capture geometry in the same frame as the orbit stage; separate polls can
+  // advance into the release before the measurements are read.
+  const orbitHandle = await page.waitForFunction(() => {
+    if (
+      !document.fonts.check('400 1em "League Gothic"') ||
+      document.querySelector('.kinetic-hero')?.dataset.entranceStage !== 'orbit'
     )
-    .toBeLessThan(3);
-
-  const orbit = await glyphs.evaluateAll((elements) => {
+      return false;
+    const elements = [...document.querySelectorAll('[data-glyph-id]')];
+    if (elements.length !== 11) return false;
     const centers = elements.map((element) => {
       const rect = element.getBoundingClientRect();
       const matrix = new DOMMatrix(getComputedStyle(element).transform);
@@ -1090,6 +1076,7 @@ test('holds a compact circular loader at the true viewport center while the font
     const radii = centers.map((point) =>
       Math.hypot(point.x - center.x, point.y - center.y),
     );
+    if (Math.abs(center.x - window.innerWidth / 2) >= 3) return false;
     const tangentErrors = centers.map((point) => {
       const tangent =
         Math.atan2(point.y - center.y, point.x - center.x) * (180 / Math.PI) + 90;
@@ -1103,6 +1090,7 @@ test('holds a compact circular loader at the true viewport center while the font
       viewport: { width: window.innerWidth, height: window.innerHeight },
     };
   });
+  const orbit = await orbitHandle.jsonValue();
 
   expect(Math.abs(orbit.center.x - orbit.viewport.width / 2)).toBeLessThan(3);
   expect(Math.abs(orbit.center.y - orbit.viewport.height / 2)).toBeLessThan(3);
@@ -1275,7 +1263,8 @@ test('scales and travels together without forming a miniature intermediate wordm
             right: rect.right,
           };
         });
-        if (hero?.dataset.entranceStage === 'orbit' && progress === 0) {
+        if (hero?.dataset.releaseStartedAt && progress === 0) {
+          // release() remeasures the glyphs before building the travel routes.
           window.__kineticMotionSamples.orbit = transforms;
         } else if (progress >= 0.2 && progress <= 0.82) {
           window.__kineticMotionSamples.release.push({ progress, transforms });
