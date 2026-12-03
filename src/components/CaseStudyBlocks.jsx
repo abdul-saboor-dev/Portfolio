@@ -12,7 +12,7 @@ function BlockHeading({ number, label, title }) {
 
 import BentoGallery from './BentoGallery.jsx';
 
-function CaseStudyBlock({ block, number, onReturn, gallery }) {
+function CaseStudyBlock({ block, number, onReturn, gallery, onInspect }) {
   const title = block.heading || block.headline || block.title || block.requirement;
   const common = {
     className: `case-block case-block--${block._type}`,
@@ -185,13 +185,14 @@ function CaseStudyBlock({ block, number, onReturn, gallery }) {
           gallery={gallery}
           heading={block.heading}
           introduction={block.introduction}
+          onInspect={onInspect}
         />
       </section>
     );
   return null;
 }
 
-function CaseStudyBlocks({ project, kind, onReturn }) {
+function CaseStudyBlocks({ project, kind, onReturn, onInspect }) {
   const study = project.caseStudy;
   if (!study?.blocks?.length) return null;
   const visibleBlocks = study.blocks.filter(
@@ -214,6 +215,7 @@ function CaseStudyBlocks({ project, kind, onReturn }) {
           number={index + 1}
           onReturn={onReturn}
           gallery={project.gallery}
+          onInspect={onInspect}
         />
       ))}
     </div>

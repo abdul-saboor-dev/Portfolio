@@ -78,6 +78,76 @@ test('case study chapters retain editorial order and natural reading progress', 
   await expect(dialog).toHaveCount(0);
 });
 
+test('gallery inspection navigates and returns the displayed image to its tile', async ({
+  page,
+}, testInfo) => {
+  await mockDetailProject(page, {
+    showDetails: false,
+    showCaseStudy: true,
+    caseStudy: {
+      blocks: [
+        {
+          _key: 'gallery',
+          _type: 'caseGalleryChapter',
+          heading: 'A CLOSER LOOK.',
+          visible: true,
+        },
+        {
+          _key: 'ending',
+          _type: 'caseClosing',
+          headline: 'THE NEXT STEP.',
+          visible: true,
+        },
+      ],
+    },
+    gallery: {
+      enabled: true,
+      images: [
+        {
+          _key: 'first',
+          url: '/projects/dae2uni-desktop.png',
+          alt: 'DAE2UNI landing page',
+          width: 1672,
+          height: 940,
+          caption: 'Landing page',
+        },
+        {
+          _key: 'second',
+          url: '/projects/portrait-desktop.png',
+          alt: 'Interactive portrait',
+          width: 1600,
+          height: 900,
+          caption: 'Portrait',
+        },
+      ],
+    },
+  });
+  await page.goto('/projects/dae2uni-pathway', { waitUntil: 'domcontentloaded' });
+  const project = page.getByRole('dialog', { name: 'DAE2UNI Pathway case study' });
+  const first = project.getByRole('button', { name: 'View image: DAE2UNI landing page' });
+  await first.scrollIntoViewIfNeeded();
+  await first.click();
+  const viewer = page.getByRole('dialog', { name: /Gallery image/ });
+  await expect(viewer).toBeVisible();
+  await viewer.getByRole('button', { name: 'Next image' }).click();
+  await expect(viewer).toHaveAttribute('aria-label', 'Gallery image 2 of 2');
+  await expect(viewer.getByText('Portrait', { exact: true })).toBeVisible();
+  await expect(viewer.locator('.gallery-inspector__body')).toHaveCSS('opacity', '1');
+  await expect(viewer.locator('.gallery-inspector__body img')).toHaveCSS('opacity', '1');
+  if (process.env.CAPTURE_VISUAL)
+    await page.screenshot({
+      path: `test-results/gallery-inspector-${testInfo.project.name}.png`,
+    });
+  await page.keyboard.press('Escape');
+  await expect(viewer).toHaveCount(0);
+  await expect(project).toBeVisible();
+  await expect(
+    project.getByRole('button', { name: 'View image: Interactive portrait' }),
+  ).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(project).toHaveCount(0);
+});
+
 test('published project details load directly, scroll naturally, and return', async ({
   page,
 }, testInfo) => {

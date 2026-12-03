@@ -9,7 +9,7 @@ function imageSource(image, width) {
   return `${image.url}?w=${target}&fit=max&auto=format&q=85`;
 }
 
-function GalleryImage({ item }) {
+function GalleryImage({ item, onInspect }) {
   const { image, width } = item;
   return (
     <figure
@@ -17,20 +17,37 @@ function GalleryImage({ item }) {
       data-gallery-key={image._key}
       style={{ width: `${width}px` }}
     >
-      <img
-        src={imageSource(image, width)}
-        alt={image.alt}
-        width={image.width}
-        height={image.height}
-        loading="lazy"
-        decoding="async"
-      />
+      {onInspect ? (
+        <button
+          type="button"
+          aria-label={`View image: ${image.alt}`}
+          onClick={(event) => onInspect(item.index, event.currentTarget)}
+        >
+          <img
+            src={imageSource(image, width)}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </button>
+      ) : (
+        <img
+          src={imageSource(image, width)}
+          alt={image.alt}
+          width={image.width}
+          height={image.height}
+          loading="lazy"
+          decoding="async"
+        />
+      )}
       {image.caption && <figcaption>{image.caption}</figcaption>}
     </figure>
   );
 }
 
-function BentoGallery({ gallery, heading, introduction }) {
+function BentoGallery({ gallery, heading, introduction, onInspect }) {
   const containerRef = useRef(null);
   const [width, setWidth] = useState(0);
   const images =
@@ -72,10 +89,14 @@ function BentoGallery({ gallery, heading, introduction }) {
             style={{ width: `${row.width}px` }}
           >
             {row.type === 'row' ? (
-              row.items.map((item) => <GalleryImage key={item.image._key} item={item} />)
+              row.items.map((item) => (
+                <GalleryImage key={item.image._key} item={item} onInspect={onInspect} />
+              ))
             ) : (
               <>
-                {row.portraitOffset === 0 && <GalleryImage item={row.items[0]} />}
+                {row.portraitOffset === 0 && (
+                  <GalleryImage item={row.items[0]} onInspect={onInspect} />
+                )}
                 <div
                   className="bento-gallery__stack"
                   style={{
@@ -85,10 +106,16 @@ function BentoGallery({ gallery, heading, introduction }) {
                   {row.items
                     .filter((_, index) => index !== row.portraitOffset)
                     .map((item) => (
-                      <GalleryImage key={item.image._key} item={item} />
+                      <GalleryImage
+                        key={item.image._key}
+                        item={item}
+                        onInspect={onInspect}
+                      />
                     ))}
                 </div>
-                {row.portraitOffset === 2 && <GalleryImage item={row.items[2]} />}
+                {row.portraitOffset === 2 && (
+                  <GalleryImage item={row.items[2]} onInspect={onInspect} />
+                )}
               </>
             )}
           </div>

@@ -4,6 +4,7 @@ import { gsap } from '../animation/gsap.js';
 import { projectExternalActions } from '../projects/actions.js';
 import CaseStudyBlocks from './CaseStudyBlocks.jsx';
 import BentoGallery from './BentoGallery.jsx';
+import GalleryInspector from './GalleryInspector.jsx';
 import '../styles/project-window.css';
 
 function rectOf(element) {
@@ -31,6 +32,7 @@ function ProjectWindow({
   const scrollYRef = useRef(0);
   const overflowRef = useRef('');
   const [progress, setProgress] = useState(0);
+  const [inspector, setInspector] = useState(null);
   const actions = project ? projectExternalActions(project, kind) : null;
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -96,6 +98,10 @@ function ProjectWindow({
   };
 
   const close = () => {
+    if (inspector) {
+      window.dispatchEvent(new Event('portfolio:gallery-inspector-close'));
+      return;
+    }
     if (closingRef.current) return;
     closingRef.current = true;
     timelineRef.current?.kill();
@@ -289,9 +295,23 @@ function ProjectWindow({
               </section>
             )}
             {mode === 'caseStudy' && (
-              <CaseStudyBlocks project={project} kind={kind} onReturn={onRequestClose} />
+              <CaseStudyBlocks
+                project={project}
+                kind={kind}
+                onReturn={onRequestClose}
+                onInspect={(index, trigger) =>
+                  setInspector({ index, source: trigger.querySelector('img') })
+                }
+              />
             )}
-            {mode === 'details' && <BentoGallery gallery={project.gallery} />}
+            {mode === 'details' && (
+              <BentoGallery
+                gallery={project.gallery}
+                onInspect={(index, trigger) =>
+                  setInspector({ index, source: trigger.querySelector('img') })
+                }
+              />
+            )}
           </article>
         ) : (
           <div className="project-window__unavailable">
@@ -300,6 +320,21 @@ function ProjectWindow({
           </div>
         )}
       </div>
+      {inspector && (
+        <GalleryInspector
+          images={project.gallery.images}
+          initialIndex={inspector.index}
+          source={inspector.source}
+          caseScrollerRef={scrollRef}
+          onClosed={() => {
+            setInspector(null);
+            if (!window.location.pathname.startsWith('/projects/'))
+              requestAnimationFrame(() =>
+                window.dispatchEvent(new Event('portfolio:project-window-close')),
+              );
+          }}
+        />
+      )}
     </dialog>,
     document.body,
   );
