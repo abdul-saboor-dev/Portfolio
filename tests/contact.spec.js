@@ -202,22 +202,20 @@ test('crowd keeps walking at rest and while the mobile menu is open', async ({
   await page.keyboard.press('Escape');
 });
 
-test('Contact adapts to desktop, tablet, narrow mobile, and landscape', async ({
-  page,
-}, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop-chromium');
-  await ready(page);
-  for (const [width, height] of [
-    [1440, 900],
-    [1365, 635],
-    [1366, 768],
-    [768, 1024],
-    [430, 932],
-    [390, 844],
-    [375, 667],
-    [320, 568],
-    [844, 390],
-  ]) {
+for (const [width, height] of [
+  [1440, 900],
+  [1365, 635],
+  [1366, 768],
+  [768, 1024],
+  [430, 932],
+  [390, 844],
+  [375, 667],
+  [320, 568],
+  [844, 390],
+]) {
+  test(`Contact adapts to ${width}x${height}`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium');
+    await ready(page);
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(500);
     const metrics = await page.locator('.kinetic-hero').evaluate((root) => ({
@@ -300,5 +298,5 @@ test('Contact adapts to desktop, tablet, narrow mobile, and landscape', async ({
         path: `test-results/contact-${width}x${height}-bottom.png`,
       });
     }
-  }
-});
+  });
+}

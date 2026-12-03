@@ -86,17 +86,17 @@ test('reveals About in parallel and starts reading only after the AS handoff', a
   await expect(page.getByTestId('kinetic-wordmark')).toBeVisible();
 });
 
-test('keeps the approved About copy readable and overflow-free across viewports', async ({
-  page,
-}) => {
-  for (const viewport of [
-    { width: 1280, height: 800 },
-    { width: 820, height: 1180 },
-    { width: 390, height: 844 },
-    { width: 375, height: 812 },
-    { width: 320, height: 568 },
-    { width: 844, height: 390 },
-  ]) {
+for (const viewport of [
+  { width: 1280, height: 800 },
+  { width: 820, height: 1180 },
+  { width: 390, height: 844 },
+  { width: 375, height: 812 },
+  { width: 320, height: 568 },
+  { width: 844, height: 390 },
+]) {
+  test(`keeps the approved About copy readable and overflow-free at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
     await waitForScrollIdentity(page);
@@ -127,8 +127,8 @@ test('keeps the approved About copy readable and overflow-free across viewports'
     expect(measurements.narrative.bottom).toBeLessThanOrEqual(
       measurements.about.bottom + 1,
     );
-  }
-});
+  });
+}
 
 test('Home and About navigation control the existing master timeline', async ({
   page,
