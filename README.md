@@ -4,7 +4,7 @@ Production development environment for a cinematic React portfolio built around 
 
 The portfolio includes the approved Hero, About, Education, Skills, Projects, and Contact chapters. Phase 07 adds constrained Sanity editing and a separate authenticated preview service while preserving the existing visual and motion systems.
 
-No live Sanity project is connected by default.
+Production content is published from the connected Sanity project; local fallbacks keep development usable without a live connection.
 
 ## Requirements
 
@@ -55,6 +55,10 @@ The Skills import command is a read-only dry run unless `--commit` is supplied. 
 The Contact crowd adapts the free [Skiper UI Canvas Crowd](https://skiper-ui.com/v1/skiper39), inspired by [Zadvorsky's CodePen](https://codepen.io/zadvorsky/pen/xxwbBQV). Character illustrations are by [Open Peeps](https://www.openpeeps.com/). Skiper UI requires attribution for free use; the implementation also retains these source credits.
 
 The navigation's center-out text roll is inspired by [Skiper UI Text Roll](https://skiper-ui.com/v1/skiper58). It is implemented with the portfolio's existing React and CSS architecture; Skiper UI's free-use attribution is retained here and in the component source.
+
+## Viewing controls
+
+The fullscreen invitation appears after the Hero entrance on each eligible page load. The global fullscreen and animated bulb controls remain separate from the scroll scenes. Light is the default theme; a saved dark preference is applied before the page paints. Browsers with View Transitions reveal or retract the palette from the bulb, while reduced-motion and unsupported browsers switch directly. The bulb animation adapts the supplied [Skiper UI ThemeToggleButton4](https://skiper-ui.com/v1/skiper4) reference using the existing CSS and browser APIs. Case Study and Details reading layouts adapt to their content and screen width; project imagery and CV documents retain their original colors.
 
 ## Project guidance
 

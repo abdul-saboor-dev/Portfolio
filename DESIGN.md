@@ -2,7 +2,7 @@
 
 ## Status
 
-Kinetic Identity is the approved visual direction. The former spiral-led concept is permanently retired. Phase 04 extends the approved Hero, A₁/S₁ transformation, About reading experience, and Education carousel into a vertical Skills formation. Projects and later portfolio scenes remain out of scope.
+Kinetic Identity remains the approved visual direction. The former spiral-led concept is permanently retired. The implemented portfolio continues through Projects and Contact. Phase 10C adds responsive project reading compositions and optional global viewing controls without changing the eleven-glyph identity or native scroll choreography.
 
 ## Core idea
 
@@ -19,7 +19,15 @@ The design must remain strong with motion disabled. Typography—not decorative 
 | Primary typography   | `#151515` |
 | Secondary typography | `#666666` |
 
-Use a light theme only. Do not add a theme toggle. Additional colors require a concrete semantic need and approval.
+The original light palette remains the default. The approved dark palette uses `#101010` for the canvas, `#F5F5F2` for primary ink, and subdued neutral supporting surfaces and borders. Semantic CSS tokens carry both themes across scenes and viewers; project screenshots, artwork, and PDF pages retain their original colors.
+
+## Phase 10C reading and viewing controls
+
+- Case Study statement blocks measure their heading and copy to form a balanced two-column editorial composition on wide screens. Supporting copy sits opposite the heading around its vertical midpoint. Narrow screens stack the same content in document order. Details windows use the same responsive reading system and omit empty optional regions.
+- The small fullscreen invitation appears after the Hero entrance on each eligible page load. Dismissal, leaving Hero, or accepting fullscreen resolves the invitation for that page load and exposes the independent viewing controls. Unsupported, preview, and space-constrained contexts skip the invitation.
+- Fullscreen and theme controls occupy a global layer outside the scrolling scenes and clear fixed navigation, overlays, and content. Fullscreen uses the native browser API. The theme bulb reflects the actual selected mode and animates its filament and rays.
+- A supported View Transition reveals dark mode from the bulb and retracts it toward the bulb when returning to light. Reduced-motion or unsupported browsers switch themes directly. The preference is stored locally and applied before the first rendered frame; the transition does not reset scene or gallery progress.
+- Reduced-motion Projects remain in normal document flow with images constrained to the visible mobile width.
 
 ## Typography
 
