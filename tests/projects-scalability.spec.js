@@ -217,12 +217,29 @@ test('maximum valid CMS copy stays legible in compact project chapters', async (
   await page.waitForFunction(
     () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
   );
+  let previousViewport = { width: 390, height: 844 };
   for (const viewport of [
     { width: 390, height: 844 },
     { width: 320, height: 568 },
     { width: 844, height: 390 },
   ]) {
+    const revision = await page
+      .locator('.kinetic-hero')
+      .getAttribute('data-scroll-geometry-revision');
     await page.setViewportSize(viewport);
+    if (
+      viewport.width !== previousViewport.width ||
+      viewport.height !== previousViewport.height
+    )
+      await page.waitForFunction(
+        (before) =>
+          Number(
+            document.querySelector('.kinetic-hero')?.dataset.scrollGeometryRevision,
+          ) >=
+          before + 2,
+        Number(revision),
+      );
+    previousViewport = viewport;
     for (const [unit, chapter] of [
       [0.9, 'build'],
       [3.25, 'design'],
