@@ -38,7 +38,12 @@ export const creativeWork = defineType({
       rows: 3,
       description: 'Keep this readable beside the artwork on small screens.',
     }),
-    defineField({ name: 'extendedDescription', type: 'text', rows: 6 }),
+    defineField({
+      name: 'extendedDescription',
+      type: 'text',
+      rows: 6,
+      hidden: ({ document }) => !document?.showDetails && !document?.showCaseStudy,
+    }),
     defineField({
       name: 'artwork',
       type: 'image',
@@ -140,7 +145,12 @@ export const creativeWork = defineType({
             : 'Add at least one visible case study block before enabling the case study.',
         ),
     }),
-    defineField({ name: 'caseStudy', title: 'Editorial case study', type: 'caseStudy' }),
+    defineField({
+      name: 'caseStudy',
+      title: 'Editorial case study',
+      type: 'caseStudy',
+      hidden: ({ document }) => !document?.showCaseStudy,
+    }),
     defineField({
       name: 'visible',
       title: 'Show on portfolio',

@@ -4,9 +4,8 @@ export function projectWindowMode(project) {
   const study = project.caseStudy;
   const hasStudy =
     study &&
-    (hasText(study.introduction) ||
-      (Array.isArray(study.blocks) &&
-        study.blocks.some((block) => block?.visible !== false)) ||
+    ((Array.isArray(study.blocks) &&
+      study.blocks.some((block) => block?.visible !== false)) ||
       ['overview', 'challenge', 'approach', 'outcome'].some(
         (field) => Array.isArray(study[field]) && study[field].length,
       ));

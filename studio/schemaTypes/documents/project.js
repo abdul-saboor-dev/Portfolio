@@ -133,6 +133,7 @@ export const project = defineType({
       title: 'Extended description',
       type: 'text',
       rows: 7,
+      hidden: ({ document }) => !document?.showDetails && !document?.showCaseStudy,
       validation: (rule) => rule.max(2000),
     }),
     defineField({
@@ -204,6 +205,7 @@ export const project = defineType({
       name: 'caseStudy',
       title: 'Detailed case study',
       type: 'caseStudy',
+      hidden: ({ document }) => !document?.showCaseStudy,
     }),
     defineField({
       name: 'seo',

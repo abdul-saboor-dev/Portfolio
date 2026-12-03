@@ -83,7 +83,20 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     githubUrl,
     liveUrl,
     media,
-    caseStudy,
+    caseStudy{
+      ...,
+      blocks[]{
+        ...,
+        "imageUrl": image.asset->url,
+        "imageAlt": image.alt,
+        "imageWidth": image.asset->metadata.dimensions.width,
+        "imageHeight": image.asset->metadata.dimensions.height,
+        "technologyRefs": technologyRefs[]->{
+          _id, name, "logoUrl": logo.asset->url, "logoAlt": logo.alt,
+          "category": category->title
+        }
+      }
+    },
     seo,
     category,
     extendedDescription,
@@ -100,7 +113,21 @@ export const PORTFOLIO_CONTENT_QUERY = `{
   "creativeWork": *[_type == "creativeWork" && visible == true] | order(order asc, _createdAt asc){
     _id, title, "slug": slug.current, category, description, extendedDescription,
     order, visible, featured, alt, externalUrl, tools,
-    liveUrl, githubUrl, showLive, showGithub, showDetails, showCaseStudy, caseStudy,
+    liveUrl, githubUrl, showLive, showGithub, showDetails, showCaseStudy,
+    caseStudy{
+      ...,
+      blocks[]{
+        ...,
+        "imageUrl": image.asset->url,
+        "imageAlt": image.alt,
+        "imageWidth": image.asset->metadata.dimensions.width,
+        "imageHeight": image.asset->metadata.dimensions.height,
+        "technologyRefs": technologyRefs[]->{
+          _id, name, "logoUrl": logo.asset->url, "logoAlt": logo.alt,
+          "category": category->title
+        }
+      }
+    },
     "toolRefs": toolRefs[]->{
       _id, name, "logoUrl": logo.asset->url, "logoAlt": logo.alt,
       "category": category->title

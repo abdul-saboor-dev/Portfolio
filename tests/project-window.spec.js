@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PROJECTS_FALLBACK } from '../src/projects/content.js';
 
-async function mockDetailProject(page) {
+async function mockDetailProject(page, projectPatch = {}) {
   await page.addInitScript(() => {
     window.__PORTFOLIO_PREVIEW__ = true;
   });
@@ -14,12 +14,69 @@ async function mockDetailProject(page) {
             ...PROJECTS_FALLBACK[0],
             showDetails: true,
             extendedDescription: 'A longer verified project overview.',
+            ...projectPatch,
           },
         ],
       }),
     }),
   );
 }
+
+test('case study chapters retain editorial order and natural reading progress', async ({
+  page,
+}) => {
+  await mockDetailProject(page, {
+    showDetails: false,
+    showCaseStudy: true,
+    caseStudy: {
+      introduction: 'Context for the project.',
+      blocks: [
+        {
+          _key: 'a',
+          _type: 'caseStatement',
+          headline: 'THE PROBLEM.',
+          supporting: 'A clear explanation.',
+          visible: true,
+        },
+        { _key: 'hidden', _type: 'caseStatement', headline: 'HIDDEN.', visible: false },
+        {
+          _key: 'b',
+          _type: 'caseTechnology',
+          heading: 'THE STACK.',
+          technologyRefs: [
+            {
+              _id: 'skill-zod',
+              name: 'Zod',
+              logoUrl: '/skills/png/zod.png',
+              logoAlt: 'Zod logo',
+              category: 'Tools',
+            },
+          ],
+          visible: true,
+        },
+        { _key: 'c', _type: 'caseClosing', headline: 'WHAT COMES NEXT.', visible: true },
+      ],
+    },
+  });
+  await page.goto('/projects/dae2uni-pathway', { waitUntil: 'domcontentloaded' });
+  const dialog = page.getByRole('dialog', { name: 'DAE2UNI Pathway case study' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('[data-case-block]')).toHaveCount(3);
+  await expect(dialog.locator('[data-case-block]').nth(1)).toHaveAttribute(
+    'data-case-number',
+    '2',
+  );
+  await expect(dialog.getByText('Zod', { exact: true })).toBeVisible();
+  await dialog.locator('.project-window__scroll').evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  await expect(dialog.locator('.project-window__progress')).toHaveCSS(
+    'transform',
+    'matrix(1, 0, 0, 1, 0, 0)',
+  );
+  await dialog.getByRole('button', { name: 'Return to portfolio' }).click();
+  await expect(dialog).toHaveCount(0);
+});
 
 test('published project details load directly, scroll naturally, and return', async ({
   page,

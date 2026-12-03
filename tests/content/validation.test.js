@@ -187,6 +187,44 @@ test('project technology references resolve hidden library records and preserve 
   assert.equal(duplicate.issues[0].path, 'projects.0');
 });
 
+test('ordered case study blocks validate and hidden chapters leave no numbering gap', () => {
+  const project = {
+    ...PROJECTS_FALLBACK[0],
+    showCaseStudy: true,
+    caseStudy: {
+      introduction: 'Verified additional context.',
+      blocks: [
+        {
+          _key: 'one',
+          _type: 'caseStatement',
+          headline: 'THE PROBLEM.',
+          supporting: 'A clear explanation.',
+          visible: true,
+        },
+        { _key: 'two', _type: 'caseStatement', headline: 'HIDDEN.', visible: false },
+        {
+          _key: 'three',
+          _type: 'caseClosing',
+          headline: 'THE NEXT STEP.',
+          visible: true,
+        },
+        {
+          _key: 'invalid',
+          _type: 'caseFeature',
+          title: 'Incomplete feature',
+          visible: true,
+        },
+      ],
+    },
+  };
+  const result = validatePortfolioContent({ projects: [project] });
+  assert.equal(result.issues.length, 0);
+  assert.deepEqual(
+    result.content.projects[0].caseStudy.blocks.map((block) => block._key),
+    ['one', 'three'],
+  );
+});
+
 test('published CV metadata is validated without requiring a privileged token', () => {
   const result = validatePortfolioContent({
     profile: {

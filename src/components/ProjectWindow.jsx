@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from '../animation/gsap.js';
 import { projectExternalActions } from '../projects/actions.js';
+import CaseStudyBlocks from './CaseStudyBlocks.jsx';
 import '../styles/project-window.css';
 
 function rectOf(element) {
@@ -285,6 +286,9 @@ function ProjectWindow({
               <section className="project-window__body">
                 <p>{project.extendedDescription}</p>
               </section>
+            )}
+            {mode === 'caseStudy' && (
+              <CaseStudyBlocks project={project} kind={kind} onReturn={onRequestClose} />
             )}
           </article>
         ) : (

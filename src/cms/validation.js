@@ -248,6 +248,129 @@ const technologyReferencesSchema = z
   .nullish()
   .transform((items) => items ?? []);
 
+const optionalCaseText = (maximum) =>
+  editorialText(maximum)
+    .nullish()
+    .transform((value) => value ?? null);
+const caseText = editorialText(CONTENT_LIMITS.caseStudyCopy);
+const caseHeadline = editorialText(CONTENT_LIMITS.caseStudyHeadline);
+const caseList = z
+  .array(editorialText(CONTENT_LIMITS.caseStudyListItem))
+  .max(20)
+  .nullish()
+  .transform((items) => items ?? []);
+const blockBase = {
+  _key: z.string().optional(),
+  visible: z
+    .boolean()
+    .nullish()
+    .transform((value) => value ?? true),
+  chapterLabel: optionalCaseText(CONTENT_LIMITS.caseStudyLabel),
+};
+const caseBlockSchema = z.discriminatedUnion('_type', [
+  z.object({
+    ...blockBase,
+    _type: z.literal('caseStatement'),
+    headline: caseHeadline,
+    supporting: optionalCaseText(CONTENT_LIMITS.caseStudyCopy),
+  }),
+  z.object({
+    ...blockBase,
+    _type: z.literal('caseTextMedia'),
+    heading: caseHeadline,
+    paragraphs: z.array(caseText).min(1).max(4),
+    imageUrl: safeAssetUrlSchema.nullable().optional(),
+    imageAlt: nullableText(160),
+    imageWidth: z.number().positive().nullable().optional(),
+    imageHeight: z.number().positive().nullable().optional(),
+    caption: optionalCaseText(160),
+    alignment: z.enum(['left', 'right']).default('right'),
+  }),
+  z.object({
+    ...blockBase,
+    _type: z.literal('caseContribution'),
+    heading: caseHeadline,
+    introduction: optionalCaseText(CONTENT_LIMITS.caseStudyCopy),
+    responsibilities: z
+      .array(
+        z.object({
+          title: editorialText(CONTENT_LIMITS.caseStudyListItem),
+          description: optionalCaseText(CONTENT_LIMITS.caseStudyCopy),
+        }),
+      )
+      .max(20)
+      .nullish()
+      .transform((items) => items ?? []),
+  }),
+  z.object({
+    ...blockBase,
+    _type: z.literal('caseFeature'),
+    title: caseHeadline,
+    explanation: caseText,
+    galleryImageKey: optionalCaseText(80),
+    annotation: optionalCaseText(160),
+  }),
+  z.object({
+    ...blockBase,
+    _type: z.literal('caseEngineering'),
+    requirement: caseHeadline,
+    decision: caseText,
+    reasoning: caseText,
+    tradeoff: optionalCaseText(CONTENT_LIMITS.caseStudyCopy),
+  }),
+  z.object({
+    ...blockBase,
+    _type: z.literal('caseArchitecture'),
+    heading: caseHeadline,
+    explanation: optionalCaseText(CONTENT_LIMITS.caseStudyCopy),
+    layers: z
+      .array(z.object({ name: editorialText(80), description: caseText }))
+      .min(2)
+      .max(8),
+    technologyRefs: technologyReferencesSchema,
+  }),
+  z.object({
+    ...blockBase,
+    _type: z.literal('caseTechnology'),
+    heading: caseHeadline,
+    technologyRefs: technologyReferencesSchema,
+  }),
+  z.object({
+    ...blockBase,
+    _type: z.literal('caseOutcome'),
+    heading: caseHeadline,
+    currentOutcome: caseText,
+    implemented: caseList,
+    planned: caseList,
+    evidence: optionalCaseText(CONTENT_LIMITS.caseStudyCopy),
+  }),
+  z.object({
+    ...blockBase,
+    _type: z.literal('caseClosing'),
+    headline: caseHeadline,
+    supporting: optionalCaseText(CONTENT_LIMITS.caseStudyCopy),
+  }),
+]);
+const caseStudySchema = z
+  .object({
+    introduction: optionalCaseText(CONTENT_LIMITS.caseStudyCopy),
+    blocks: z
+      .array(z.unknown())
+      .nullish()
+      .transform((items) =>
+        (items ?? []).flatMap((item) => {
+          const parsed = caseBlockSchema.safeParse(item);
+          return parsed.success && parsed.data.visible ? [parsed.data] : [];
+        }),
+      ),
+    overview: z.array(z.unknown()).nullable().optional(),
+    challenge: z.array(z.unknown()).nullable().optional(),
+    approach: z.array(z.unknown()).nullable().optional(),
+    outcome: z.array(z.unknown()).nullable().optional(),
+  })
+  .nullable()
+  .optional();
+
 const projectSchema = z
   .object({
     _id: z.string(),
@@ -277,7 +400,7 @@ const projectSchema = z
       .array(z.unknown())
       .nullish()
       .transform((value) => value ?? []),
-    caseStudy: z.record(z.string(), z.unknown()).nullable().optional(),
+    caseStudy: caseStudySchema,
     seo: z.record(z.string(), z.unknown()).nullable().optional(),
     category: z.string().trim().min(1).max(90).default('Project'),
     extendedDescription: nullableText(2000),
@@ -352,7 +475,7 @@ const creativeWorkSchema = z
       .boolean()
       .nullish()
       .transform((value) => value ?? false),
-    caseStudy: z.record(z.string(), z.unknown()).nullable().optional(),
+    caseStudy: caseStudySchema,
     visible: z.boolean().default(true),
     order: z.number().int().min(0).default(0),
   })
