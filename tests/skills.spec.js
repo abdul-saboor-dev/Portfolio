@@ -574,6 +574,67 @@ test('skill annotations draw only after formation and retract on exit', async ({
   await expect(annotation).toHaveCount(0);
 });
 
+test('every visible skill arrow follows its curve and clears its label', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await waitForIdentity(page);
+  await setSkillsProgress(page, 0.92);
+  const icons = page.locator('.skills-stage__trigger');
+  const count = await icons.count();
+  expect(count).toBe(18);
+  for (let index = 0; index < count; index += 1) {
+    await icons.nth(index).hover();
+    const arrow = page.locator('.skills-callout__head');
+    await expect
+      .poll(() =>
+        arrow.evaluate((element) =>
+          Number.parseFloat(getComputedStyle(element).strokeDashoffset),
+        ),
+      )
+      .toBeLessThan(1);
+    const geometry = await page.locator('.skills-callout').evaluate((callout) => {
+      const path = callout.querySelector('.skills-callout__path');
+      const head = callout.querySelector('.skills-callout__head');
+      const label = callout.querySelector('.skills-callout__label');
+      const total = path.getTotalLength();
+      const end = path.getPointAtLength(total);
+      const before = path.getPointAtLength(total - Math.min(2, total / 2));
+      const coordinates = head
+        .getAttribute('d')
+        .match(/-?\d+(?:\.\d+)?/g)
+        .map(Number);
+      const wingA = { x: coordinates[0], y: coordinates[1] };
+      const tip = { x: coordinates[2], y: coordinates[3] };
+      const wingB = { x: coordinates[4], y: coordinates[5] };
+      const rect = label.getBoundingClientRect();
+      const stage = callout.getBoundingClientRect();
+      const tipX = stage.left + tip.x;
+      const tipY = stage.top + tip.y;
+      const labelGap = Math.hypot(
+        tipX - Math.max(rect.left, Math.min(tipX, rect.right)),
+        tipY - Math.max(rect.top, Math.min(tipY, rect.bottom)),
+      );
+      const tangent = { x: end.x - before.x, y: end.y - before.y };
+      return {
+        tipError: Math.hypot(tip.x - end.x, tip.y - end.y),
+        wingDifference: Math.abs(
+          Math.hypot(tip.x - wingA.x, tip.y - wingA.y) -
+            Math.hypot(tip.x - wingB.x, tip.y - wingB.y),
+        ),
+        headingA: tangent.x * (tip.x - wingA.x) + tangent.y * (tip.y - wingA.y),
+        headingB: tangent.x * (tip.x - wingB.x) + tangent.y * (tip.y - wingB.y),
+        labelGap,
+      };
+    });
+    expect(geometry.tipError).toBeLessThan(0.1);
+    expect(geometry.wingDifference).toBeLessThan(0.1);
+    expect(geometry.headingA).toBeGreaterThan(0);
+    expect(geometry.headingB).toBeGreaterThan(0);
+    expect(geometry.labelGap).toBeGreaterThanOrEqual(5);
+  }
+});
+
 test('skill annotations respond to mobile tap, outside tap, and reduced motion', async ({
   browser,
 }) => {

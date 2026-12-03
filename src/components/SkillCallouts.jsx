@@ -65,27 +65,33 @@ function placeCallout(stage, icon, label) {
     if (!best || score < best.score) best = { ...rect, score };
   }
 
-  const endX = clamp(cx, best.left, best.right);
-  const endY = clamp(cy, best.top, best.bottom);
-  const dx = endX - cx;
-  const dy = endY - cy;
+  const targetX = clamp(cx, best.left, best.right);
+  const targetY = clamp(cy, best.top, best.bottom);
+  const dx = targetX - cx;
+  const dy = targetY - cy;
   const length = Math.max(1, Math.hypot(dx, dy));
   const ux = dx / length;
   const uy = dy / length;
   const startX = cx + ux * iconRect.width * 0.46;
   const startY = cy + uy * iconRect.height * 0.46;
+  const endX = targetX - ux * 8;
+  const endY = targetY - uy * 8;
   const travel = Math.hypot(endX - startX, endY - startY);
   const bend = Math.min(29, travel * 0.36) * (ux >= 0 ? 1 : -1);
   const c1x = startX + (endX - startX) * 0.34 - uy * bend;
   const c1y = startY + (endY - startY) * 0.34 + ux * bend;
-  const c2x = startX + (endX - startX) * 0.72 + uy * bend * 0.55;
-  const c2y = startY + (endY - startY) * 0.72 - ux * bend * 0.55;
-  const tangent = Math.atan2(endY - c2y, endX - c2x);
-  const wing = 7;
+  const tail = Math.min(20, travel * 0.3);
+  const c2x = endX - ux * tail;
+  const c2y = endY - uy * tail;
+  const tangentLength = Math.hypot(endX - c2x, endY - c2y) || 1;
+  const tx = (endX - c2x) / tangentLength;
+  const ty = (endY - c2y) / tangentLength;
+  const wingBack = 7;
+  const wingSpread = 4.4;
   const offsetX = stageRect.left;
   const offsetY = stageRect.top;
   return {
-    arrow: `M ${endX - Math.cos(tangent - 0.56) * wing - offsetX} ${endY - Math.sin(tangent - 0.56) * wing - offsetY} L ${endX - offsetX} ${endY - offsetY} L ${endX - Math.cos(tangent + 0.56) * wing - offsetX} ${endY - Math.sin(tangent + 0.56) * wing - offsetY}`,
+    arrow: `M ${endX - tx * wingBack - ty * wingSpread - offsetX} ${endY - ty * wingBack + tx * wingSpread - offsetY} L ${endX - offsetX} ${endY - offsetY} L ${endX - tx * wingBack + ty * wingSpread - offsetX} ${endY - ty * wingBack - tx * wingSpread - offsetY}`,
     labelX: best.left - offsetX,
     labelY: best.top - offsetY,
     path: `M ${startX - offsetX} ${startY - offsetY} C ${c1x - offsetX} ${c1y - offsetY}, ${c2x - offsetX} ${c2y - offsetY}, ${endX - offsetX} ${endY - offsetY}`,
@@ -157,13 +163,17 @@ function useSkillCallouts(stageRef, mounted) {
     path.setAttribute('d', geometry.path);
     head.setAttribute('d', geometry.arrow);
     const pathLength = path.getTotalLength();
+    const headLength = head.getTotalLength();
     timelineRef.current?.kill();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     gsap.set(path, {
       strokeDasharray: pathLength,
       strokeDashoffset: reduced ? 0 : pathLength,
     });
-    gsap.set(head, { opacity: reduced ? 1 : 0 });
+    gsap.set(head, {
+      strokeDasharray: headLength,
+      strokeDashoffset: reduced ? 0 : headLength,
+    });
     gsap.set(label, { opacity: reduced ? 1 : 0, y: reduced ? 0 : 4 });
     if (reduced) return undefined;
     const timeline = gsap.timeline({
@@ -173,8 +183,8 @@ function useSkillCallouts(stageRef, mounted) {
     timelineRef.current = timeline;
     timeline
       .to(path, { strokeDashoffset: 0, duration: 0.31, ease: 'power2.out' }, 0)
-      .to(head, { opacity: 1, duration: 0.07 }, 0.25)
-      .to(label, { opacity: 1, y: 0, duration: 0.13, ease: 'power2.out' }, 0.24);
+      .to(head, { strokeDashoffset: 0, duration: 0.1, ease: 'power2.out' }, 0.3)
+      .to(label, { opacity: 1, y: 0, duration: 0.1, ease: 'power2.out' }, 0.34);
     return () => timeline.kill();
   }, [active, layoutVersion, ready, stageRef]);
 
