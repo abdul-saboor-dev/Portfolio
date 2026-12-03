@@ -58,6 +58,20 @@
   color-scheme: dark;
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-theme-transition='retracting']::view-transition-old(root) {
+  z-index: 2;
+}
+
+:root[data-theme-transition='retracting']::view-transition-new(root) {
+  z-index: 1;
+}
+
 * {
   box-sizing: border-box;
 }

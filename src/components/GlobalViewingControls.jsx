@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import ThemeBulb from './ThemeBulb.jsx';
-import { currentTheme, setTheme, subscribeTheme } from '../theme/theme.js';
+import { currentTheme, subscribeTheme } from '../theme/theme.js';
+import { transitionTheme } from '../theme/transitionTheme.js';
 import '../styles/global-viewing-controls.css';
 
 function FullscreenIcon({ active }) {
@@ -91,7 +92,9 @@ function GlobalViewingControls() {
         className="global-viewing-controls__button global-viewing-controls__theme"
         aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
         aria-pressed={theme === 'dark'}
-        onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        onClick={(event) =>
+          transitionTheme(theme === 'dark' ? 'light' : 'dark', event.currentTarget)
+        }
       >
         <ThemeBulb dark={theme === 'dark'} />
       </button>

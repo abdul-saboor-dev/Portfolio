@@ -86,3 +86,42 @@ test('bulb reflects the saved theme and toggles the real page colors', async ({
   await lightAction.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
+
+test('bulb theme switch uses a radial snapshot and remains reversible', async (
+  { page },
+  testInfo,
+) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
+  );
+  const invitation = page.getByLabel('Fullscreen experience');
+  if (await invitation.isVisible()) {
+    await invitation
+      .getByRole('button', { name: 'Dismiss fullscreen invitation' })
+      .click();
+  }
+  for (const [label, direction, target] of [
+    ['Switch to dark theme', 'expanding', 'dark'],
+    ['Switch to light theme', 'retracting', 'light'],
+  ]) {
+    const observed = await page.evaluate(async (buttonLabel) => {
+      document.querySelector(`[aria-label="${buttonLabel}"]`).click();
+      await new Promise((resolve) => setTimeout(resolve, 110));
+      return {
+        direction: document.documentElement.dataset.themeTransition,
+        theme: document.documentElement.dataset.theme,
+        animation: document.documentElement
+          .getAnimations({ subtree: true })
+          .some((item) => item.effect?.pseudoElement?.includes('view-transition')),
+      };
+    }, label);
+    expect(observed).toMatchObject({ direction, theme: target, animation: true });
+    if (process.env.CAPTURE_VISUAL)
+      await page.screenshot({
+        path: `test-results/theme-${direction}-${testInfo.project.name}.png`,
+      });
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', /./);
+  }
+});
