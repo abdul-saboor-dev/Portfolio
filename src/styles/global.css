@@ -1159,6 +1159,9 @@ a.hero-navigation__item {
 }
 
 .cv-viewer {
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: min(72rem, calc(100vw - 2rem));
   height: min(54rem, calc(100dvh - 2rem));
   max-width: none;

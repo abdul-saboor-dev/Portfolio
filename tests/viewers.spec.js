@@ -1,65 +1,75 @@
 import { expect, test } from '@playwright/test';
 
-test('CV header leads the body reveal and leaves after the body retracts', async ({
+test('CV window travels upward as one complete surface on open and close', async ({
   page,
 }) => {
   await page.goto('/');
   await page.waitForFunction(
     () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
   );
-  await page.evaluate(() => {
-    window.__cvMotionFrames = [];
-    const sample = () => {
+  const startCapture = () =>
+    page.evaluate(() => {
+      window.__cvMotionFrames = [];
+      const captureId = (window.__cvCaptureId || 0) + 1;
+      window.__cvCaptureId = captureId;
+      const record = () => {
+        const dialog = document.querySelector('.cv-viewer');
+        if (dialog?.open) {
+          const bounds = dialog.getBoundingClientRect();
+          const panel = dialog.querySelector('.cv-viewer__panel').getBoundingClientRect();
+          window.__cvMotionFrames.push({
+            top: bounds.top,
+            bottom: bounds.bottom,
+            height: bounds.height,
+            panelTop: panel.top,
+            panelHeight: panel.height,
+            clip: getComputedStyle(dialog).clipPath,
+          });
+        }
+      };
       const dialog = document.querySelector('.cv-viewer');
-      if (dialog?.open) {
-        const clip = getComputedStyle(dialog).clipPath;
-        const bottomInset = Number(clip.match(/^inset\(0px 0px ([\d.]+)px/)?.[1] || 0);
-        window.__cvMotionFrames.push({
-          top: dialog.querySelector('.cv-viewer__header').getBoundingClientRect().top,
-          visibleHeight: dialog.offsetHeight - bottomInset,
-          headerHeight: dialog.querySelector('.cv-viewer__header').offsetHeight,
-        });
-      }
-      if (window.__cvMotionFrames.length < 180) requestAnimationFrame(sample);
-    };
-    requestAnimationFrame(sample);
-  });
+      const observer = new MutationObserver(() => record());
+      observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+      const sample = () => {
+        if (window.__cvCaptureId !== captureId) {
+          observer.disconnect();
+          return;
+        }
+        record();
+        requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
 
   const trigger = page.getByRole('button', { name: 'View CV' });
+  await startCapture();
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: 'CV' });
-  await expect(dialog).toBeVisible();
-  await expect
-    .poll(() => dialog.evaluate((element) => getComputedStyle(element).clipPath))
-    .toContain('inset(0px round 16px)');
-  const opening = await page.evaluate(() => window.__cvMotionFrames);
-  expect(
-    opening.some(
-      (frame) => frame.top < 0 && frame.visibleHeight <= frame.headerHeight + 2,
-    ),
-  ).toBe(true);
-  expect(
-    opening.some(
-      (frame) => frame.top >= 0 && frame.visibleHeight <= frame.headerHeight + 2,
-    ),
-  ).toBe(true);
-
-  await page.evaluate(() => {
-    window.__cvMotionFrames = [];
+  await expect(dialog).toHaveAttribute('data-motion-phase', 'open');
+  const opening = await page.evaluate(() => {
+    window.__cvCaptureId += 1;
+    return window.__cvMotionFrames;
   });
+  expect(opening.some((frame) => frame.top >= page.viewportSize().height)).toBe(true);
+  expect(opening.some((frame) => frame.bottom <= page.viewportSize().height)).toBe(true);
+  expect(opening.every((frame) => Math.abs(frame.height - opening[0].height) < 1)).toBe(
+    true,
+  );
+  expect(opening.every((frame) => Math.abs(frame.panelTop - frame.top) < 2)).toBe(true);
+  expect(opening.every((frame) => frame.clip === 'none')).toBe(true);
+
+  await startCapture();
   await dialog.getByRole('button', { name: 'Close CV viewer' }).click();
   await expect(dialog).not.toBeVisible();
-  const closing = await page.evaluate(() => window.__cvMotionFrames);
-  expect(
-    closing.some(
-      (frame) => frame.top >= 0 && frame.visibleHeight <= frame.headerHeight + 2,
-    ),
-  ).toBe(true);
-  expect(
-    closing.some(
-      (frame) => frame.top < 0 && frame.visibleHeight <= frame.headerHeight + 2,
-    ),
-  ).toBe(true);
+  const closing = await page.evaluate(() => {
+    window.__cvCaptureId += 1;
+    return window.__cvMotionFrames;
+  });
+  expect(closing.some((frame) => frame.top < 0)).toBe(true);
+  expect(closing.every((frame) => Math.abs(frame.height - closing[0].height) < 1)).toBe(
+    true,
+  );
+  expect(closing.every((frame) => Math.abs(frame.panelTop - frame.top) < 2)).toBe(true);
   await expect(trigger).toBeFocused();
 });
 
@@ -90,6 +100,52 @@ test('CV shell opens before a delayed document preview loads', async ({ page }) 
     'data-document-state',
     'ready',
   );
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+});
+
+test('CV transition can close during entrance and remains contained after resize', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
+  );
+  const trigger = page.getByRole('button', { name: 'View CV' });
+  const dialog = page.getByRole('dialog', { name: 'CV' });
+  await trigger.click();
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(dialog).toHaveAttribute('data-motion-phase', 'open');
+  await expect
+    .poll(() => dialog.evaluate((element) => element.getBoundingClientRect().height))
+    .toBeLessThan(390);
+  const bounds = await dialog.boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.y).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(844);
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(390);
+  await expect(dialog.getByRole('button', { name: 'Close CV viewer' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+});
+
+test('reduced motion opens the complete CV window without viewport travel', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'View CV' });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'CV' });
+  await expect(dialog).toHaveAttribute('data-motion-phase', 'open');
+  await expect(dialog).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await expect(trigger).toBeFocused();

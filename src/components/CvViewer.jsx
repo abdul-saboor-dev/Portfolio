@@ -23,17 +23,14 @@ function CvViewer({ document: cvDocument, label }) {
     if (phase === 'closed') return undefined;
     const dialog = dialogRef.current;
     const root = document.documentElement;
-    const header = dialog.querySelector('.cv-viewer__header');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     timelineRef.current?.kill();
-    const headerClip = () =>
-      `inset(0 0 ${Math.max(0, dialog.offsetHeight - header.offsetHeight)}px 0 round 16px)`;
-    const aboveViewport = () =>
-      -(dialog.getBoundingClientRect().top + header.offsetHeight + 8);
+    const belowViewport = () => innerHeight - dialog.offsetTop + 16;
+    const aboveViewport = () => -(dialog.offsetTop + dialog.offsetHeight + 16);
     const finishClose = () => {
       if (dialog.open) dialog.close();
       dialog.inert = false;
-      gsap.set(dialog, { clearProps: 'clipPath,transform' });
+      gsap.set(dialog, { clearProps: 'transform' });
       if (pageLockedRef.current) {
         root.style.overflow = previousOverflowRef.current;
         window.scrollTo(0, scrollPositionRef.current);
@@ -53,24 +50,18 @@ function CvViewer({ document: cvDocument, label }) {
       }
       if (!dialog.open) dialog.showModal();
       dialog.inert = false;
-      const startY = aboveViewport();
-      gsap.set(dialog, { clipPath: headerClip(), y: startY });
+      gsap.set(dialog, { y: reduced ? 0 : belowViewport() });
       closeRef.current?.focus({ preventScroll: true });
       const requestDocument = requestAnimationFrame(() => {
         setDocumentState((state) => (state === 'idle' ? 'loading' : state));
       });
       if (reduced) {
-        gsap.set(dialog, { clipPath: 'inset(0 0 0px 0 round 16px)', y: 0 });
         requestAnimationFrame(() => setPhase('open'));
         return () => cancelAnimationFrame(requestDocument);
       }
       const timeline = gsap.timeline({ onComplete: () => setPhase('open') });
       timelineRef.current = timeline;
-      timeline.to(dialog, { y: 0, duration: 0.38, ease: 'power3.out' }).to(dialog, {
-        clipPath: 'inset(0 0 0px 0 round 16px)',
-        duration: 0.5,
-        ease: 'power3.inOut',
-      });
+      timeline.to(dialog, { y: 0, duration: 0.68, ease: 'power3.out' });
       return () => {
         cancelAnimationFrame(requestDocument);
         timeline.kill();
@@ -84,9 +75,7 @@ function CvViewer({ document: cvDocument, label }) {
       }
       const timeline = gsap.timeline({ onComplete: finishClose });
       timelineRef.current = timeline;
-      timeline
-        .to(dialog, { clipPath: headerClip(), duration: 0.42, ease: 'power3.inOut' })
-        .to(dialog, { y: aboveViewport, duration: 0.32, ease: 'power3.in' });
+      timeline.to(dialog, { y: aboveViewport, duration: 0.64, ease: 'power3.in' });
       return () => timeline.kill();
     }
     return undefined;
@@ -103,6 +92,32 @@ function CvViewer({ document: cvDocument, label }) {
     },
     [],
   );
+
+  useEffect(() => {
+    if (phase === 'closed') return undefined;
+    const dialog = dialogRef.current;
+    let focusFrame = 0;
+    const retainFocus = () => {
+      cancelAnimationFrame(focusFrame);
+      focusFrame = requestAnimationFrame(() => {
+        if (
+          dialogRef.current?.open &&
+          !dialogRef.current.contains(document.activeElement)
+        )
+          closeRef.current?.focus({ preventScroll: true });
+      });
+    };
+    window.addEventListener('resize', retainFocus);
+    window.visualViewport?.addEventListener('resize', retainFocus);
+    dialog?.addEventListener('focusout', retainFocus);
+    retainFocus();
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      window.removeEventListener('resize', retainFocus);
+      window.visualViewport?.removeEventListener('resize', retainFocus);
+      dialog?.removeEventListener('focusout', retainFocus);
+    };
+  }, [phase]);
 
   return (
     <>
@@ -122,10 +137,17 @@ function CvViewer({ document: cvDocument, label }) {
       <dialog
         ref={dialogRef}
         className="cv-viewer"
+        data-motion-phase={phase}
         aria-labelledby={titleId}
         onCancel={(event) => {
           event.preventDefault();
           closeViewer();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            closeViewer();
+          }
         }}
         onClose={() => setPhase('closed')}
       >
