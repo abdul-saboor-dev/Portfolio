@@ -553,6 +553,10 @@ a.hero-navigation__item {
   line-height: inherit;
 }
 
+.text-roll__visual {
+  display: inline-flex;
+}
+
 .text-roll__glyph {
   position: relative;
   display: inline-grid;

@@ -58,14 +58,13 @@ function SectionItem({ section, activeId, availableIds, onNavigate, mobile = fal
         <a
           className={className}
           href={`#${section.id}`}
-          aria-label={section.label}
           aria-current={isActive ? 'page' : undefined}
           onClick={onNavigate}
         >
           {content}
         </a>
       ) : (
-        <span className={className} aria-label={section.label} aria-disabled="true">
+        <span className={className} aria-disabled="true">
           {content}
         </span>
       )}
