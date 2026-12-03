@@ -1,4 +1,8 @@
-function BlockHeading({ number, label, title, labelEdit, titleEdit }) {
+import { useLayoutEffect, useRef } from 'react';
+import BentoGallery from './BentoGallery.jsx';
+import LoadedImage from './LoadedImage.jsx';
+
+function BlockHeading({ number, label, title, labelEdit, titleEdit, headingRef }) {
   return (
     <div className="case-block__heading">
       {number != null && (
@@ -7,13 +11,53 @@ function BlockHeading({ number, label, title, labelEdit, titleEdit }) {
           {label ? ` / ${label}` : ''}
         </p>
       )}
-      <h2 data-cms-edit={titleEdit}>{title}</h2>
+      <h2 ref={headingRef} data-cms-edit={titleEdit}>
+        {title}
+      </h2>
     </div>
   );
 }
 
-import BentoGallery from './BentoGallery.jsx';
-import LoadedImage from './LoadedImage.jsx';
+function EditorialStatement({ block, heading, common, edit }) {
+  const sectionRef = useRef(null);
+  const headingRef = useRef(null);
+  const titleLength = heading.title?.length || 0;
+  const supportingLength = block.supporting?.length || 0;
+  const headingShare = Math.min(
+    1.3,
+    Math.max(0.92, 1.08 + (titleLength - 30) / 180 - (supportingLength - 120) / 800),
+  );
+
+  useLayoutEffect(() => {
+    const title = headingRef.current;
+    const section = sectionRef.current;
+    if (!title || !section) return undefined;
+    const update = () =>
+      section.style.setProperty(
+        '--statement-heading-midpoint',
+        `${title.getBoundingClientRect().height / 2}px`,
+      );
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(title);
+    return () => observer.disconnect();
+  }, [heading.title]);
+
+  return (
+    <section
+      {...common}
+      ref={sectionRef}
+      style={{ '--statement-heading-share': `${headingShare}fr` }}
+    >
+      <BlockHeading {...heading} headingRef={headingRef} />
+      {block.supporting && (
+        <p className="case-block__supporting" data-cms-edit={edit('supporting')}>
+          {block.supporting}
+        </p>
+      )}
+    </section>
+  );
+}
 
 function CaseStudyBlock({
   block,
@@ -49,14 +93,7 @@ function CaseStudyBlock({
   };
   if (block._type === 'caseStatement')
     return (
-      <section {...common}>
-        <BlockHeading {...heading} />
-        {block.supporting && (
-          <p className="case-block__supporting" data-cms-edit={edit('supporting')}>
-            {block.supporting}
-          </p>
-        )}
-      </section>
+      <EditorialStatement block={block} heading={heading} common={common} edit={edit} />
     );
   if (block._type === 'caseTextMedia')
     return (

@@ -165,12 +165,13 @@ test('long editorial statement balances its heading and supporting copy', async 
   await statement.scrollIntoViewIfNeeded();
   const heading = await statement.locator('.case-block__heading').boundingBox();
   const copy = await statement.locator('.case-block__supporting').boundingBox();
-  if (testInfo.project.name === 'mobile-chromium')
+  if (testInfo.project.name === 'mobile-chromium') {
     expect(copy.y).toBeGreaterThan(heading.y + heading.height);
-  else {
+    expect(copy.y - (heading.y + heading.height)).toBeLessThan(40);
+  } else {
     expect(copy.x).toBeGreaterThan(heading.x + heading.width);
-    expect(copy.y).toBeGreaterThan(heading.y);
-    expect(copy.y).toBeLessThan(heading.y + heading.height);
+    const midpoint = heading.y + heading.height / 2;
+    expect(Math.abs(copy.y - midpoint)).toBeLessThan(heading.height * 0.18);
   }
   if (process.env.CAPTURE_VISUAL)
     await page.screenshot({
