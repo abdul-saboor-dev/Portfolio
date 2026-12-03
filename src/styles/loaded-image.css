@@ -30,8 +30,8 @@
 .portfolio-image__loading > span {
   width: 1.5rem;
   height: 1.5rem;
-  border: 2px solid rgb(16 16 16 / 18%);
-  border-top-color: #101010;
+  border: 2px solid var(--border-subtle);
+  border-top-color: var(--ink);
   border-radius: 50%;
   animation: portfolio-image-spin 850ms linear infinite;
 }

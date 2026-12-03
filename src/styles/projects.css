@@ -250,7 +250,7 @@
   visibility: hidden;
   border-radius: 16px;
   box-shadow: 0 15px 28px rgb(0 0 0 / 0.13);
-  background: #e8e8e3;
+  background: var(--surface-muted);
 }
 .projects__card {
   width: min(72%, 35rem);
@@ -262,9 +262,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border: 1px solid rgb(0 0 0 / 0.13);
+  border: 1px solid var(--border-subtle);
   border-radius: inherit;
-  background: #cbc9c2;
+  background: var(--project-card-bevel);
   transform: translate(3px, 2px);
   box-shadow: 0 9px 18px rgb(0 0 0 / 0.06);
 }
@@ -289,8 +289,8 @@
   justify-content: space-between;
   align-items: flex-start;
   padding: 6%;
-  background: var(--ink);
-  color: var(--canvas);
+  background: #101010;
+  color: #f5f5f2;
 }
 .projects__card--ending::after,
 .projects__artwork--ending::after {
@@ -322,7 +322,7 @@
   height: 18px;
   flex: none;
   border: 1px solid rgb(245 245 242 / 0.3);
-  border-top-color: var(--canvas);
+  border-top-color: #f5f5f2;
   border-radius: 50%;
   animation: projects-arc 2.4s linear infinite;
 }
@@ -346,7 +346,7 @@
   align-items: flex-start;
   padding: 7%;
   background: #e9e8e2;
-  color: var(--ink);
+  color: #101010;
 }
 .projects__artwork--ending span {
   font-size: clamp(0.8rem, 1.2vw, 1rem);
@@ -369,7 +369,7 @@
   border-radius: inherit;
   padding: 7%;
   background: #eeeee9;
-  color: var(--ink);
+  color: #101010;
 }
 .projects__poster small {
   z-index: 2;
@@ -408,7 +408,7 @@
 }
 .projects__poster--orbital {
   background: #191919;
-  color: var(--canvas);
+  color: #f5f5f2;
 }
 .projects__poster--orbital i {
   right: -17%;
@@ -953,7 +953,7 @@
   max-height: calc(100dvh - 2rem);
   padding: clamp(4rem, 8vh, 5rem) clamp(1rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2rem);
   overflow: auto;
-  border: 1px solid rgb(16 16 16 / 20%);
+  border: 1px solid var(--border-subtle);
 }
 .projects__viewer .portfolio-viewer__close {
   position: absolute;

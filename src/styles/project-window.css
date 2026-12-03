@@ -56,13 +56,13 @@
   overscroll-behavior: contain;
   background: var(--canvas);
   scrollbar-width: thin;
-  scrollbar-color: #777 transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 .project-window__scroll::-webkit-scrollbar {
   width: 6px;
 }
 .project-window__scroll::-webkit-scrollbar-thumb {
-  background: #777;
+  background: var(--scrollbar-thumb);
   border-radius: 6px;
 }
 .project-window__article {
@@ -147,7 +147,7 @@
   max-width: 50rem;
   margin: clamp(2.5rem, 6vh, 5rem) 0 0 auto;
   padding-top: 2rem;
-  border-top: 1px solid rgb(16 16 16 / 25%);
+  border-top: 1px solid var(--border-subtle);
 }
 .project-window[data-mode='details'] .project-window__body {
   max-width: none;
@@ -189,7 +189,7 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
   gap: clamp(1.5rem, 4vw, 4rem);
   padding: clamp(2.75rem, 5vw, 5.5rem) 0;
-  border-top: 1px solid rgb(16 16 16 / 28%);
+  border-top: 1px solid var(--border-medium);
 }
 .case-block__index {
   margin: 0 0 1.5rem;
@@ -278,7 +278,7 @@
 .case-block__list li,
 .case-block__layers li {
   padding: 1rem 0;
-  border-top: 1px solid rgb(16 16 16 / 22%);
+  border-top: 1px solid var(--border-subtle);
 }
 .case-block__list strong,
 .case-block__layers strong {
@@ -368,12 +368,19 @@
   align-items: center;
   gap: 0.8rem;
   padding: 1rem 0;
-  border-top: 1px solid rgb(16 16 16 / 22%);
+  border-top: 1px solid var(--border-subtle);
 }
 .case-block__technologies img {
   width: 2rem;
   height: 2rem;
   object-fit: contain;
+}
+
+:root[data-theme='dark']
+  .case-block__technologies
+  li:is([data-skill-id='skill-express'], [data-skill-id='skill-github'])
+  img {
+  filter: brightness(0) invert(1);
 }
 .case-block--caseOutcome {
   display: block;

@@ -34,6 +34,8 @@
   --scrollbar-thumb: #73736f;
   --scrollbar-thumb-hover: #4d4d49;
   --overlay-backdrop: rgb(16 16 16 / 64%);
+  --project-card-bevel: #cbc9c2;
+  --tap-highlight: rgb(16 16 16 / 12%);
   color: var(--text-primary);
   background: var(--canvas);
   font-family: 'Archivo', 'Helvetica Neue', sans-serif;
@@ -55,6 +57,8 @@
   --scrollbar-thumb: #818181;
   --scrollbar-thumb-hover: #aaa;
   --overlay-backdrop: rgb(0 0 0 / 80%);
+  --project-card-bevel: #30302e;
+  --tap-highlight: rgb(245 245 242 / 14%);
   color-scheme: dark;
 }
 
@@ -441,7 +445,7 @@ html:not([data-reduced-motion='true'])
   gap: 1rem;
   color: var(--ink);
   border: 0;
-  border-bottom: 1px solid rgb(16 16 16 / 34%);
+  border-bottom: 1px solid var(--border-medium);
   background: transparent;
   font: inherit;
   font-size: clamp(0.95rem, 1.05vw, 1.05rem);
@@ -459,7 +463,7 @@ html:not([data-reduced-motion='true'])
 
 a.kinetic-hero__action,
 button.kinetic-hero__action {
-  -webkit-tap-highlight-color: rgb(16 16 16 / 12%);
+  -webkit-tap-highlight-color: var(--tap-highlight);
   cursor: pointer;
 }
 
@@ -472,7 +476,7 @@ button.kinetic-hero__action:hover {
 
 .kinetic-hero__action.is-unavailable {
   color: var(--text-secondary);
-  border-color: rgb(102 102 102 / 28%);
+  border-color: var(--border-subtle);
   cursor: not-allowed;
 }
 
@@ -544,7 +548,7 @@ button.kinetic-hero__action:active,
 }
 
 a.hero-navigation__item {
-  -webkit-tap-highlight-color: rgb(16 16 16 / 12%);
+  -webkit-tap-highlight-color: var(--tap-highlight);
   color: var(--text-secondary);
   touch-action: manipulation;
   transition: color 150ms ease-out;
@@ -662,7 +666,7 @@ a.hero-navigation__item {
   text-transform: uppercase;
   cursor: pointer;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgb(16 16 16 / 12%);
+  -webkit-tap-highlight-color: var(--tap-highlight);
 }
 
 .hero-navigation[data-menu-active='true'] .hero-navigation__trigger {
@@ -762,7 +766,7 @@ a.hero-navigation__item {
   font-weight: 650;
   cursor: pointer;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgb(16 16 16 / 12%);
+  -webkit-tap-highlight-color: var(--tap-highlight);
 }
 
 .hero-navigation__control-label {
@@ -845,7 +849,7 @@ a.hero-navigation__item {
   text-decoration: none;
   text-transform: uppercase;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgb(16 16 16 / 12%);
+  -webkit-tap-highlight-color: var(--tap-highlight);
   transition: color 140ms ease-out;
 }
 
@@ -1223,6 +1227,12 @@ a.hero-navigation__item {
   object-fit: contain;
 }
 
+:root[data-theme='dark']
+  .skills-stage__item:is([data-skill-id='skill-express'], [data-skill-id='skill-github'])
+  .skills-stage__icon {
+  filter: brightness(0) invert(1);
+}
+
 .skills-callout {
   position: absolute;
   z-index: 4;
@@ -1237,7 +1247,7 @@ a.hero-navigation__item {
   height: 100%;
   overflow: visible;
   fill: none;
-  stroke: #101010;
+  stroke: var(--ink);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2;
@@ -1248,10 +1258,10 @@ a.hero-navigation__item {
   display: block;
   max-width: min(14rem, calc(100vw - 1.25rem));
   padding: 6px 12px;
-  border: 2px solid #101010;
+  border: 2px solid var(--ink);
   border-radius: 4px;
-  background: #fff;
-  color: #101010;
+  background: var(--surface);
+  color: var(--ink);
   font-family: 'Archivo', sans-serif;
   font-size: clamp(0.78rem, 1.15vw, 0.95rem);
   font-weight: 500;
@@ -1303,14 +1313,14 @@ a.hero-navigation__item {
   overflow: hidden;
   overscroll-behavior: contain;
   color: var(--text-primary);
-  border: 1px solid rgb(16 16 16 / 30%);
+  border: 1px solid var(--border-medium);
   border-radius: 16px;
   background: var(--canvas);
   box-shadow: 0 24px 70px rgb(16 16 16 / 22%);
 }
 
 .cv-viewer::backdrop {
-  background: rgb(16 16 16 / 64%);
+  background: var(--overlay-backdrop);
 }
 
 .cv-viewer__panel {
@@ -1331,13 +1341,13 @@ a.hero-navigation__item {
 }
 
 .cv-viewer__header {
-  border-bottom: 1px solid rgb(16 16 16 / 18%);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .cv-viewer__footer {
   justify-content: flex-end;
   flex-wrap: wrap;
-  border-top: 1px solid rgb(16 16 16 / 18%);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .cv-viewer__eyebrow {
@@ -1363,7 +1373,7 @@ a.hero-navigation__item {
   padding: 0;
   place-items: center;
   color: var(--ink);
-  border: 1px solid rgb(16 16 16 / 24%);
+  border: 1px solid var(--border-subtle);
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
@@ -1409,8 +1419,8 @@ a.hero-navigation__item {
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #73736f #e8e8e4;
-  background: #e8e8e4;
+  scrollbar-color: var(--scrollbar-thumb) var(--surface-muted);
+  background: var(--surface-muted);
 }
 
 .cv-viewer__document--image {
@@ -1446,17 +1456,17 @@ a.hero-navigation__item {
 }
 
 .cv-viewer__document::-webkit-scrollbar-track {
-  background: #e8e8e4;
+  background: var(--surface-muted);
 }
 
 .cv-viewer__document::-webkit-scrollbar-thumb {
-  border: 2px solid #e8e8e4;
+  border: 2px solid var(--surface-muted);
   border-radius: 999px;
-  background: #73736f;
+  background: var(--scrollbar-thumb);
 }
 
 .cv-viewer__document::-webkit-scrollbar-thumb:hover {
-  background: #4d4d49;
+  background: var(--scrollbar-thumb-hover);
 }
 
 .cv-viewer__document iframe {

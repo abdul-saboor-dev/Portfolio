@@ -54,7 +54,7 @@ export function createContactSequence(root) {
     if (progress > 0.0001) gsap.set(indicator, { opacity: controlVisibility });
     gsap.set(stage, {
       autoAlpha: progress > 0.0001 ? 1 : 0,
-      backgroundColor: `rgba(245, 245, 242, ${backdrop})`,
+      '--contact-backdrop-opacity': backdrop,
       pointerEvents: progress > 0.5 ? 'auto' : 'none',
     });
     gsap.set(inner, {

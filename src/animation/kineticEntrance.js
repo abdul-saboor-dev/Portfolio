@@ -212,7 +212,9 @@ const trailForMovement = (sample, x, y, now, scale, suppressTrail) => {
   const nearAlpha = 0.022 + strength * 0.04;
   const farAlpha = 0.007 + strength * 0.014;
 
-  return `${nearX.toFixed(2)}px ${nearY.toFixed(2)}px 0.35px rgba(16, 16, 16, ${nearAlpha.toFixed(3)}), ${farX.toFixed(2)}px ${farY.toFixed(2)}px 0.8px rgba(16, 16, 16, ${farAlpha.toFixed(3)})`;
+  const ink =
+    document.documentElement.dataset.theme === 'dark' ? '245, 245, 242' : '16, 16, 16';
+  return `${nearX.toFixed(2)}px ${nearY.toFixed(2)}px 0.35px rgba(${ink}, ${nearAlpha.toFixed(3)}), ${farX.toFixed(2)}px ${farY.toFixed(2)}px 0.8px rgba(${ink}, ${farAlpha.toFixed(3)})`;
 };
 
 export function createKineticEntrance(root) {

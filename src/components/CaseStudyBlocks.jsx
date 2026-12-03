@@ -219,7 +219,7 @@ function CaseStudyBlock({
         <BlockHeading {...heading} />
         <ul className="case-block__technologies">
           {block.technologyRefs.map((item) => (
-            <li key={item._id}>
+            <li key={item._id} data-skill-id={item._id}>
               {item.logoUrl && <img src={item.logoUrl} alt="" loading="lazy" />}
               <span data-cms-edit={`skill|${item._id}|name`}>{item.name}</span>
             </li>

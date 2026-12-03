@@ -333,6 +333,26 @@ test('minimal Details omit empty optional regions', async ({ page }) => {
   await expect(dialog.locator('.project-window__body')).toBeVisible();
 });
 
+test('dark project Details retain readable controls and original image colors', async ({
+  page,
+}, testInfo) => {
+  await page.addInitScript(() => localStorage.setItem('portfolio-theme', 'dark'));
+  await mockDetailProject(page);
+  await page.goto('/projects/dae2uni-pathway');
+  const dialog = page.getByRole('dialog', { name: 'DAE2UNI Pathway details' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.project-window__scroll')).toHaveCSS(
+    'background-color',
+    'rgb(16, 16, 16)',
+  );
+  await expect(dialog.locator('.project-window__cover img')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Go back' })).toBeVisible();
+  if (process.env.CAPTURE_VISUAL)
+    await page.screenshot({
+      path: `test-results/theme-dark-details-${testInfo.project.name}.png`,
+    });
+});
+
 test('Creative Details balance long copy and supporting media', async ({
   page,
 }, testInfo) => {
