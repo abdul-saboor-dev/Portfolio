@@ -93,11 +93,14 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     "imageAlt": desktopPreview.alt,
     showGithub,
     showLive,
+    showDetails,
+    showCaseStudy,
     visible
   },
   "creativeWork": *[_type == "creativeWork" && visible == true] | order(order asc, _createdAt asc){
     _id, title, "slug": slug.current, category, description, extendedDescription,
     order, visible, featured, alt, externalUrl, tools,
+    liveUrl, githubUrl, showLive, showGithub, showDetails, showCaseStudy, caseStudy,
     "toolRefs": toolRefs[]->{
       _id, name, "logoUrl": logo.asset->url, "logoAlt": logo.alt,
       "category": category->title

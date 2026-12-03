@@ -80,12 +80,53 @@ export const project = defineType({
       title: 'Show GitHub link',
       type: 'boolean',
       initialValue: true,
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          !value || context.document?.githubUrl
+            ? true
+            : 'Add a GitHub URL before enabling its link.',
+        ),
     }),
     defineField({
       name: 'showLive',
       title: 'Show live link',
       type: 'boolean',
       initialValue: true,
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          !value || context.document?.liveUrl
+            ? true
+            : 'Add a live URL before enabling its link.',
+        ),
+    }),
+    defineField({
+      name: 'showDetails',
+      title: 'Enable project details',
+      type: 'boolean',
+      initialValue: false,
+      description:
+        'Opens the editorial project window when an extended description exists.',
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          !value || context.document?.extendedDescription?.trim()
+            ? true
+            : 'Add an extended description before enabling Details.',
+        ),
+    }),
+    defineField({
+      name: 'showCaseStudy',
+      title: 'Enable case study',
+      type: 'boolean',
+      initialValue: false,
+      description:
+        'Takes priority over Details when the case study contains published content.',
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          !value ||
+          context.document?.caseStudy?.blocks?.some((block) => block.visible !== false)
+            ? true
+            : 'Add at least one visible case study block before enabling the case study.',
+        ),
     }),
     defineField({
       name: 'extendedDescription',
@@ -179,7 +220,14 @@ export const project = defineType({
       'media',
     ].includes(field.name)
       ? 'media'
-      : ['githubUrl', 'liveUrl', 'showGithub', 'showLive'].includes(field.name)
+      : [
+            'githubUrl',
+            'liveUrl',
+            'showGithub',
+            'showLive',
+            'showDetails',
+            'showCaseStudy',
+          ].includes(field.name)
         ? 'links'
         : ['extendedDescription', 'description', 'caseStudy', 'seo'].includes(field.name)
           ? 'advanced'

@@ -293,6 +293,14 @@ const projectSchema = z
       .boolean()
       .nullish()
       .transform((value) => value ?? true),
+    showDetails: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? false),
+    showCaseStudy: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? false),
     visible: z
       .boolean()
       .nullish()
@@ -329,11 +337,28 @@ const creativeWorkSchema = z
     featured: z.boolean().nullable().optional(),
     alt: z.string().trim().min(1).max(160),
     externalUrl: safeExternalUrlSchema.nullable().optional(),
+    liveUrl: safeExternalUrlSchema.nullable().optional(),
+    githubUrl: safeExternalUrlSchema.nullable().optional(),
+    showLive: z.boolean().nullish(),
+    showGithub: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? false),
+    showDetails: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? false),
+    showCaseStudy: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? false),
+    caseStudy: z.record(z.string(), z.unknown()).nullable().optional(),
     visible: z.boolean().default(true),
     order: z.number().int().min(0).default(0),
   })
   .transform((work) => ({
     ...work,
+    showLive: work.showLive ?? Boolean(work.liveUrl || work.externalUrl),
     legacyTools: work.tools ?? [],
     tools: work.toolRefs.length
       ? work.toolRefs.map((technology) => technology.name)

@@ -7,6 +7,7 @@ import {
 } from 'react';
 import ViewerCloseButton from './ViewerCloseButton.jsx';
 import { galleryWindow } from '../projects/galleryWindow.js';
+import { projectExternalActions } from '../projects/actions.js';
 import '../styles/projects.css';
 
 const subscribe = () => () => {};
@@ -71,6 +72,7 @@ function Artwork({ work }) {
   );
 }
 function ProjectDetail({ project, uiLabels }) {
+  const actions = projectExternalActions(project);
   return (
     <>
       <p className="projects__category" data-cms-edit={`project|${project._id}|category`}>
@@ -92,9 +94,9 @@ function ProjectDetail({ project, uiLabels }) {
         </p>
       )}
       <div className="projects__links">
-        {project.showLive && project.liveUrl && (
+        {actions.live && (
           <a
-            href={project.liveUrl}
+            href={actions.live}
             target="_blank"
             rel="noreferrer"
             data-cms-edit={`project|${project._id}|liveUrl`}
@@ -102,9 +104,9 @@ function ProjectDetail({ project, uiLabels }) {
             {uiLabels?.live || 'Live'} ↗
           </a>
         )}
-        {project.showGithub && project.githubUrl && (
+        {actions.github && (
           <a
-            href={project.githubUrl}
+            href={actions.github}
             target="_blank"
             rel="noreferrer"
             data-cms-edit={`project|${project._id}|githubUrl`}
@@ -430,14 +432,24 @@ function ProjectsSection({
                           >
                             {uiLabels?.viewArtwork || 'View artwork'}
                           </button>
-                          {item.externalUrl && (
+                          {projectExternalActions(item, 'creative').live && (
                             <a
-                              href={item.externalUrl}
+                              href={projectExternalActions(item, 'creative').live}
                               target="_blank"
                               rel="noreferrer"
-                              data-cms-edit={`creativeWork|${item._id}|externalUrl`}
+                              data-cms-edit={`creativeWork|${item._id}|${item.liveUrl ? 'liveUrl' : 'externalUrl'}`}
                             >
-                              Open ↗
+                              {uiLabels?.live || 'Live'} ↗
+                            </a>
+                          )}
+                          {projectExternalActions(item, 'creative').github && (
+                            <a
+                              href={item.githubUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              data-cms-edit={`creativeWork|${item._id}|githubUrl`}
+                            >
+                              {uiLabels?.github || 'GitHub'} ↗
                             </a>
                           )}
                         </div>

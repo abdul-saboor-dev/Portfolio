@@ -79,6 +79,69 @@ export const creativeWork = defineType({
       validation: (rule) => rule.uri({ scheme: ['http', 'https'] }),
     }),
     defineField({
+      name: 'liveUrl',
+      title: 'Live URL',
+      type: 'url',
+      description: 'Optional. The existing External link remains a fallback.',
+      validation: (rule) => rule.uri({ scheme: ['http', 'https'] }),
+    }),
+    defineField({
+      name: 'githubUrl',
+      title: 'GitHub URL',
+      type: 'url',
+      validation: (rule) => rule.uri({ scheme: ['http', 'https'] }),
+    }),
+    defineField({
+      name: 'showLive',
+      title: 'Show live link',
+      type: 'boolean',
+      description: 'When unset, follows the existing External link.',
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          !value || context.document?.liveUrl || context.document?.externalUrl
+            ? true
+            : 'Add a live URL before enabling its link.',
+        ),
+    }),
+    defineField({
+      name: 'showGithub',
+      title: 'Show GitHub link',
+      type: 'boolean',
+      initialValue: false,
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          !value || context.document?.githubUrl
+            ? true
+            : 'Add a GitHub URL before enabling its link.',
+        ),
+    }),
+    defineField({
+      name: 'showDetails',
+      title: 'Enable project details',
+      type: 'boolean',
+      initialValue: false,
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          !value || context.document?.extendedDescription?.trim()
+            ? true
+            : 'Add an extended description before enabling Details.',
+        ),
+    }),
+    defineField({
+      name: 'showCaseStudy',
+      title: 'Enable case study',
+      type: 'boolean',
+      initialValue: false,
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          !value ||
+          context.document?.caseStudy?.blocks?.some((block) => block.visible !== false)
+            ? true
+            : 'Add at least one visible case study block before enabling the case study.',
+        ),
+    }),
+    defineField({ name: 'caseStudy', title: 'Editorial case study', type: 'caseStudy' }),
+    defineField({
       name: 'visible',
       title: 'Show on portfolio',
       type: 'boolean',
@@ -100,6 +163,13 @@ export const creativeWork = defineType({
             'series',
             'featured',
             'externalUrl',
+            'liveUrl',
+            'githubUrl',
+            'showLive',
+            'showGithub',
+            'showDetails',
+            'showCaseStudy',
+            'caseStudy',
           ].includes(field.name)
         ? 'advanced'
         : 'content',
