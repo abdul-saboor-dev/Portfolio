@@ -202,6 +202,13 @@ export const project = defineType({
       validation: (rule) => rule.max(20),
     }),
     defineField({
+      name: 'gallery',
+      title: 'Supporting image gallery',
+      type: 'caseGallery',
+      description:
+        'Optional for Details and Case Study. Images retain their natural aspect ratios.',
+    }),
+    defineField({
       name: 'caseStudy',
       title: 'Detailed case study',
       type: 'caseStudy',
@@ -220,6 +227,7 @@ export const project = defineType({
       'additionalScreenshots',
       'projectVideo',
       'media',
+      'gallery',
     ].includes(field.name)
       ? 'media'
       : [

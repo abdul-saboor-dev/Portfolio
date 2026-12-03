@@ -404,6 +404,67 @@
   font: inherit;
   cursor: pointer;
 }
+.case-block--caseGalleryChapter {
+  display: block;
+}
+.bento-gallery {
+  min-width: 0;
+}
+.bento-gallery h2 {
+  max-width: 14ch;
+  margin: 0 0 1.2rem;
+  font-family: 'League Gothic', sans-serif;
+  font-size: clamp(4.5rem, 9vw, 9.5rem);
+  font-weight: 400;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+.bento-gallery__introduction {
+  max-width: 44ch;
+  margin: 0 0 clamp(2rem, 4vw, 4rem);
+  font-size: clamp(1rem, 1.45vw, 1.4rem);
+  line-height: 1.5;
+}
+.bento-gallery__images {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+}
+.bento-gallery__row {
+  display: flex;
+  max-width: 100%;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.bento-gallery__row:nth-child(even) {
+  margin-left: auto;
+}
+.bento-gallery__tile {
+  flex: none;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.bento-gallery__tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.bento-gallery__tile figcaption {
+  margin: 0.5rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+.bento-gallery__stack {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.bento-gallery__stack .bento-gallery__tile {
+  width: 100% !important;
+}
 @media (max-width: 780px) {
   .case-block {
     grid-template-columns: 1fr;
@@ -438,6 +499,9 @@
     content: '↓';
     top: auto;
     bottom: -0.6rem;
+  }
+  .bento-gallery h2 {
+    font-size: clamp(4.5rem, 17vw, 8rem);
   }
 }
 @media (max-width: 780px) {

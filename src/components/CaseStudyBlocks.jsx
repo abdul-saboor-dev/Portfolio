@@ -10,7 +10,9 @@ function BlockHeading({ number, label, title }) {
   );
 }
 
-function CaseStudyBlock({ block, number, onReturn }) {
+import BentoGallery from './BentoGallery.jsx';
+
+function CaseStudyBlock({ block, number, onReturn, gallery }) {
   const title = block.heading || block.headline || block.title || block.requirement;
   const common = {
     className: `case-block case-block--${block._type}`,
@@ -172,12 +174,31 @@ function CaseStudyBlock({ block, number, onReturn }) {
         </button>
       </section>
     );
+  if (block._type === 'caseGalleryChapter')
+    return (
+      <section {...common}>
+        <p className="case-block__index">
+          {String(number).padStart(2, '0')}
+          {block.chapterLabel ? ` / ${block.chapterLabel}` : ''}
+        </p>
+        <BentoGallery
+          gallery={gallery}
+          heading={block.heading}
+          introduction={block.introduction}
+        />
+      </section>
+    );
   return null;
 }
 
 function CaseStudyBlocks({ project, kind, onReturn }) {
   const study = project.caseStudy;
   if (!study?.blocks?.length) return null;
+  const visibleBlocks = study.blocks.filter(
+    (block) =>
+      block._type !== 'caseGalleryChapter' ||
+      (project.gallery?.enabled && project.gallery.images?.length),
+  );
   return (
     <div
       className="case-study__chapters"
@@ -186,12 +207,13 @@ function CaseStudyBlocks({ project, kind, onReturn }) {
       {study.introduction && (
         <p className="case-study__introduction">{study.introduction}</p>
       )}
-      {study.blocks.map((block, index) => (
+      {visibleBlocks.map((block, index) => (
         <CaseStudyBlock
           key={block._key || `${block._type}-${index}`}
           block={block}
           number={index + 1}
           onReturn={onReturn}
+          gallery={project.gallery}
         />
       ))}
     </div>

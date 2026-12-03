@@ -337,6 +337,12 @@ const caseBlockSchema = z.discriminatedUnion('_type', [
   }),
   z.object({
     ...blockBase,
+    _type: z.literal('caseGalleryChapter'),
+    heading: caseHeadline,
+    introduction: optionalCaseText(CONTENT_LIMITS.caseStudyCopy),
+  }),
+  z.object({
+    ...blockBase,
     _type: z.literal('caseOutcome'),
     heading: caseHeadline,
     currentOutcome: caseText,
@@ -371,6 +377,44 @@ const caseStudySchema = z
   .nullable()
   .optional();
 
+const galleryImageSchema = z.object({
+  _key: z.string().min(1),
+  url: safeAssetUrlSchema,
+  alt: editorialText(160),
+  width: z.number().positive(),
+  height: z.number().positive(),
+  caption: optionalCaseText(160),
+  featured: z
+    .boolean()
+    .nullish()
+    .transform((value) => value ?? false),
+  visible: z
+    .boolean()
+    .nullish()
+    .transform((value) => value ?? true),
+});
+const caseGallerySchema = z
+  .object({
+    enabled: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? false),
+    heading: optionalCaseText(CONTENT_LIMITS.caseStudyHeadline),
+    introduction: optionalCaseText(CONTENT_LIMITS.caseStudyCopy),
+    images: z
+      .array(z.unknown())
+      .max(CONTENT_LIMITS.caseStudyGalleryImages)
+      .catch([])
+      .transform((items) =>
+        items.flatMap((item) => {
+          const parsed = galleryImageSchema.safeParse(item);
+          return parsed.success && parsed.data.visible ? [parsed.data] : [];
+        }),
+      ),
+  })
+  .nullable()
+  .optional();
+
 const projectSchema = z
   .object({
     _id: z.string(),
@@ -400,6 +444,7 @@ const projectSchema = z
       .array(z.unknown())
       .nullish()
       .transform((value) => value ?? []),
+    gallery: caseGallerySchema,
     caseStudy: caseStudySchema,
     seo: z.record(z.string(), z.unknown()).nullable().optional(),
     category: z.string().trim().min(1).max(90).default('Project'),
@@ -453,6 +498,7 @@ const creativeWorkSchema = z
     artworkRatio: z.number().min(0.4).max(1.8).nullable().optional(),
     fullSizeUrl: safeAssetUrlSchema.nullable().optional(),
     additionalArtworks: z.array(z.unknown()).nullable().optional(),
+    gallery: caseGallerySchema,
     video: z.unknown().nullable().optional(),
     tools: z.array(z.string().trim().min(1).max(80)).nullable().optional(),
     toolRefs: technologyReferencesSchema,

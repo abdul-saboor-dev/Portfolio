@@ -11,6 +11,7 @@ import { skillCategory } from './documents/skillCategory.js';
 import { skillsPresentation } from './documents/skillsPresentation.js';
 import { blockContent } from './objects/blockContent.js';
 import { caseStudy } from './objects/caseStudy.js';
+import { caseGallery } from './objects/caseGallery.js';
 import { editorialBlocks } from './objects/editorialBlocks.js';
 import { projectMedia } from './objects/projectMedia.js';
 import { seo } from './objects/seo.js';
@@ -24,6 +25,7 @@ export const schemaTypes = [
   seo,
   projectMedia,
   caseStudy,
+  caseGallery,
   ...editorialBlocks,
   profile,
   about,

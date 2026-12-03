@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from '../animation/gsap.js';
 import { projectExternalActions } from '../projects/actions.js';
 import CaseStudyBlocks from './CaseStudyBlocks.jsx';
+import BentoGallery from './BentoGallery.jsx';
 import '../styles/project-window.css';
 
 function rectOf(element) {
@@ -290,6 +291,7 @@ function ProjectWindow({
             {mode === 'caseStudy' && (
               <CaseStudyBlocks project={project} kind={kind} onReturn={onRequestClose} />
             )}
+            {mode === 'details' && <BentoGallery gallery={project.gallery} />}
           </article>
         ) : (
           <div className="project-window__unavailable">

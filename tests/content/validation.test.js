@@ -225,6 +225,42 @@ test('ordered case study blocks validate and hidden chapters leave no numbering 
   );
 });
 
+test('supporting galleries keep valid visible images and reject more than ten', () => {
+  const image = (index) => ({
+    _key: `image-${index}`,
+    url: `/projects/image-${index}.png`,
+    alt: `Screen ${index}`,
+    width: 400 + index,
+    height: 600,
+    visible: index !== 1,
+  });
+  const project = {
+    ...PROJECTS_FALLBACK[0],
+    gallery: {
+      enabled: true,
+      heading: 'A closer look.',
+      images: [image(0), image(1), image(2)],
+    },
+  };
+  const valid = validatePortfolioContent({ projects: [project] });
+  assert.deepEqual(
+    valid.content.projects[0].gallery.images.map((item) => item._key),
+    ['image-0', 'image-2'],
+  );
+  const excessive = validatePortfolioContent({
+    projects: [
+      {
+        ...project,
+        gallery: {
+          ...project.gallery,
+          images: Array.from({ length: 11 }, (_, index) => image(index)),
+        },
+      },
+    ],
+  });
+  assert.equal(excessive.content.projects[0].gallery.images.length, 0);
+});
+
 test('published CV metadata is validated without requiring a privileged token', () => {
   const result = validatePortfolioContent({
     profile: {

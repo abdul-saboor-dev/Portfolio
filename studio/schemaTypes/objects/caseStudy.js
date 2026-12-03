@@ -12,6 +12,7 @@ const blockTypes = [
   'caseTechnology',
   'caseOutcome',
   'caseClosing',
+  'caseGalleryChapter',
 ];
 
 export const caseStudy = defineType({

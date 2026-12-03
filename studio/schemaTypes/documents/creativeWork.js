@@ -60,6 +60,11 @@ export const creativeWork = defineType({
       validation: (rule) => rule.custom(validateImage('artwork')),
     }),
     defineField({ name: 'additionalArtworks', type: 'array', of: [{ type: 'image' }] }),
+    defineField({
+      name: 'gallery',
+      title: 'Supporting image gallery',
+      type: 'caseGallery',
+    }),
     defineField({ name: 'video', type: 'file' }),
     defineField({
       name: 'tools',
@@ -162,9 +167,14 @@ export const creativeWork = defineType({
     orderField,
   ].map((field) => ({
     ...field,
-    group: ['artwork', 'fullSize', 'additionalArtworks', 'video', 'alt'].includes(
-      field.name,
-    )
+    group: [
+      'artwork',
+      'fullSize',
+      'additionalArtworks',
+      'gallery',
+      'video',
+      'alt',
+    ].includes(field.name)
       ? 'artwork'
       : [
             'extendedDescription',

@@ -83,6 +83,16 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     githubUrl,
     liveUrl,
     media,
+    gallery{
+      enabled, heading, introduction,
+      images[]{
+        _key, caption, featured, visible,
+        "url": image.asset->url,
+        "alt": image.alt,
+        "width": image.asset->metadata.dimensions.width,
+        "height": image.asset->metadata.dimensions.height
+      }
+    },
     caseStudy{
       ...,
       blocks[]{
@@ -134,6 +144,16 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     },
     series, video,
     additionalArtworks,
+    gallery{
+      enabled, heading, introduction,
+      images[]{
+        _key, caption, featured, visible,
+        "url": image.asset->url,
+        "alt": image.alt,
+        "width": image.asset->metadata.dimensions.width,
+        "height": image.asset->metadata.dimensions.height
+      }
+    },
     "artworkUrl": artwork.asset->url,
     "artworkRatio": artwork.asset->metadata.dimensions.aspectRatio,
     "fullSizeUrl": fullSize.asset->url

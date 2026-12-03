@@ -198,6 +198,11 @@ export const editorialBlocks = [
     heading(),
     technologyReferencesField({ name: 'technologyRefs', title: 'Technologies' }),
   ]),
+  block('caseGalleryChapter', 'Supporting image gallery chapter', [
+    label(),
+    heading(),
+    copy('introduction', 'Gallery introduction'),
+  ]),
   block('caseOutcome', 'Current outcome and roadmap', [
     heading(),
     copy('currentOutcome', 'Current outcome', true),
