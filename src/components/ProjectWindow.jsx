@@ -31,7 +31,6 @@ function ProjectWindow({
   const closingRef = useRef(false);
   const scrollYRef = useRef(0);
   const overflowRef = useRef('');
-  const [progress, setProgress] = useState(0);
   const [inspector, setInspector] = useState(null);
   const actions = project ? projectExternalActions(project, kind) : null;
   const editSource = project
@@ -118,7 +117,7 @@ function ProjectWindow({
         animateImage(destination, origin, () => {
           finishClose();
         });
-        gsap.to([dialog.querySelector('.project-window__header'), scroller], {
+        gsap.to([closeRef.current, scroller], {
           opacity: 0,
           duration: 0.45,
           ease: 'power2.in',
@@ -150,16 +149,13 @@ function ProjectWindow({
     overflowRef.current = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     dialog.showModal();
-    closeRef.current?.focus({ preventScroll: true });
+    dialog.focus({ preventScroll: true });
     gsap.set(dialog, { y: 0, opacity: 1 });
     const frame = requestAnimationFrame(() => {
       const origin = rectOf(sourceRef.current);
       const destination = rectOf(coverRef.current);
       if (origin && destination && !reduced()) {
-        const surfaces = [
-          dialog.querySelector('.project-window__header'),
-          scrollRef.current,
-        ];
+        const surfaces = [closeRef.current, scrollRef.current];
         gsap.set(surfaces, { opacity: 0 });
         animateImage(origin, destination, () => {});
         gsap.to(surfaces, {
@@ -200,17 +196,11 @@ function ProjectWindow({
       window.removeEventListener('portfolio:project-window-close', onCloseSignal);
   });
 
-  const updateProgress = () => {
-    const scroller = scrollRef.current;
-    if (!scroller) return;
-    const available = scroller.scrollHeight - scroller.clientHeight;
-    setProgress(available > 0 ? scroller.scrollTop / available : 0);
-  };
-
   return createPortal(
     <dialog
       ref={dialogRef}
       className="project-window"
+      tabIndex={-1}
       aria-label={
         project
           ? `${project.title} ${mode === 'caseStudy' ? 'case study' : 'details'}`
@@ -227,25 +217,15 @@ function ProjectWindow({
         }
       }}
     >
-      <header className="project-window__header">
-        <span className="project-window__identity" aria-label="AS identity">
-          AS
-        </span>
-        <button
-          ref={closeRef}
-          type="button"
-          className="project-window__back"
-          onClick={onRequestClose}
-        >
-          Go back <span aria-hidden="true">↗</span>
-        </button>
-        <span
-          className="project-window__progress"
-          aria-hidden="true"
-          style={{ transform: `scaleX(${progress})` }}
-        />
-      </header>
-      <div ref={scrollRef} className="project-window__scroll" onScroll={updateProgress}>
+      <button
+        ref={closeRef}
+        type="button"
+        className="project-window__back"
+        onClick={onRequestClose}
+      >
+        <span aria-hidden="true">←</span> Go Back
+      </button>
+      <div ref={scrollRef} className="project-window__scroll">
         {project ? (
           <article className="project-window__article">
             <p

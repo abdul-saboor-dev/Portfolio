@@ -25,7 +25,7 @@ async function mockDetailProject(page, projectPatch = {}) {
 
 test('case study chapters retain editorial order and natural reading progress', async ({
   page,
-}) => {
+}, testInfo) => {
   await mockDetailProject(page, {
     showDetails: false,
     showCaseStudy: true,
@@ -68,6 +68,17 @@ test('case study chapters retain editorial order and natural reading progress', 
     '2',
   );
   await expect(dialog.getByText('Zod', { exact: true })).toBeVisible();
+  await expect(
+    dialog.locator('.project-window__header, .project-window__progress'),
+  ).toHaveCount(0);
+  const back = dialog.getByRole('button', { name: 'Go Back' });
+  const backAtStart = await back.boundingBox();
+  if (process.env.CAPTURE_VISUAL)
+    await page.screenshot({
+      path: `test-results/project-window-start-${testInfo.project.name}.png`,
+    });
+  await page.keyboard.press('Tab');
+  await expect(back).toBeFocused();
   await expect(dialog.getByRole('heading', { name: 'DAE2UNI Pathway' })).toHaveAttribute(
     'data-sanity',
     /project/,
@@ -81,12 +92,30 @@ test('case study chapters retain editorial order and natural reading progress', 
     /caseStudy/,
   );
   await dialog.locator('.project-window__scroll').evaluate((element) => {
+    element.scrollTop = element.scrollHeight / 2;
+  });
+  await expect(back).toBeVisible();
+  const backAtMiddle = await back.boundingBox();
+  expect(Math.abs(backAtMiddle.x - backAtStart.x)).toBeLessThan(1);
+  expect(Math.abs(backAtMiddle.y - backAtStart.y)).toBeLessThan(1);
+  if (process.env.CAPTURE_VISUAL)
+    await page.screenshot({
+      path: `test-results/project-window-middle-${testInfo.project.name}.png`,
+    });
+  await dialog.locator('.project-window__scroll').evaluate((element) => {
     element.scrollTop = element.scrollHeight;
   });
-  await expect(dialog.locator('.project-window__progress')).toHaveCSS(
-    'transform',
-    'matrix(1, 0, 0, 1, 0, 0)',
-  );
+  await expect(back).toBeVisible();
+  const backAtEnd = await back.boundingBox();
+  expect(Math.abs(backAtEnd.y - backAtStart.y)).toBeLessThan(1);
+  const returnAction = await dialog
+    .getByRole('button', { name: 'Return to portfolio' })
+    .boundingBox();
+  expect(returnAction.y + returnAction.height).toBeLessThan(backAtEnd.y);
+  if (process.env.CAPTURE_VISUAL)
+    await page.screenshot({
+      path: `test-results/project-window-end-${testInfo.project.name}.png`,
+    });
   await dialog.getByRole('button', { name: 'Return to portfolio' }).click();
   await expect(dialog).toHaveCount(0);
 });
