@@ -86,6 +86,8 @@ test('reduced-motion Projects do not widen the mobile viewport', async ({ page }
     await invitation
       .getByRole('button', { name: 'Dismiss fullscreen invitation' })
       .click();
-    await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Switch to dark theme' }),
+    ).toBeVisible();
   }
 });

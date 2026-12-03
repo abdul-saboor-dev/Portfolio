@@ -87,10 +87,9 @@ test('bulb reflects the saved theme and toggles the real page colors', async ({
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
-test('bulb theme switch uses a radial snapshot and remains reversible', async (
-  { page },
-  testInfo,
-) => {
+test('bulb theme switch uses a radial snapshot and remains reversible', async ({
+  page,
+}, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await page.waitForFunction(
