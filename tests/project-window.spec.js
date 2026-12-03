@@ -23,6 +23,53 @@ async function mockDetailProject(page, projectPatch = {}) {
   );
 }
 
+async function mockCreativeDetails(page) {
+  await page.addInitScript(() => {
+    window.__PORTFOLIO_PREVIEW__ = true;
+    window.__PORTFOLIO_STUDIO_URL__ = 'http://localhost:3333';
+  });
+  await page.route('**/api/draft-mode/content', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        creativeWork: [
+          {
+            _id: 'creative-details-fixture',
+            slug: 'creative-details-fixture',
+            title: 'Editorial exploration',
+            category: 'Visual study',
+            description: 'An editorial study with a deliberately different composition.',
+            extendedDescription:
+              'A longer description of the artwork and the choices behind it. '.repeat(9),
+            artworkUrl: '/projects/portrait-desktop.png',
+            artworkRatio: 16 / 9,
+            alt: 'Editorial exploration artwork',
+            showDetails: true,
+            showCaseStudy: false,
+            showLive: false,
+            showGithub: false,
+            visible: true,
+            order: 0,
+            gallery: {
+              enabled: true,
+              images: [
+                {
+                  _key: 'supporting',
+                  url: '/projects/legacy-desktop.png',
+                  width: 1440,
+                  height: 810,
+                  alt: 'Supporting visual study',
+                  caption: 'Supporting visual study',
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    }),
+  );
+}
+
 test('case study chapters retain editorial order and natural reading progress', async ({
   page,
 }, testInfo) => {
@@ -269,6 +316,45 @@ test('published project details load directly, scroll naturally, and return', as
   await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page).toHaveURL('/');
   await expect(dialog).toHaveCount(0);
+});
+
+test('minimal Details omit empty optional regions', async ({ page }) => {
+  await mockDetailProject(page, {
+    status: null,
+    projectRole: null,
+    showLive: false,
+    showGithub: false,
+    gallery: { enabled: false, images: [] },
+  });
+  await page.goto('/projects/dae2uni-pathway');
+  const dialog = page.getByRole('dialog', { name: 'DAE2UNI Pathway details' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.project-window__actions, .bento-gallery')).toHaveCount(0);
+  await expect(dialog.locator('.project-window__body')).toBeVisible();
+});
+
+test('Creative Details balance long copy and supporting media', async ({
+  page,
+}, testInfo) => {
+  await mockCreativeDetails(page);
+  await page.setViewportSize(
+    testInfo.project.name === 'mobile-chromium'
+      ? { width: 390, height: 844 }
+      : { width: 1366, height: 768 },
+  );
+  await page.goto('/projects/creative-details-fixture');
+  const dialog = page.getByRole('dialog', { name: 'Editorial exploration details' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.project-window__actions')).toHaveCount(0);
+  await expect(dialog.locator('.bento-gallery__tile')).toHaveCount(1);
+  await expect(
+    dialog.getByText('Supporting visual study', { exact: true }),
+  ).toBeVisible();
+  const cover = await dialog.locator('.project-window__cover').boundingBox();
+  const overview = await dialog.locator('.project-window__overview').boundingBox();
+  if (testInfo.project.name === 'mobile-chromium')
+    expect(overview.y).toBeGreaterThan(cover.y + cover.height);
+  else expect(overview.x).toBeGreaterThan(cover.x + cover.width);
 });
 
 test('gallery opens a shared-cover window and restores scroll, selection, and focus', async ({

@@ -208,6 +208,8 @@ function ProjectWindow({
     <dialog
       ref={dialogRef}
       className="project-window"
+      data-kind={kind}
+      data-mode={mode}
       tabIndex={-1}
       aria-label={
         project
@@ -300,32 +302,34 @@ function ProjectWindow({
                     {(project.technologies || project.tools).join(' / ')}
                   </p>
                 )}
-                <div className="project-window__actions">
-                  {actions.live && (
-                    <a
-                      href={actions.live}
-                      target="_blank"
-                      rel="noreferrer"
-                      data-cms-edit={`${editSource}${kind === 'creative' && !project.liveUrl ? 'externalUrl' : 'liveUrl'}`}
-                    >
-                      Live ↗
-                    </a>
-                  )}
-                  {actions.github && (
-                    <a
-                      href={actions.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      data-cms-edit={`${editSource}githubUrl`}
-                    >
-                      GitHub ↗
-                    </a>
-                  )}
-                </div>
+                {(actions.live || actions.github) && (
+                  <div className="project-window__actions">
+                    {actions.live && (
+                      <a
+                        href={actions.live}
+                        target="_blank"
+                        rel="noreferrer"
+                        data-cms-edit={`${editSource}${kind === 'creative' && !project.liveUrl ? 'externalUrl' : 'liveUrl'}`}
+                      >
+                        Live ↗
+                      </a>
+                    )}
+                    {actions.github && (
+                      <a
+                        href={actions.github}
+                        target="_blank"
+                        rel="noreferrer"
+                        data-cms-edit={`${editSource}githubUrl`}
+                      >
+                        GitHub ↗
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
             {project.extendedDescription && (
-              <section className="project-window__body">
+              <section className="project-window__body" aria-label="Project overview">
                 <p data-cms-edit={`${editSource}extendedDescription`}>
                   {project.extendedDescription}
                 </p>

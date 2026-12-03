@@ -149,6 +149,23 @@
   padding-top: 2rem;
   border-top: 1px solid rgb(16 16 16 / 25%);
 }
+.project-window[data-mode='details'] .project-window__body {
+  max-width: none;
+  margin-top: clamp(2rem, 4vw, 4rem);
+}
+.project-window[data-mode='details'] .project-window__body p {
+  max-width: 68ch;
+}
+.project-window__article > .bento-gallery {
+  margin-top: clamp(2.5rem, 5vw, 5rem);
+}
+.project-window[data-kind='creative'] .project-window__opening {
+  grid-template-columns: minmax(0, 0.85fr) minmax(20rem, 1.15fr);
+  align-items: center;
+}
+.project-window[data-kind='creative'] .project-window__cover {
+  width: min(100%, 34rem);
+}
 .project-window__unavailable {
   padding: 12vh 6vw;
 }
@@ -675,6 +692,9 @@
   .project-window__opening {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
+  }
+  .project-window[data-kind='creative'] .project-window__opening {
+    grid-template-columns: minmax(0, 1fr);
   }
   .project-window h1 {
     font-size: clamp(4.25rem, 19vw, 8rem);
