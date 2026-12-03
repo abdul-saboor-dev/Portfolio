@@ -1,4 +1,5 @@
 import KineticHero from './components/KineticHero.jsx';
+import GlobalViewingControls from './components/GlobalViewingControls.jsx';
 import { usePortfolioContent } from './cms/index.js';
 import { useSiteMetadata } from './cms/useSiteMetadata.js';
 
@@ -30,6 +31,7 @@ function App() {
           siteSettings={content.siteSettings}
         />
       </main>
+      <GlobalViewingControls />
     </>
   );
 }

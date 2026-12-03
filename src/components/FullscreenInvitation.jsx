@@ -7,7 +7,6 @@ function FullscreenInvitation({ rootRef }) {
   const tweenRef = useRef(null);
   const resolvedRef = useRef(false);
   const [visible, setVisible] = useState(false);
-  const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [error, setError] = useState('');
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -69,7 +68,6 @@ function FullscreenInvitation({ rootRef }) {
 
   useEffect(() => {
     const onChange = () => {
-      setFullscreen(Boolean(document.fullscreenElement));
       if (document.fullscreenElement)
         window.dispatchEvent(new Event('portfolio:fullscreen-invitation-dismiss'));
     };
@@ -167,15 +165,6 @@ function FullscreenInvitation({ rootRef }) {
           <span aria-hidden="true">⛶</span> Enter fullscreen ↗
         </button>
       </aside>
-      {fullscreen && !window.__PORTFOLIO_PREVIEW__ && (
-        <button
-          type="button"
-          className="fullscreen-invitation__exit"
-          onClick={() => document.exitFullscreen?.()}
-        >
-          Exit fullscreen ↗
-        </button>
-      )}
     </>
   );
 }

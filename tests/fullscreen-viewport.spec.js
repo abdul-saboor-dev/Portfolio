@@ -110,3 +110,20 @@ test('authenticated preview does not prompt for fullscreen', async ({ page }) =>
   await ready(page);
   await expect(page.getByLabel('Fullscreen experience')).toBeHidden();
 });
+
+test('dismissal leaves an independent fullscreen control and overlays take priority', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await ready(page);
+  const invitation = page.getByLabel('Fullscreen experience');
+  await expect(invitation).toBeVisible();
+  await invitation.getByRole('button', { name: 'Dismiss fullscreen invitation' }).click();
+  await expect(invitation).toBeHidden();
+  const control = page.getByRole('button', { name: 'Enter fullscreen' });
+  await expect(control).toBeVisible();
+  await page.getByRole('button', { name: /View CV/i }).click();
+  await expect(page.getByRole('dialog', { name: /CV/i })).toBeVisible();
+  await expect(control).toHaveCount(0);
+});
