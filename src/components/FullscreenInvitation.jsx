@@ -2,12 +2,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { gsap } from '../animation/gsap.js';
 import '../styles/fullscreen-invitation.css';
 
-const SESSION_KEY = 'portfolio-fullscreen-invitation-seen';
-let shownThisPage = false;
-
 function FullscreenInvitation({ rootRef }) {
   const panelRef = useRef(null);
   const tweenRef = useRef(null);
+  const resolvedRef = useRef(false);
   const [visible, setVisible] = useState(false);
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [error, setError] = useState('');
@@ -19,58 +17,103 @@ function FullscreenInvitation({ rootRef }) {
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || window.__PORTFOLIO_PREVIEW__ || location.pathname === '/preview')
+    if (!root) return undefined;
+    const resolve = () => {
+      if (resolvedRef.current) return;
+      resolvedRef.current = true;
+      setVisible(false);
+      document.documentElement.dataset.fullscreenInvitation = 'resolved';
+      window.dispatchEvent(new Event('portfolio:fullscreen-invitation-resolved'));
+    };
+    if (window.__PORTFOLIO_PREVIEW__ || location.pathname === '/preview') {
+      resolve();
       return undefined;
+    }
     const available =
       typeof document.documentElement.requestFullscreen === 'function' &&
       document.fullscreenEnabled !== false;
-    if (!available) return undefined;
-    let seen = shownThisPage;
-    try {
-      seen ||= sessionStorage.getItem(SESSION_KEY) === 'true';
-    } catch {
-      /* Storage may be blocked. */
+    const noRoom = matchMedia(
+      '(max-width: 600px) and (max-height: 740px), (max-height: 540px)',
+    ).matches;
+    if (!available || document.fullscreenElement || noRoom) {
+      resolve();
+      return undefined;
     }
     let section = 'home';
     const reveal = () => {
       if (
-        seen ||
+        resolvedRef.current ||
         root.dataset.entrance !== 'complete' ||
         section !== 'home' ||
         document.fullscreenElement
       )
         return;
-      seen = true;
-      shownThisPage = true;
-      try {
-        sessionStorage.setItem(SESSION_KEY, 'true');
-      } catch {
-        /* In-memory guard remains active. */
-      }
       setVisible(true);
     };
     const onSection = (event) => {
       section = event.detail?.id || 'home';
-      if (section !== 'home') setVisible(false);
+      if (section !== 'home') resolve();
       else reveal();
     };
+    const onResolved = () => resolve();
     root.addEventListener('kinetic:entrance-complete', reveal);
     window.addEventListener('kinetic:section-change', onSection);
+    window.addEventListener('portfolio:fullscreen-invitation-dismiss', onResolved);
     reveal();
     return () => {
       root.removeEventListener('kinetic:entrance-complete', reveal);
       window.removeEventListener('kinetic:section-change', onSection);
+      window.removeEventListener('portfolio:fullscreen-invitation-dismiss', onResolved);
     };
   }, [rootRef]);
 
   useEffect(() => {
     const onChange = () => {
       setFullscreen(Boolean(document.fullscreenElement));
-      if (document.fullscreenElement) setVisible(false);
+      if (document.fullscreenElement)
+        window.dispatchEvent(new Event('portfolio:fullscreen-invitation-dismiss'));
     };
     document.addEventListener('fullscreenchange', onChange);
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
+
+  useEffect(() => {
+    if (!visible) return undefined;
+    let timer;
+    let paused = false;
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!paused)
+        timer = setTimeout(
+          () =>
+            window.dispatchEvent(new Event('portfolio:fullscreen-invitation-dismiss')),
+          10000,
+        );
+    };
+    const onFocus = (event) => {
+      paused =
+        panelRef.current?.contains(
+          event.type === 'focusout' ? event.relatedTarget : event.target,
+        ) || false;
+      schedule();
+    };
+    const onPointer = (event) => {
+      paused = panelRef.current?.contains(event.target) || false;
+      schedule();
+    };
+    window.addEventListener('focusin', onFocus);
+    window.addEventListener('focusout', onFocus);
+    window.addEventListener('pointermove', onPointer);
+    window.addEventListener('keydown', schedule);
+    schedule();
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('focusin', onFocus);
+      window.removeEventListener('focusout', onFocus);
+      window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('keydown', schedule);
+    };
+  }, [visible]);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -91,7 +134,7 @@ function FullscreenInvitation({ rootRef }) {
     try {
       await document.documentElement.requestFullscreen();
       setError('');
-      setVisible(false);
+      window.dispatchEvent(new Event('portfolio:fullscreen-invitation-dismiss'));
     } catch {
       setError('Fullscreen is unavailable in this browser window.');
     }
@@ -111,7 +154,9 @@ function FullscreenInvitation({ rootRef }) {
           type="button"
           className="fullscreen-invitation__close"
           aria-label="Dismiss fullscreen invitation"
-          onClick={() => setVisible(false)}
+          onClick={() =>
+            window.dispatchEvent(new Event('portfolio:fullscreen-invitation-dismiss'))
+          }
         >
           ×
         </button>

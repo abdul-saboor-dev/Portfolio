@@ -5,7 +5,7 @@ const ready = (page) =>
     () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
   );
 
-test('fullscreen invitation appears after Hero, activates by click, and stays dismissed for the session', async ({
+test('fullscreen invitation appears after Hero, activates by click, and returns on a fresh reload', async ({
   page,
 }, testInfo) => {
   await page.setViewportSize(
@@ -65,7 +65,7 @@ test('fullscreen invitation appears after Hero, activates by click, and stays di
     .toBe(false);
   await page.reload();
   await ready(page);
-  await expect(invitation).toBeHidden();
+  await expect(invitation).toBeVisible();
 });
 
 test('denied fullscreen requests leave normal browsing usable', async ({ page }) => {
