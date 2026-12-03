@@ -1120,11 +1120,66 @@ a.hero-navigation__item {
   will-change: transform, opacity;
 }
 
+.skills-stage__trigger {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  place-items: center;
+  touch-action: pan-y;
+}
+
+.skills-stage__trigger:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
 .skills-stage__icon {
   display: block;
   width: 91%;
   height: 91%;
   object-fit: contain;
+}
+
+.skills-callout {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+}
+
+.skills-callout__line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #101010;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.skills-callout__label {
+  position: absolute;
+  display: block;
+  max-width: min(14rem, calc(100vw - 1.25rem));
+  padding: 6px 12px;
+  border: 2px solid #101010;
+  border-radius: 4px;
+  background: #fff;
+  color: #101010;
+  font-family: 'Archivo', sans-serif;
+  font-size: clamp(0.78rem, 1.15vw, 0.95rem);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: normal;
+  width: max-content;
 }
 
 .skills-stage__fallback {

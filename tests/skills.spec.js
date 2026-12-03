@@ -515,3 +515,126 @@ test('renders Skills as readable normal flow for reduced motion', async ({ page 
   await expect(page.locator('[data-skill-index]')).toHaveCount(18);
   await expect(page.locator('[data-skills-code]')).toHaveCount(0);
 });
+
+test('skill annotations draw only after formation and retract on exit', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await waitForIdentity(page);
+  const first = page.locator('.skills-stage__trigger').first();
+  await setSkillsProgress(page, 0.78);
+  await expect(page.locator('.skills-stage')).toHaveAttribute(
+    'data-callouts-ready',
+    'false',
+  );
+  await expect(first).toHaveAttribute('tabindex', '-1');
+  await first.hover({ force: true });
+  await expect(page.locator('.skills-callout')).toHaveCount(0);
+  await page.mouse.move(0, 0);
+
+  await setSkillsProgress(page, 0.9);
+  await expect(page.locator('.skills-stage')).toHaveAttribute(
+    'data-callouts-ready',
+    'true',
+  );
+  await expect(first).toHaveAttribute('tabindex', '0');
+  await first.hover();
+  const annotation = page.locator('.skills-callout');
+  await expect(annotation).toHaveCount(1);
+  await expect(annotation.locator('.skills-callout__label')).toHaveText(
+    await first.getAttribute('aria-label'),
+  );
+  await expect
+    .poll(() =>
+      annotation
+        .locator('.skills-callout__path')
+        .evaluate((path) => Number.parseFloat(getComputedStyle(path).strokeDashoffset)),
+    )
+    .toBeLessThan(1);
+  await page.locator('.skills-stage__trigger').nth(1).hover();
+  await expect(annotation).toHaveCount(1);
+  await expect(annotation.locator('.skills-callout__label')).toHaveText(
+    await page.locator('.skills-stage__trigger').nth(1).getAttribute('aria-label'),
+  );
+  await page.evaluate(() => {
+    const root = document.querySelector('.kinetic-hero');
+    window.scrollTo(
+      0,
+      Number(root.dataset.scrollStart) +
+        Number(root.dataset.scrollDistance) +
+        Number(root.dataset.educationScrollDistance) +
+        Number(root.dataset.skillsScrollDistance) +
+        Number(root.dataset.projectsScrollDistance) * 0.02,
+    );
+  });
+  await expect(page.locator('.skills-stage')).toHaveAttribute(
+    'data-callouts-ready',
+    'false',
+  );
+  await expect(annotation).toHaveCount(0);
+});
+
+test('skill annotations respond to mobile tap, outside tap, and reduced motion', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await waitForIdentity(page);
+  await setSkillsProgress(page, 0.92);
+  const first = page.locator('.skills-stage__trigger').first();
+  await first.tap();
+  await expect(page.locator('.skills-callout')).toHaveCount(1);
+  const bounds = await page.locator('.skills-callout__label').boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(390);
+  expect(bounds.y).toBeGreaterThanOrEqual(0);
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(844);
+  await first.tap();
+  await expect(page.locator('.skills-callout')).toHaveCount(0);
+  await first.tap();
+  await page.locator('.skills-stage__copy').tap();
+  await expect(page.locator('.skills-callout')).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await waitForIdentity(page);
+  await first.tap();
+  await expect(page.locator('.skills-callout')).toHaveCount(1);
+  await expect(page.locator('.skills-callout__path')).toHaveCSS(
+    'stroke-dashoffset',
+    '0px',
+  );
+  await context.close();
+});
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 667, height: 375 },
+]) {
+  test(`skill callouts follow keyboard focus and fit ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await waitForIdentity(page);
+    await setSkillsProgress(page, 1);
+    const icons = page.locator('.skills-stage__trigger');
+    await icons.first().focus();
+    await page.keyboard.press('Tab');
+    await expect(icons.nth(1)).toBeFocused();
+    await expect(page.locator('.skills-callout__label')).toHaveText(
+      await icons.nth(1).getAttribute('aria-label'),
+    );
+    for (const index of [0, 17]) {
+      await icons.nth(index).hover();
+      const label = page.locator('.skills-callout__label');
+      await expect(label).toBeVisible();
+      const bounds = await label.boundingBox();
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.y).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width);
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height);
+    }
+  });
+}

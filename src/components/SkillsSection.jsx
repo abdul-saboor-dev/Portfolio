@@ -1,7 +1,8 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo, useRef, useSyncExternalStore } from 'react';
 import { buildPyramidRows, getIrregularRowPlacement } from '../skills/pyramidLayout.js';
+import useSkillCallouts from './SkillCallouts.jsx';
 
-function SkillIcon({ skill, index }) {
+function SkillIcon({ skill, index, callouts }) {
   const handleError = (event) => {
     const image = event.currentTarget;
     if (image.dataset.fallbackApplied !== 'true' && skill.alternateLogoUrl) {
@@ -24,37 +25,65 @@ function SkillIcon({ skill, index }) {
         '--skills-item-x': `calc(${skill.constellation.x} * var(--skills-icon-size))`,
         '--skills-item-y': `calc(${skill.constellation.y} * var(--skills-icon-size))`,
       }}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse' || event.pointerType === 'pen')
+          callouts.open(skill);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === 'mouse' || event.pointerType === 'pen')
+          callouts.close();
+      }}
     >
-      <img
-        className="skills-stage__icon"
-        data-cms-edit={`skill|${skill._id}|logo`}
-        src={skill.logoUrl}
-        alt={skill.logoAlt || `${skill.name} logo`}
-        width="72"
-        height="72"
-        decoding="async"
-        loading="eager"
-        onError={handleError}
-      />
-      <span className="skills-stage__fallback" hidden>
-        {skill.name}
-      </span>
+      <button
+        className="skills-stage__trigger"
+        type="button"
+        aria-label={skill.name}
+        tabIndex={callouts.ready ? 0 : -1}
+        onFocus={(event) => {
+          if (event.currentTarget.matches(':focus-visible')) callouts.open(skill);
+        }}
+        onBlur={callouts.close}
+        onClick={() => {
+          if (matchMedia('(hover: none)').matches) {
+            if (callouts.active?.id === skill._id) callouts.close();
+            else callouts.open(skill);
+          }
+        }}
+      >
+        <img
+          className="skills-stage__icon"
+          data-cms-edit={`skill|${skill._id}|logo`}
+          src={skill.logoUrl}
+          alt=""
+          width="72"
+          height="72"
+          decoding="async"
+          loading="eager"
+          onError={handleError}
+        />
+        <span className="skills-stage__fallback" hidden>
+          {skill.name}
+        </span>
+      </button>
     </li>
   );
 }
 
 function SkillsSection({ presentation, skills, indicator = 'Skills' }) {
+  const stageRef = useRef(null);
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
   );
+  const callouts = useSkillCallouts(stageRef, mounted);
   const rows = useMemo(() => buildPyramidRows(skills), [skills]);
   const maxRow = Math.max(1, ...rows.map((row) => row.length));
   if (!mounted || rows.length === 0) return null;
 
   return (
     <section
+      ref={stageRef}
       id="skills"
       className="skills-stage"
       aria-labelledby="skills-heading"
@@ -101,7 +130,12 @@ function SkillsSection({ presentation, skills, indicator = 'Skills' }) {
                   }}
                 >
                   {row.map((skill) => (
-                    <SkillIcon key={skill._id} skill={skill} index={skill.itemIndex} />
+                    <SkillIcon
+                      key={skill._id}
+                      skill={skill}
+                      index={skill.itemIndex}
+                      callouts={callouts}
+                    />
                   ))}
                 </ul>
               );
@@ -109,6 +143,7 @@ function SkillsSection({ presentation, skills, indicator = 'Skills' }) {
           </div>
         </div>
       </div>
+      {callouts.overlay}
     </section>
   );
 }

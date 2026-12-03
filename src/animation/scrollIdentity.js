@@ -12,6 +12,7 @@ import { createProjectsSequence } from './projectsSequence.js';
 import {
   createSkillsSequence,
   SKILLS_ACTIVE_THRESHOLD,
+  SKILLS_FORMATION_END,
   SKILLS_INTRO_END,
 } from './skillsSequence.js';
 
@@ -732,6 +733,13 @@ export function createScrollIdentity(root) {
         : 0
     ).toFixed(3);
     syncSceneAccessibility(identity, education, skills, projects, contact);
+    const calloutsReady =
+      skills >= SKILLS_FORMATION_END &&
+      projects * projectsSequence.total <= 0.1 &&
+      skillsStage.getAttribute('aria-hidden') === 'false';
+    const nextCalloutState = String(calloutsReady);
+    if (skillsStage.dataset.calloutsReady !== nextCalloutState)
+      skillsStage.dataset.calloutsReady = nextCalloutState;
     syncActiveSection(identity, education, skills, projects, contact);
   };
 
@@ -747,6 +755,7 @@ export function createScrollIdentity(root) {
     educationStage.inert = false;
     skillsStage.setAttribute('aria-hidden', 'false');
     skillsStage.inert = false;
+    skillsStage.dataset.calloutsReady = 'true';
     projectsStage.setAttribute('aria-hidden', 'false');
     projectsStage.inert = false;
     contactStage.setAttribute('aria-hidden', 'false');
