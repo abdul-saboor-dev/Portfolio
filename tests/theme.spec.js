@@ -125,3 +125,61 @@ test('bulb theme switch uses a radial snapshot and remains reversible', async (
     await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', /./);
   }
 });
+
+test('theme remains functional when View Transitions are unavailable', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    document.startViewTransition = undefined;
+  });
+  await page.goto('/');
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
+  );
+  const invitation = page.getByLabel('Fullscreen experience');
+  if (await invitation.isVisible())
+    await invitation
+      .getByRole('button', { name: 'Dismiss fullscreen invitation' })
+      .click();
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', /./);
+});
+
+test('reduced motion changes theme without a radial transition', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
+  );
+  const invitation = page.getByLabel('Fullscreen experience');
+  if (await invitation.isVisible())
+    await invitation
+      .getByRole('button', { name: 'Dismiss fullscreen invitation' })
+      .click();
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', /./);
+});
+
+test('rapid theme clicks cannot leave an incomplete snapshot', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
+  );
+  const invitation = page.getByLabel('Fullscreen experience');
+  if (await invitation.isVisible())
+    await invitation
+      .getByRole('button', { name: 'Dismiss fullscreen invitation' })
+      .click();
+  const toggles = await page.evaluate(() => {
+    const button = document.querySelector('.global-viewing-controls__theme');
+    button.click();
+    button.click();
+    return document.documentElement.dataset.themeTransition;
+  });
+  expect(toggles).toBe('expanding');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', /./);
+  await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible();
+});
