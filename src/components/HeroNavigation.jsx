@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from '../animation/gsap.js';
+import TextRoll from './TextRoll.jsx';
 
 const HERO_SECTIONS = Object.freeze([
   { id: 'home', index: '01', label: 'Home' },
@@ -31,7 +32,7 @@ function SectionItem({ section, activeId, availableIds, onNavigate, mobile = fal
       <span className="hero-navigation__index" aria-hidden="true">
         {section.index}
       </span>
-      <span>{section.label}</span>
+      <TextRoll text={section.label} />
     </>
   ) : (
     <>
@@ -43,7 +44,7 @@ function SectionItem({ section, activeId, availableIds, onNavigate, mobile = fal
         <span className="hero-navigation__weight-reserve">{section.index}</span>
       </span>
       <span className="hero-navigation__label hero-navigation__weight-slot">
-        <span className="hero-navigation__weight-layer">{section.label}</span>
+        <TextRoll text={section.label} className="hero-navigation__weight-layer" />
         <span className="hero-navigation__weight-reserve" aria-hidden="true">
           {section.label}
         </span>
@@ -57,13 +58,14 @@ function SectionItem({ section, activeId, availableIds, onNavigate, mobile = fal
         <a
           className={className}
           href={`#${section.id}`}
+          aria-label={section.label}
           aria-current={isActive ? 'page' : undefined}
           onClick={onNavigate}
         >
           {content}
         </a>
       ) : (
-        <span className={className} aria-disabled="true">
+        <span className={className} aria-label={section.label} aria-disabled="true">
           {content}
         </span>
       )}

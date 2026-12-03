@@ -527,6 +527,61 @@ test('interpolates desktop navigation weights without moving neighboring items',
   await expect.poll(() => readWeights(projects)).toEqual({ number: 700, label: 700 });
 });
 
+test('rolls navigation labels from the center without moving links or changing targets', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.entrance === 'complete',
+  );
+
+  const navigation = page.getByRole('navigation', { name: 'Portfolio sections' });
+  const education = navigation.getByRole('link', { name: 'Education' });
+  const about = navigation.getByRole('link', { name: 'About' });
+  const readRoll = () =>
+    education.locator('.text-roll__glyph').evaluateAll((glyphs) =>
+      glyphs.map((glyph) => {
+        const outgoing = glyph.querySelector('.text-roll__outgoing');
+        const incoming = glyph.querySelector('.text-roll__incoming');
+        return {
+          delay: getComputedStyle(outgoing).transitionDelay,
+          outgoingY: new DOMMatrixReadOnly(getComputedStyle(outgoing).transform).m42,
+          incomingY: new DOMMatrixReadOnly(getComputedStyle(incoming).transform).m42,
+        };
+      }),
+    );
+  const before = await navigation.boundingBox();
+  const resting = await readRoll();
+  expect(resting).toHaveLength(9);
+  expect(parseFloat(resting[4].delay)).toBe(0);
+  expect(parseFloat(resting[0].delay)).toBeCloseTo(0.14);
+
+  await education.hover();
+  await page.waitForTimeout(80);
+  const inFlight = await readRoll();
+  expect(Math.abs(inFlight[4].outgoingY)).toBeGreaterThan(
+    Math.abs(inFlight[0].outgoingY),
+  );
+  await expect.poll(async () => (await readRoll())[0].incomingY).toBe(0);
+  if (process.env.CAPTURE_VISUAL && test.info().project.name === 'desktop-chromium') {
+    await page.screenshot({ path: test.info().outputPath('nav-roll-hover.png') });
+  }
+  expect(await navigation.boundingBox()).toEqual(before);
+
+  await about.hover();
+  await education.hover();
+  await page.mouse.move(0, 0);
+  await expect.poll(async () => (await readRoll())[4].outgoingY).toBe(0);
+  expect(await education.getAttribute('href')).toBe('#education');
+  await education.click();
+  await expect(education).toHaveAttribute('aria-current', 'page');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await education.hover();
+  expect((await readRoll()).every(({ outgoingY }) => outgoingY === 0)).toBe(true);
+});
+
 test('reveals the scroll cue after the Hero settles without intrinsic overflow', async ({
   page,
 }) => {
@@ -677,6 +732,9 @@ test('opens an accessible mobile editorial menu without replaying the entrance',
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveAttribute('data-menu-state', /opening|open/);
   await expect(dialog).toHaveAttribute('data-menu-state', 'open');
+  if (process.env.CAPTURE_VISUAL && test.info().project.name === 'mobile-chromium') {
+    await page.screenshot({ path: test.info().outputPath('mobile-navigation.png') });
+  }
   await expect(
     dialog.getByRole('button', { name: 'Close navigation menu' }),
   ).toBeFocused();

@@ -52,6 +52,8 @@ The Skills import command is a read-only dry run unless `--commit` is supplied. 
 
 The Contact crowd adapts the free [Skiper UI Canvas Crowd](https://skiper-ui.com/v1/skiper39), inspired by [Zadvorsky's CodePen](https://codepen.io/zadvorsky/pen/xxwbBQV). Character illustrations are by [Open Peeps](https://www.openpeeps.com/). Skiper UI requires attribution for free use; the implementation also retains these source credits.
 
+The navigation's center-out text roll is inspired by [Skiper UI Text Roll](https://skiper-ui.com/v1/skiper58). It is implemented with the portfolio's existing React and CSS architecture; Skiper UI's free-use attribution is retained here and in the component source.
+
 ## Project guidance
 
 - `AGENTS.md` contains durable engineering and design rules.

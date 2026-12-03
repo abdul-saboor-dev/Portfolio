@@ -547,6 +547,37 @@ a.hero-navigation__item {
   font-variation-settings: 'wght' 400;
 }
 
+.text-roll {
+  display: inline-flex;
+  white-space: pre;
+  line-height: inherit;
+}
+
+.text-roll__glyph {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  line-height: inherit;
+}
+
+.text-roll__glyph > span {
+  grid-area: 1 / 1;
+  transition: transform 270ms cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: var(--roll-delay);
+}
+
+.text-roll__incoming {
+  transform: translateY(100%);
+}
+
+.hero-navigation__item:is(:hover, :focus-visible, :active) .text-roll__outgoing {
+  transform: translateY(-100%);
+}
+
+.hero-navigation__item:is(:hover, :focus-visible, :active) .text-roll__incoming {
+  transform: translateY(0);
+}
+
 .hero-navigation__weight-layer {
   transition: font-variation-settings 225ms cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -2266,10 +2297,19 @@ a.hero-navigation__item {
   .hero-navigation,
   .hero-navigation__item,
   .hero-navigation__weight-layer,
+  .text-roll__glyph > span,
   .hero-navigation__trigger,
   .hero-navigation__close,
   .cv-viewer__close,
   .cv-viewer__download {
     transition: none;
+  }
+
+  .text-roll__incoming {
+    display: none;
+  }
+
+  .hero-navigation__item:is(:hover, :focus-visible, :active) .text-roll__outgoing {
+    transform: none;
   }
 }
