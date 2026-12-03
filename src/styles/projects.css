@@ -233,6 +233,12 @@
   transform-style: preserve-3d;
   touch-action: pan-y;
 }
+.projects__field:has(.portfolio-image__error) {
+  pointer-events: none;
+}
+.projects__field .portfolio-image__error button {
+  pointer-events: auto;
+}
 .projects__card,
 .projects__artwork {
   position: absolute;
@@ -430,6 +436,19 @@
   display: block;
   max-width: 85vw;
   max-height: 80vh;
+  object-fit: contain;
+}
+.projects__viewer .portfolio-image {
+  width: min(70vw, 36rem);
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+}
+.projects__viewer .portfolio-image > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
   object-fit: contain;
 }
 .projects__viewer .projects__poster {

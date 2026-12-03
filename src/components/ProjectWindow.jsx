@@ -5,6 +5,7 @@ import { projectExternalActions } from '../projects/actions.js';
 import CaseStudyBlocks from './CaseStudyBlocks.jsx';
 import BentoGallery from './BentoGallery.jsx';
 import GalleryInspector from './GalleryInspector.jsx';
+import LoadedImage from './LoadedImage.jsx';
 import '../styles/project-window.css';
 
 function rectOf(element) {
@@ -48,7 +49,9 @@ function ProjectWindow({
   const makeOverlay = (from) => {
     if (!project?.desktopPreviewUrl && !project?.artworkUrl) return null;
     const image = document.createElement('img');
-    image.src = kind === 'creative' ? project.artworkUrl : project.desktopPreviewUrl;
+    image.src =
+      sourceRef.current?.currentSrc ||
+      (kind === 'creative' ? project.artworkUrl : project.desktopPreviewUrl);
     image.alt = '';
     Object.assign(image.style, {
       position: 'fixed',
@@ -113,7 +116,12 @@ function ProjectWindow({
     const depart = () => {
       const destination = rectOf(coverRef.current);
       const origin = rectOf(sourceRef.current);
-      if (origin && destination && !reduced()) {
+      if (
+        origin &&
+        destination &&
+        sourceRef.current?.dataset.imageState === 'ready' &&
+        !reduced()
+      ) {
         animateImage(destination, origin, () => {
           finishClose();
         });
@@ -238,7 +246,7 @@ function ProjectWindow({
             <h1 data-cms-edit={`${editSource}title`}>{project.title}</h1>
             <div className="project-window__opening">
               <div className="project-window__cover" ref={coverRef}>
-                <img
+                <LoadedImage
                   data-cms-edit={`${editSource}${kind === 'creative' ? 'artwork' : 'desktopPreview'}`}
                   src={
                     kind === 'creative' ? project.artworkUrl : project.desktopPreviewUrl
@@ -248,7 +256,26 @@ function ProjectWindow({
                       ? project.alt || project.title
                       : project.imageAlt || project.title
                   }
+                  width={
+                    kind === 'creative'
+                      ? undefined
+                      : project.desktopPreviewWidth || undefined
+                  }
+                  height={
+                    kind === 'creative'
+                      ? undefined
+                      : project.desktopPreviewHeight || undefined
+                  }
                   draggable="false"
+                  loading="eager"
+                  style={{
+                    aspectRatio:
+                      kind === 'creative'
+                        ? project.artworkRatio || 0.75
+                        : project.desktopPreviewWidth && project.desktopPreviewHeight
+                          ? `${project.desktopPreviewWidth} / ${project.desktopPreviewHeight}`
+                          : '16 / 9',
+                  }}
                 />
               </div>
               <div className="project-window__overview">

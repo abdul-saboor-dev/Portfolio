@@ -113,6 +113,8 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     projectRole,
     status,
     "desktopPreviewUrl": desktopPreview.asset->url,
+    "desktopPreviewWidth": desktopPreview.asset->metadata.dimensions.width,
+    "desktopPreviewHeight": desktopPreview.asset->metadata.dimensions.height,
     "imageAlt": desktopPreview.alt,
     showGithub,
     showLive,
@@ -156,7 +158,8 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     },
     "artworkUrl": artwork.asset->url,
     "artworkRatio": artwork.asset->metadata.dimensions.aspectRatio,
-    "fullSizeUrl": fullSize.asset->url
+    "fullSizeUrl": fullSize.asset->url,
+    "fullSizeRatio": fullSize.asset->metadata.dimensions.aspectRatio
   },
   "projectsCopy": *[_type == "projectsSettings" && _id == "projectsSettings"][0]{
     developmentLabel, creativeLabel, buildDescription, designDescription,

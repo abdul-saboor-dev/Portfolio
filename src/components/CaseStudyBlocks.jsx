@@ -13,6 +13,7 @@ function BlockHeading({ number, label, title, labelEdit, titleEdit }) {
 }
 
 import BentoGallery from './BentoGallery.jsx';
+import LoadedImage from './LoadedImage.jsx';
 
 function CaseStudyBlock({
   block,
@@ -71,13 +72,18 @@ function CaseStudyBlock({
           </div>
           {block.imageUrl && (
             <figure>
-              <img
+              <LoadedImage
                 data-cms-edit={edit('image')}
                 src={block.imageUrl}
                 alt={block.imageAlt || ''}
                 width={block.imageWidth || undefined}
                 height={block.imageHeight || undefined}
                 loading="lazy"
+                style={
+                  block.imageWidth && block.imageHeight
+                    ? { aspectRatio: `${block.imageWidth} / ${block.imageHeight}` }
+                    : undefined
+                }
               />
               {block.caption && (
                 <figcaption data-cms-edit={edit('caption')}>{block.caption}</figcaption>

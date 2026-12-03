@@ -452,6 +452,8 @@ const projectSchema = z
     projectRole: nullableText(120),
     status: nullableText(80),
     desktopPreviewUrl: safeAssetUrlSchema,
+    desktopPreviewWidth: z.number().positive().nullable().optional(),
+    desktopPreviewHeight: z.number().positive().nullable().optional(),
     imageAlt: z.string().trim().min(1).max(160),
     showGithub: z
       .boolean()
@@ -497,6 +499,7 @@ const creativeWorkSchema = z
     artworkUrl: safeAssetUrlSchema,
     artworkRatio: z.number().min(0.4).max(1.8).nullable().optional(),
     fullSizeUrl: safeAssetUrlSchema.nullable().optional(),
+    fullSizeRatio: z.number().positive().nullable().optional(),
     additionalArtworks: z.array(z.unknown()).nullable().optional(),
     gallery: caseGallerySchema,
     video: z.unknown().nullable().optional(),

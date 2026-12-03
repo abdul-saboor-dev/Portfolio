@@ -106,6 +106,9 @@
   border-radius: 12px;
   box-shadow: 0 15px 30px rgb(16 16 16 / 10%);
 }
+.project-window__cover .portfolio-image {
+  border-radius: 12px;
+}
 .project-window__overview {
   padding-bottom: 0.25rem;
 }
@@ -437,10 +440,14 @@
   margin-inline: auto;
 }
 .bento-gallery__tile {
+  position: relative;
   flex: none;
   max-width: 100%;
   min-width: 0;
   margin: 0;
+}
+.bento-gallery__tile .portfolio-image {
+  border-radius: 8px;
 }
 .bento-gallery__tile img {
   display: block;
@@ -458,6 +465,17 @@
   border-radius: 8px;
   background: transparent;
   cursor: zoom-in;
+}
+.bento-gallery__tile .bento-gallery__inspect {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  height: auto;
+}
+.bento-gallery__tile .portfolio-image__error button {
+  position: relative;
+  z-index: 2;
+  width: fit-content;
 }
 .bento-gallery__tile button:focus-visible {
   outline: 2px solid var(--ink);
@@ -546,6 +564,13 @@
   max-width: min(90vw, 1800px);
   max-height: calc(100dvh - 14rem);
   border-radius: 8px;
+}
+.gallery-inspector__body .portfolio-image > img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
 }
 .gallery-inspector__footer {
   bottom: 0;

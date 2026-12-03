@@ -9,6 +9,7 @@ import ViewerCloseButton from './ViewerCloseButton.jsx';
 import { galleryWindow } from '../projects/galleryWindow.js';
 import { projectExternalActions, projectWindowMode } from '../projects/actions.js';
 import ProjectWindow from './ProjectWindow.jsx';
+import LoadedImage from './LoadedImage.jsx';
 import '../styles/projects.css';
 
 const subscribe = () => () => {};
@@ -23,14 +24,12 @@ const navigate = (destination) =>
   );
 
 function ProjectImage({ project, priority = false }) {
-  const [failed, setFailed] = useState(false);
-  return project.desktopPreviewUrl && !failed ? (
-    <img
+  return project.desktopPreviewUrl ? (
+    <LoadedImage
       data-cms-edit={`project|${project._id}|desktopPreview`}
       src={project.desktopPreviewUrl}
       alt={project.imageAlt || project.title + ' screenshot'}
       loading={priority ? 'eager' : 'lazy'}
-      onError={() => setFailed(true)}
       draggable="false"
     />
   ) : (
@@ -60,11 +59,12 @@ function DemoPoster({ work }) {
     </div>
   );
 }
-function Artwork({ work }) {
+function Artwork({ work, priority = false }) {
   return work.artworkUrl ? (
-    <img
+    <LoadedImage
       src={work.artworkUrl}
       alt={work.alt || work.title}
+      loading={priority ? 'eager' : 'lazy'}
       draggable="false"
       data-cms-edit={`creativeWork|${work._id}|artwork`}
     />
@@ -365,7 +365,10 @@ function ProjectsSection({
                       data-record-id={project._id}
                       aria-hidden="true"
                     >
-                      <ProjectImage project={project} priority={index === 0} />
+                      <ProjectImage
+                        project={project}
+                        priority={Math.abs(index - windowPosition.build) <= 1}
+                      />
                     </div>
                   );
                 })}
@@ -426,7 +429,10 @@ function ProjectsSection({
                       data-artwork-ratio={item.artworkRatio || 0.75}
                       aria-hidden="true"
                     >
-                      <Artwork work={item} />
+                      <Artwork
+                        work={item}
+                        priority={Math.abs(index - windowPosition.design) <= 1}
+                      />
                     </div>
                   );
                 })}
@@ -572,7 +578,14 @@ function ProjectsSection({
             onClick={() => dialogRef.current?.close()}
           />
           {work.artworkUrl ? (
-            <img src={work.fullSizeUrl || work.artworkUrl} alt={work.alt || work.title} />
+            <LoadedImage
+              className="projects__viewer-image"
+              src={work.fullSizeUrl || work.artworkUrl}
+              fallbackSrc={work.artworkUrl}
+              alt={work.alt || work.title}
+              loading="eager"
+              style={{ aspectRatio: work.fullSizeRatio || work.artworkRatio || 0.75 }}
+            />
           ) : (
             <DemoPoster work={work} />
           )}

@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from '../animation/gsap.js';
 import ViewerCloseButton from './ViewerCloseButton.jsx';
+import LoadedImage from './LoadedImage.jsx';
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rectOf = (element) => {
@@ -61,7 +62,10 @@ function GalleryInspector({ images, initialIndex, source, caseScrollerRef, onClo
       duration: 0.6,
       ease: 'power3.inOut',
       onComplete: () => {
-        if (imageRef.current?.complete && imageRef.current.naturalWidth) {
+        if (
+          imageRef.current?.dataset.imageState === 'ready' ||
+          imageRef.current?.dataset.imageState === 'error'
+        ) {
           clearOverlay();
           finish();
         } else {
@@ -69,8 +73,9 @@ function GalleryInspector({ images, initialIndex, source, caseScrollerRef, onClo
             clearOverlay();
             finish();
           };
-          imageRef.current?.addEventListener('load', done, { once: true });
-          imageRef.current?.addEventListener('error', done, { once: true });
+          imageRef.current?.addEventListener('portfolio:image-settled', done, {
+            once: true,
+          });
         }
       },
     });
@@ -81,7 +86,12 @@ function GalleryInspector({ images, initialIndex, source, caseScrollerRef, onClo
     if (dialogRef.current?.open) dialogRef.current.close();
     const tile = tileFor(index);
     requestAnimationFrame(() =>
-      (tile?.closest('button') || sourceRef.current?.closest('button'))?.focus({
+      (
+        tile?.closest('[data-gallery-key]')?.querySelector('.bento-gallery__inspect') ||
+        sourceRef.current
+          ?.closest('[data-gallery-key]')
+          ?.querySelector('.bento-gallery__inspect')
+      )?.focus({
         preventScroll: true,
       }),
     );
@@ -98,7 +108,12 @@ function GalleryInspector({ images, initialIndex, source, caseScrollerRef, onClo
     const depart = () => {
       const from = rectOf(imageRef.current);
       const to = rectOf(tile);
-      if (from && to && !reducedMotion()) {
+      if (
+        from &&
+        to &&
+        sourceRef.current?.dataset.imageState === 'ready' &&
+        !reducedMotion()
+      ) {
         sourceRef.current = tile;
         travel(from, to, imageRef.current?.currentSrc || image.url, finishClose);
         gsap.to(dialogRef.current.querySelectorAll('.gallery-inspector__surface'), {
@@ -234,13 +249,20 @@ function GalleryInspector({ images, initialIndex, source, caseScrollerRef, onClo
         <ViewerCloseButton ref={closeRef} label="Close image viewer" onClick={close} />
       </header>
       <div className="gallery-inspector__body gallery-inspector__surface">
-        <img
+        <LoadedImage
           ref={imageRef}
           key={image._key}
           src={image.url}
+          fallbackSrc={source?.currentSrc}
           alt={image.alt}
           width={image.width}
           height={image.height}
+          loading="eager"
+          style={{
+            aspectRatio: `${image.width} / ${image.height}`,
+            width: `min(90vw, calc((100dvh - 14rem) * ${image.width / image.height}), 1800px)`,
+            height: 'auto',
+          }}
         />
       </div>
       <footer className="gallery-inspector__footer gallery-inspector__surface">

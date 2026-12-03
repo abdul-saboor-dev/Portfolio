@@ -133,6 +133,9 @@ export function createProjectsSequence(root) {
       const index = Number(card.dataset.projectCard ?? card.dataset.artwork);
       if (Math.abs(index - position) > 4.2) {
         if (card.style.visibility !== 'hidden') gsap.set(card, { visibility: 'hidden' });
+        card.inert = true;
+        if (card.getAttribute('aria-hidden') !== 'true')
+          card.setAttribute('aria-hidden', 'true');
         return;
       }
       const geometry = perspectiveCard(
@@ -154,6 +157,11 @@ export function createProjectsSequence(root) {
         visibility: geometry.visible && reveal > 0.005 ? 'visible' : 'hidden',
         force3D: true,
       });
+      const accessible =
+        Math.abs(index - position) < 0.25 && reveal > 0.7 && geometry.visible;
+      card.inert = !accessible;
+      if (card.getAttribute('aria-hidden') !== String(!accessible))
+        card.setAttribute('aria-hidden', String(!accessible));
       // Depth is resolved by the 3D field, not a rounded z-index that flips
       // abruptly when two cards exchange nearest status.
     });

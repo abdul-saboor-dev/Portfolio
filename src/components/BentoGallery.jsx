@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { calculateBentoLayout } from '../projects/bentoLayout.js';
+import LoadedImage from './LoadedImage.jsx';
 
 const EMPTY_IMAGES = [];
 
@@ -19,31 +20,21 @@ function GalleryImage({ item, onInspect, editSource }) {
       data-gallery-key={image._key}
       style={{ width: `${width}px` }}
     >
-      {onInspect ? (
+      <LoadedImage
+        data-cms-edit={imageEdit}
+        src={imageSource(image, width)}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        loading="lazy"
+        style={{ aspectRatio: `${image.width} / ${image.height}` }}
+      />
+      {onInspect && (
         <button
           type="button"
+          className="bento-gallery__inspect"
           aria-label={`View image: ${image.alt}`}
-          onClick={(event) => onInspect(item.index, event.currentTarget)}
-        >
-          <img
-            data-cms-edit={imageEdit}
-            src={imageSource(image, width)}
-            alt={image.alt}
-            width={image.width}
-            height={image.height}
-            loading="lazy"
-            decoding="async"
-          />
-        </button>
-      ) : (
-        <img
-          data-cms-edit={imageEdit}
-          src={imageSource(image, width)}
-          alt={image.alt}
-          width={image.width}
-          height={image.height}
-          loading="lazy"
-          decoding="async"
+          onClick={(event) => onInspect(item.index, event.currentTarget.parentElement)}
         />
       )}
       {image.caption && (
