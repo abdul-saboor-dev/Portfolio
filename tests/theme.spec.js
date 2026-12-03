@@ -52,3 +52,37 @@ test('theme changes preserve About reading progress and scroll position', async 
   expect(after.progress).toBe(before.progress);
   expect(after.first).not.toBe(before.first);
 });
+
+test('bulb reflects the saved theme and toggles the real page colors', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
+  );
+  const invitation = page.getByLabel('Fullscreen experience');
+  if (await invitation.isVisible()) {
+    await invitation
+      .getByRole('button', { name: 'Dismiss fullscreen invitation' })
+      .click();
+  }
+  const darkAction = page.getByRole('button', { name: 'Switch to dark theme' });
+  await expect(darkAction).toBeVisible();
+  await expect(darkAction.locator('.theme-bulb')).toHaveAttribute('data-lit', 'true');
+  await darkAction.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const lightAction = page.getByRole('button', { name: 'Switch to light theme' });
+  await expect(lightAction.locator('.theme-bulb')).toHaveAttribute('data-lit', 'false');
+  await page.reload();
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
+  );
+  if (await invitation.isVisible()) {
+    await invitation
+      .getByRole('button', { name: 'Dismiss fullscreen invitation' })
+      .click();
+  }
+  await expect(lightAction).toBeVisible();
+  await lightAction.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});

@@ -28,6 +28,32 @@
   width: 1.2rem;
   height: 1.2rem;
 }
+.global-viewing-controls__button .theme-bulb {
+  width: 1.6rem;
+  height: 1.6rem;
+  overflow: visible;
+}
+.theme-bulb__filament {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset 350ms ease-in-out,
+    opacity 350ms ease-in-out;
+}
+.theme-bulb__rays {
+  transform-origin: 16px 16px;
+  transition:
+    transform 350ms ease-in-out,
+    opacity 350ms ease-in-out;
+}
+.theme-bulb[data-lit='false'] .theme-bulb__filament {
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.theme-bulb[data-lit='false'] .theme-bulb__rays {
+  transform: scale(0.5);
+  opacity: 0;
+}
 .global-viewing-controls__button:hover {
   transform: translateY(-2px);
 }
@@ -56,5 +82,11 @@
 @media (max-height: 540px) and (orientation: landscape) {
   .global-viewing-controls {
     top: max(3.25rem, calc(env(safe-area-inset-top) + 2.75rem));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-bulb__filament,
+  .theme-bulb__rays {
+    transition-duration: 0ms;
   }
 }

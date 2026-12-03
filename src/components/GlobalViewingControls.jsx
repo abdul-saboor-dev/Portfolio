@@ -1,4 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import ThemeBulb from './ThemeBulb.jsx';
+import { currentTheme, setTheme, subscribeTheme } from '../theme/theme.js';
 import '../styles/global-viewing-controls.css';
 
 function FullscreenIcon({ active }) {
@@ -30,6 +32,7 @@ function GlobalViewingControls() {
   const [supported, setSupported] = useState(false);
   const [overlayOpen, setOverlayOpen] = useState(false);
   const [error, setError] = useState('');
+  const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => 'light');
 
   useEffect(() => {
     const sync = () => {
@@ -68,11 +71,11 @@ function GlobalViewingControls() {
     }
   };
 
-  if (!mounted || !resolved || overlayOpen || window.__PORTFOLIO_PREVIEW__) return null;
+  if (!mounted || !resolved || overlayOpen) return null;
 
   return (
     <div className="global-viewing-controls" role="group" aria-label="Viewing controls">
-      {supported && (
+      {supported && !window.__PORTFOLIO_PREVIEW__ && (
         <button
           type="button"
           className="global-viewing-controls__button"
@@ -83,6 +86,15 @@ function GlobalViewingControls() {
           <FullscreenIcon active={fullscreen} />
         </button>
       )}
+      <button
+        type="button"
+        className="global-viewing-controls__button global-viewing-controls__theme"
+        aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+        aria-pressed={theme === 'dark'}
+        onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+      >
+        <ThemeBulb dark={theme === 'dark'} />
+      </button>
       {error && (
         <p role="status" className="global-viewing-controls__error">
           {error}
