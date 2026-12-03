@@ -7,7 +7,8 @@ import {
 } from 'react';
 import ViewerCloseButton from './ViewerCloseButton.jsx';
 import { galleryWindow } from '../projects/galleryWindow.js';
-import { projectExternalActions } from '../projects/actions.js';
+import { projectExternalActions, projectWindowMode } from '../projects/actions.js';
+import ProjectWindow from './ProjectWindow.jsx';
 import '../styles/projects.css';
 
 const subscribe = () => () => {};
@@ -71,8 +72,9 @@ function Artwork({ work }) {
     <DemoPoster work={work} />
   );
 }
-function ProjectDetail({ project, uiLabels }) {
+function ProjectDetail({ project, uiLabels, onOpen }) {
   const actions = projectExternalActions(project);
+  const mode = projectWindowMode(project);
   return (
     <>
       <p className="projects__category" data-cms-edit={`project|${project._id}|category`}>
@@ -113,6 +115,14 @@ function ProjectDetail({ project, uiLabels }) {
           >
             {uiLabels?.github || 'GitHub'} ↗
           </a>
+        )}
+        {mode && onOpen && (
+          <button
+            type="button"
+            onClick={(event) => onOpen(project, 'development', event.currentTarget)}
+          >
+            {mode === 'caseStudy' ? 'Case Study' : 'Details'} ↗
+          </button>
         )}
       </div>
     </>
@@ -173,6 +183,12 @@ function ProjectsSection({
     () => false,
   );
   const [viewId, setViewId] = useState(null);
+  const [projectWindow, setProjectWindow] = useState(() => {
+    const match = window.location.pathname.match(/^\/projects\/([^/]+)\/?$/);
+    return match
+      ? { slug: decodeURIComponent(match[1]), source: null, trigger: null }
+      : null;
+  });
   const [windowPosition, setWindowPosition] = useState({ build: 0, design: 0 });
   const dialogRef = useRef(null);
   const viewerCloseRef = useRef(null);
@@ -183,6 +199,48 @@ function ProjectsSection({
   const hasWork = Boolean(work);
   const buildWindow = galleryWindow(projects.length, windowPosition.build);
   const designWindow = galleryWindow(creativeWork.length, windowPosition.design);
+  const windowRecord = projectWindow
+    ? [
+        ...projects.map((item) => ({ item, kind: 'development' })),
+        ...creativeWork.map((item) => ({ item, kind: 'creative' })),
+      ].find(({ item }) => item.slug === projectWindow.slug)
+    : null;
+  const windowMode = windowRecord && projectWindowMode(windowRecord.item);
+  const openProject = (item, kind, trigger) => {
+    if (!item.slug || !projectWindowMode(item) || projectWindow) return;
+    const card = [
+      ...document.querySelectorAll(
+        kind === 'creative' ? '[data-artwork]' : '[data-project-card]',
+      ),
+    ].find((element) => element.dataset.recordId === item._id);
+    const source = card?.querySelector('img') || null;
+    window.history.pushState(
+      { portfolioProjectWindow: true },
+      '',
+      `/projects/${encodeURIComponent(item.slug)}`,
+    );
+    setProjectWindow({ slug: item.slug, source, trigger });
+  };
+  const requestProjectClose = () => {
+    if (window.history.state?.portfolioProjectWindow) window.history.back();
+    else {
+      window.history.replaceState(null, '', '/');
+      window.dispatchEvent(new Event('portfolio:project-window-close'));
+    }
+  };
+  useEffect(() => {
+    const onPopState = () => {
+      const match = window.location.pathname.match(/^\/projects\/([^/]+)\/?$/);
+      if (match) {
+        const slug = decodeURIComponent(match[1]);
+        if (!projectWindow) setProjectWindow({ slug, source: null, trigger: null });
+      } else if (projectWindow) {
+        window.dispatchEvent(new Event('portfolio:project-window-close'));
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [projectWindow]);
   useEffect(() => {
     const update = (event) => {
       const { build, design } = event.detail || {};
@@ -280,7 +338,11 @@ function ProjectsSection({
                         aria-hidden="true"
                         inert
                       >
-                        <ProjectDetail project={project} uiLabels={uiLabels} />
+                        <ProjectDetail
+                          project={project}
+                          uiLabels={uiLabels}
+                          onOpen={openProject}
+                        />
                       </article>
                     );
                   })}
@@ -452,6 +514,19 @@ function ProjectsSection({
                               {uiLabels?.github || 'GitHub'} ↗
                             </a>
                           )}
+                          {projectWindowMode(item) && (
+                            <button
+                              type="button"
+                              onClick={(event) =>
+                                openProject(item, 'creative', event.currentTarget)
+                              }
+                            >
+                              {projectWindowMode(item) === 'caseStudy'
+                                ? 'Case Study'
+                                : 'Details'}{' '}
+                              ↗
+                            </button>
+                          )}
                         </div>
                       </article>
                     );
@@ -469,7 +544,7 @@ function ProjectsSection({
           {projects.map((project) => (
             <article key={project._id}>
               <ProjectImage project={project} />
-              <ProjectDetail project={project} uiLabels={uiLabels} />
+              <ProjectDetail project={project} uiLabels={uiLabels} onOpen={openProject} />
             </article>
           ))}
           <h3>{copy.closingTitle}</h3>
@@ -502,6 +577,18 @@ function ProjectsSection({
             <DemoPoster work={work} />
           )}
         </dialog>
+      )}
+      {projectWindow && (
+        <ProjectWindow
+          key={projectWindow.slug}
+          project={windowMode ? windowRecord.item : null}
+          kind={windowRecord?.kind}
+          mode={windowMode}
+          source={projectWindow.source}
+          trigger={projectWindow.trigger}
+          onRequestClose={requestProjectClose}
+          onClosed={() => setProjectWindow(null)}
+        />
       )}
     </section>
   );

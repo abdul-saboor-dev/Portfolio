@@ -1,0 +1,199 @@
+.project-window {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: 'Archivo', sans-serif;
+}
+.project-window::backdrop {
+  background: transparent;
+}
+.project-window__header {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  height: max(5.5rem, calc(env(safe-area-inset-top) + 4rem));
+  align-items: center;
+  justify-content: space-between;
+  padding: env(safe-area-inset-top) max(4vw, env(safe-area-inset-right)) 0
+    max(4vw, env(safe-area-inset-left));
+  background: var(--canvas);
+}
+.project-window__identity {
+  font-family: 'League Gothic', sans-serif;
+  font-size: 2.5rem;
+  line-height: 1;
+  letter-spacing: -0.08em;
+}
+.project-window__back {
+  display: flex;
+  min-height: 2.7rem;
+  align-items: center;
+  gap: 0.7rem;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.project-window__back:focus-visible,
+.project-window__actions a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.project-window__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--ink);
+  transform-origin: left;
+}
+.project-window__scroll {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: max(5.5rem, calc(env(safe-area-inset-top) + 4rem));
+  background: var(--canvas);
+  scrollbar-width: thin;
+  scrollbar-color: #777 transparent;
+}
+.project-window__scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.project-window__scroll::-webkit-scrollbar-thumb {
+  background: #777;
+  border-radius: 6px;
+}
+.project-window__article {
+  width: min(100% - 8vw, 1440px);
+  margin: auto;
+  padding: clamp(2rem, 5vh, 5rem) 0 clamp(5rem, 10vh, 8rem);
+}
+.project-window__eyebrow {
+  margin: 0 0 1rem;
+  font-size: clamp(0.7rem, 0.85vw, 0.85rem);
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.project-window__eyebrow span {
+  padding: 0 0.35rem;
+}
+.project-window h1 {
+  max-width: 15ch;
+  margin: 0 0 clamp(2rem, 5vh, 4rem);
+  font-family: 'League Gothic', sans-serif;
+  font-size: clamp(5rem, 13vw, 12rem);
+  font-weight: 400;
+  line-height: 0.84;
+  text-transform: uppercase;
+}
+.project-window__opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.65fr);
+  align-items: end;
+  gap: clamp(2rem, 6vw, 7rem);
+}
+.project-window__cover {
+  min-width: 0;
+}
+.project-window__cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 15px 30px rgb(16 16 16 / 10%);
+}
+.project-window__overview {
+  padding-bottom: 0.25rem;
+}
+.project-window__overview > p:first-child,
+.project-window__body p {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.5vw, 1.6rem);
+  line-height: 1.5;
+}
+.project-window__overview small {
+  display: block;
+  margin-top: 1rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+.project-window__overview .project-window__technologies {
+  margin: 1.25rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.project-window__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  margin-top: 1.5rem;
+}
+.project-window__actions a {
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid currentColor;
+  color: inherit;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.project-window__body {
+  max-width: 50rem;
+  margin: clamp(4rem, 10vh, 8rem) 0 0 auto;
+  padding-top: 2rem;
+  border-top: 1px solid rgb(16 16 16 / 25%);
+}
+.project-window__unavailable {
+  padding: 12vh 6vw;
+}
+.project-window__unavailable h1 {
+  font-size: clamp(4rem, 12vw, 9rem);
+}
+.project-window__unavailable p {
+  font-size: 1.2rem;
+}
+@media (max-width: 780px) {
+  .project-window__article {
+    width: calc(100% - 10vw);
+  }
+  .project-window__opening {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .project-window h1 {
+    font-size: clamp(4.25rem, 19vw, 8rem);
+  }
+  .project-window__overview {
+    max-width: 45rem;
+  }
+}
+@media (max-width: 480px) {
+  .project-window__header {
+    padding-left: max(5vw, env(safe-area-inset-left));
+    padding-right: max(5vw, env(safe-area-inset-right));
+  }
+  .project-window__article {
+    padding-top: 2rem;
+  }
+  .project-window h1 {
+    font-size: clamp(4rem, 18vw, 6rem);
+  }
+}

@@ -1,0 +1,302 @@
+import { createPortal } from 'react-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from '../animation/gsap.js';
+import { projectExternalActions } from '../projects/actions.js';
+import '../styles/project-window.css';
+
+function rectOf(element) {
+  const rect = element?.getBoundingClientRect();
+  return rect && rect.width && rect.height ? rect : null;
+}
+
+function ProjectWindow({
+  project,
+  kind,
+  mode,
+  source,
+  trigger,
+  onRequestClose,
+  onClosed,
+}) {
+  const sourceRef = useRef(source);
+  const dialogRef = useRef(null);
+  const scrollRef = useRef(null);
+  const coverRef = useRef(null);
+  const closeRef = useRef(null);
+  const timelineRef = useRef(null);
+  const overlayRef = useRef(null);
+  const closingRef = useRef(false);
+  const scrollYRef = useRef(0);
+  const overflowRef = useRef('');
+  const [progress, setProgress] = useState(0);
+  const actions = project ? projectExternalActions(project, kind) : null;
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const clearOverlay = () => {
+    overlayRef.current?.remove();
+    overlayRef.current = null;
+    if (sourceRef.current) sourceRef.current.style.opacity = '';
+    if (coverRef.current) coverRef.current.style.opacity = '';
+  };
+
+  const makeOverlay = (from) => {
+    if (!project?.desktopPreviewUrl && !project?.artworkUrl) return null;
+    const image = document.createElement('img');
+    image.src = kind === 'creative' ? project.artworkUrl : project.desktopPreviewUrl;
+    image.alt = '';
+    Object.assign(image.style, {
+      position: 'fixed',
+      left: `${from.left}px`,
+      top: `${from.top}px`,
+      width: `${from.width}px`,
+      height: `${from.height}px`,
+      objectFit: 'contain',
+      borderRadius: '14px',
+      zIndex: '2147483647',
+      pointerEvents: 'none',
+      boxShadow: '0 15px 28px rgb(0 0 0 / 0.13)',
+    });
+    dialogRef.current.append(image);
+    overlayRef.current = image;
+    return image;
+  };
+
+  const animateImage = (from, to, onComplete) => {
+    const overlay = makeOverlay(from);
+    if (!overlay) {
+      onComplete();
+      return;
+    }
+    if (sourceRef.current) sourceRef.current.style.opacity = '0';
+    if (coverRef.current) coverRef.current.style.opacity = '0';
+    timelineRef.current = gsap.to(overlay, {
+      left: to.left,
+      top: to.top,
+      width: to.width,
+      height: to.height,
+      rotationY: 0,
+      duration: 0.72,
+      ease: 'power3.inOut',
+      onComplete: () => {
+        clearOverlay();
+        onComplete();
+      },
+    });
+  };
+
+  const finishClose = () => {
+    clearOverlay();
+    if (dialogRef.current?.open) dialogRef.current.close();
+    document.documentElement.style.overflow = overflowRef.current;
+    window.scrollTo(0, scrollYRef.current);
+    requestAnimationFrame(() => trigger?.focus({ preventScroll: true }));
+    onClosed();
+  };
+
+  const close = () => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    timelineRef.current?.kill();
+    clearOverlay();
+    const dialog = dialogRef.current;
+    const scroller = scrollRef.current;
+    const depart = () => {
+      const destination = rectOf(coverRef.current);
+      const origin = rectOf(sourceRef.current);
+      if (origin && destination && !reduced()) {
+        animateImage(destination, origin, () => {
+          finishClose();
+        });
+        gsap.to([dialog.querySelector('.project-window__header'), scroller], {
+          opacity: 0,
+          duration: 0.45,
+          ease: 'power2.in',
+        });
+      } else if (reduced()) finishClose();
+      else
+        gsap.to(dialog, {
+          y: '-5vh',
+          opacity: 0,
+          duration: 0.38,
+          ease: 'power2.in',
+          onComplete: finishClose,
+        });
+    };
+    if (scroller?.scrollTop > 4 && !reduced()) {
+      timelineRef.current = gsap.to(scroller, {
+        scrollTop: 0,
+        duration: 0.38,
+        ease: 'power2.inOut',
+        onComplete: depart,
+      });
+    } else depart();
+  };
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return undefined;
+    scrollYRef.current = window.scrollY;
+    overflowRef.current = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    dialog.showModal();
+    closeRef.current?.focus({ preventScroll: true });
+    gsap.set(dialog, { y: 0, opacity: 1 });
+    const frame = requestAnimationFrame(() => {
+      const origin = rectOf(sourceRef.current);
+      const destination = rectOf(coverRef.current);
+      if (origin && destination && !reduced()) {
+        const surfaces = [
+          dialog.querySelector('.project-window__header'),
+          scrollRef.current,
+        ];
+        gsap.set(surfaces, { opacity: 0 });
+        animateImage(origin, destination, () => {});
+        gsap.to(surfaces, {
+          opacity: 1,
+          duration: 0.48,
+          delay: 0.14,
+          ease: 'power2.out',
+        });
+      } else if (reduced()) {
+        gsap.set(dialog, { y: 0 });
+      } else {
+        timelineRef.current = gsap.fromTo(
+          dialog,
+          { y: '5vh' },
+          {
+            y: 0,
+            duration: 0.48,
+            ease: 'power3.out',
+          },
+        );
+      }
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      timelineRef.current?.kill();
+      clearOverlay();
+      if (dialog.open) dialog.close();
+      document.documentElement.style.overflow = overflowRef.current;
+    };
+    // Opening is intentionally owned by this mount. Gallery changes do not restart it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const onCloseSignal = () => close();
+    window.addEventListener('portfolio:project-window-close', onCloseSignal);
+    return () =>
+      window.removeEventListener('portfolio:project-window-close', onCloseSignal);
+  });
+
+  const updateProgress = () => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const available = scroller.scrollHeight - scroller.clientHeight;
+    setProgress(available > 0 ? scroller.scrollTop / available : 0);
+  };
+
+  return createPortal(
+    <dialog
+      ref={dialogRef}
+      className="project-window"
+      aria-label={
+        project
+          ? `${project.title} ${mode === 'caseStudy' ? 'case study' : 'details'}`
+          : 'Project unavailable'
+      }
+      onCancel={(event) => {
+        event.preventDefault();
+        onRequestClose();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          onRequestClose();
+        }
+      }}
+    >
+      <header className="project-window__header">
+        <span className="project-window__identity" aria-label="AS identity">
+          AS
+        </span>
+        <button
+          ref={closeRef}
+          type="button"
+          className="project-window__back"
+          onClick={onRequestClose}
+        >
+          Go back <span aria-hidden="true">↗</span>
+        </button>
+        <span
+          className="project-window__progress"
+          aria-hidden="true"
+          style={{ transform: `scaleX(${progress})` }}
+        />
+      </header>
+      <div ref={scrollRef} className="project-window__scroll" onScroll={updateProgress}>
+        {project ? (
+          <article className="project-window__article">
+            <p className="project-window__eyebrow">
+              {kind === 'creative' ? 'Creative' : 'Development'} <span>·</span>{' '}
+              {project.category}
+            </p>
+            <h1>{project.title}</h1>
+            <div className="project-window__opening">
+              <div className="project-window__cover" ref={coverRef}>
+                <img
+                  src={
+                    kind === 'creative' ? project.artworkUrl : project.desktopPreviewUrl
+                  }
+                  alt={
+                    kind === 'creative'
+                      ? project.alt || project.title
+                      : project.imageAlt || project.title
+                  }
+                  draggable="false"
+                />
+              </div>
+              <div className="project-window__overview">
+                <p>
+                  {kind === 'creative' ? project.description : project.shortDescription}
+                </p>
+                {project.status && <small>{project.status}</small>}
+                {project.projectRole && <small>{project.projectRole}</small>}
+                {(project.technologies?.length || project.tools?.length) > 0 && (
+                  <p className="project-window__technologies">
+                    {(project.technologies || project.tools).join(' / ')}
+                  </p>
+                )}
+                <div className="project-window__actions">
+                  {actions.live && (
+                    <a href={actions.live} target="_blank" rel="noreferrer">
+                      Live ↗
+                    </a>
+                  )}
+                  {actions.github && (
+                    <a href={actions.github} target="_blank" rel="noreferrer">
+                      GitHub ↗
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+            {project.extendedDescription && (
+              <section className="project-window__body">
+                <p>{project.extendedDescription}</p>
+              </section>
+            )}
+          </article>
+        ) : (
+          <div className="project-window__unavailable">
+            <h1>Project unavailable.</h1>
+            <p>This project is not published for exploration.</p>
+          </div>
+        )}
+      </div>
+    </dialog>,
+    document.body,
+  );
+}
+
+export default ProjectWindow;
