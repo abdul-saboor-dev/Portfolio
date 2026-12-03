@@ -173,7 +173,8 @@ export function createProjectsSequence(root) {
     const handoff = clamp(0, 1, u - handoffStart);
     const entrance = smooth((u - 0.56) / 0.16);
     const turn = smooth(handoff);
-    const viewportHeight = window.visualViewport?.height || window.innerHeight;
+    const viewportHeight =
+      window.__kineticViewport?.readStable?.().height || window.innerHeight;
     const compactHandoff = window.innerWidth <= 600 || viewportHeight < 500;
     const chapterTravel = viewportHeight * (compactHandoff ? 0.18 : 0.24);
     const buildPosition = clamp(0, buildCount, u - buildStart);
@@ -229,7 +230,8 @@ export function createProjectsSequence(root) {
         x: signed * icon.offsetWidth * exit * 0.72,
         y:
           exit *
-          ((window.visualViewport?.height || window.innerHeight) * 0.55 -
+          ((window.__kineticViewport?.readStable?.().height || window.innerHeight) *
+            0.55 -
             Math.abs(signed) * icon.offsetHeight * 0.15),
         rotation: signed * exit * 24,
         scale: 1 - exit * 0.18,
@@ -350,7 +352,11 @@ export function createProjectsSequence(root) {
       );
     },
     getDistance: () =>
-      Math.round((window.visualViewport?.height || window.innerHeight) * total * 0.83),
+      Math.round(
+        (window.__kineticViewport?.readStable?.().height || window.innerHeight) *
+          total *
+          0.83,
+      ),
     getRecordAnchor: (kind, index) =>
       kind === 'project'
         ? buildStart + clamp(0, buildCount, index)

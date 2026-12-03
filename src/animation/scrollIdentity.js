@@ -39,7 +39,7 @@ const identityTime = (sourceTime) =>
   (sourceTime / IDENTITY_SOURCE_DURATION) * IDENTITY_HANDOFF;
 
 const getVisibleViewportHeight = () =>
-  window.__kineticViewport?.read?.().height ??
+  window.__kineticViewport?.readStable?.().height ??
   window.visualViewport?.height ??
   window.innerHeight;
 
@@ -953,7 +953,7 @@ export function createScrollIdentity(root) {
       resizeFrame = window.requestAnimationFrame(() => ScrollTrigger.refresh());
     }, 160);
   };
-  window.visualViewport?.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener('kinetic:viewport-geometry-change', onResize);
 
   return {
     refreshProjects() {
@@ -985,7 +985,7 @@ export function createScrollIdentity(root) {
       ScrollTrigger.refresh();
     },
     destroy() {
-      window.visualViewport?.removeEventListener('resize', onResize);
+      window.removeEventListener('kinetic:viewport-geometry-change', onResize);
       window.removeEventListener('kinetic:navigate-section', onNavigationRequest);
       window.removeEventListener('kinetic:projects-navigate', onProjectsNavigation);
       window.removeEventListener('kinetic:preview-navigate', onPreviewNavigation);

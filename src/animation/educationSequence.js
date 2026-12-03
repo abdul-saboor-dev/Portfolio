@@ -8,7 +8,7 @@ export const EDUCATION_ACTIVE_THRESHOLD = 0.14;
 const clamp = gsap.utils.clamp;
 
 const visibleViewportHeight = () =>
-  window.__kineticViewport?.read?.().height ??
+  window.__kineticViewport?.readStable?.().height ??
   window.visualViewport?.height ??
   window.innerHeight;
 

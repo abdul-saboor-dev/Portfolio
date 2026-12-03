@@ -36,7 +36,8 @@ export function createContactSequence(root) {
     const arrival = smooth((progress - 0.32) / 0.44);
     const crowdArrival = smooth((progress - 0.15) / 0.6);
     const backdrop = smooth((progress - 0.45) / 0.34);
-    const viewport = window.visualViewport?.height || window.innerHeight;
+    const viewport =
+      window.__kineticViewport?.readStable?.().height || window.innerHeight;
     const viewportWidth = window.visualViewport?.width || window.innerWidth;
     gsap.set(projects, {
       x: viewportWidth * 0.15 * departure,
@@ -71,7 +72,9 @@ export function createContactSequence(root) {
     setProgress,
     measure,
     getDistance: () =>
-      Math.round((window.visualViewport?.height || window.innerHeight) * 1.2),
+      Math.round(
+        (window.__kineticViewport?.readStable?.().height || window.innerHeight) * 1.2,
+      ),
     resetBoundary() {
       setProgress(0);
     },

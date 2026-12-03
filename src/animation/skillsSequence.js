@@ -9,7 +9,7 @@ const EDUCATION_CLEAR_END = 0.22;
 
 const clamp = gsap.utils.clamp;
 const visibleViewportHeight = () =>
-  window.__kineticViewport?.read?.().height ??
+  window.__kineticViewport?.readStable?.().height ??
   window.visualViewport?.height ??
   window.innerHeight;
 

@@ -16,6 +16,25 @@
       );
 
       (() => {
+        const root = document.documentElement;
+        const stableSceneHeight = () => {
+          const probe = document.createElement('span');
+          probe.style.cssText =
+            'position:absolute;visibility:hidden;pointer-events:none;height:100svh';
+          root.append(probe);
+          const height = probe.getBoundingClientRect().height;
+          probe.remove();
+          return height || window.visualViewport?.height || window.innerHeight;
+        };
+        const signature = () => ({
+          width: window.innerWidth,
+          orientation:
+            screen.orientation?.type ||
+            (matchMedia('(orientation: portrait)').matches ? 'portrait' : 'landscape'),
+          fullscreen: Boolean(document.fullscreenElement),
+        });
+        let sceneSignature = signature();
+        let sceneHeight = stableSceneHeight();
         const read = () => {
           const viewport = window.visualViewport;
           return {
@@ -25,9 +44,19 @@
             height: viewport?.height ?? window.innerHeight,
           };
         };
+        const readStable = () => ({ width: sceneSignature.width, height: sceneHeight });
         const sync = () => {
           const viewport = read();
-          const root = document.documentElement;
+          const next = signature();
+          const mobile = matchMedia('(pointer: coarse)').matches && next.width <= 1100;
+          const changed =
+            next.width !== sceneSignature.width ||
+            next.orientation !== sceneSignature.orientation ||
+            next.fullscreen !== sceneSignature.fullscreen;
+          const nextHeight = changed || !mobile ? stableSceneHeight() : sceneHeight;
+          const geometryChanged = changed || Math.abs(nextHeight - sceneHeight) > 1;
+          sceneSignature = next;
+          sceneHeight = nextHeight;
           root.style.setProperty(
             '--kinetic-viewport-center-x',
             `${viewport.left + viewport.width / 2}px`,
@@ -36,14 +65,17 @@
             '--kinetic-viewport-center-y',
             `${viewport.top + viewport.height / 2}px`,
           );
-          root.style.setProperty('--kinetic-viewport-height', `${viewport.height}px`);
+          root.style.setProperty('--kinetic-viewport-height', `${sceneHeight}px`);
+          if (geometryChanged)
+            window.dispatchEvent(new CustomEvent('kinetic:viewport-geometry-change'));
           return viewport;
         };
 
-        window.__kineticViewport = { read, sync };
+        window.__kineticViewport = { read, readStable, sync };
         sync();
         window.addEventListener('resize', sync, { passive: true });
         window.visualViewport?.addEventListener('resize', sync, { passive: true });
+        document.addEventListener('fullscreenchange', sync);
       })();
     </script>
     <link rel="stylesheet" href="/src/styles/global.css" />
