@@ -24,9 +24,18 @@ const setScrollProgress = async (page, progress) => {
 };
 
 const wordColors = (page) =>
-  page
-    .locator('[data-about-word]')
-    .evaluateAll((words) => words.map((word) => getComputedStyle(word).color));
+  page.locator('[data-about-word]').evaluateAll((words) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext('2d');
+    return words.map((word) => {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = getComputedStyle(word).color;
+      context.fillRect(0, 0, 1, 1);
+      const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+      return `rgb(${red}, ${green}, ${blue})`;
+    });
+  });
 
 test('reveals About in parallel and starts reading only after the AS handoff', async ({
   page,

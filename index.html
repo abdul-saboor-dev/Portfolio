@@ -3,8 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f5f5f2" />
+    <style>
+      html[data-theme='dark'],
+      html[data-theme='dark'] body {
+        background: #101010;
+        color: #f5f5f2;
+      }
+    </style>
+    <script>
+      try {
+        if (localStorage.getItem('portfolio-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#101010';
+        }
+      } catch {
+        /* Browsing remains available when storage is restricted. */
+      }
+    </script>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />

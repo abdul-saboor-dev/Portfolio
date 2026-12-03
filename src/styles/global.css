@@ -26,12 +26,36 @@
   --ink: #101010;
   --text-primary: #151515;
   --text-secondary: #666666;
+  --surface: #fff;
+  --surface-muted: #e8e8e4;
+  --surface-raised: #eeeee9;
+  --border-subtle: rgb(16 16 16 / 22%);
+  --border-medium: rgb(16 16 16 / 30%);
+  --scrollbar-thumb: #73736f;
+  --scrollbar-thumb-hover: #4d4d49;
+  --overlay-backdrop: rgb(16 16 16 / 64%);
   color: var(--text-primary);
   background: var(--canvas);
   font-family: 'Archivo', 'Helvetica Neue', sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --canvas: #101010;
+  --ink: #f5f5f2;
+  --text-primary: #f5f5f2;
+  --text-secondary: #aaa;
+  --surface: #191919;
+  --surface-muted: #222;
+  --surface-raised: #282828;
+  --border-subtle: rgb(245 245 242 / 22%);
+  --border-medium: rgb(245 245 242 / 32%);
+  --scrollbar-thumb: #818181;
+  --scrollbar-thumb-hover: #aaa;
+  --overlay-backdrop: rgb(0 0 0 / 80%);
+  color-scheme: dark;
 }
 
 * {
@@ -878,6 +902,11 @@ a.hero-navigation__item {
 
 .kinetic-about__word {
   color: var(--text-secondary);
+  color: color-mix(
+    in srgb,
+    var(--text-secondary),
+    var(--text-primary) calc(var(--reading-progress, 0) * 100%)
+  );
 }
 
 .education-stage {

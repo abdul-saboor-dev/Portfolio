@@ -32,8 +32,8 @@ const IDENTITY_HANDOFF = 0.42;
 const READING_START = 0.425;
 const READING_END = 0.9;
 const ACTIVE_ABOUT_THRESHOLD = 0.22;
-const UNREAD_COLOR = '#666666';
-const READ_COLOR = '#151515';
+const UNREAD_PROGRESS = 0;
+const READ_PROGRESS = 1;
 
 const identityTime = (sourceTime) =>
   (sourceTime / IDENTITY_SOURCE_DURATION) * IDENTITY_HANDOFF;
@@ -387,7 +387,7 @@ export function createScrollIdentity(root) {
 
     timeline
       .set(aboutContent, { clipPath: 'inset(0 0 100% 0)' }, 0)
-      .set(aboutWords, { color: UNREAD_COLOR }, 0)
+      .set(aboutWords, { '--reading-progress': UNREAD_PROGRESS }, 0)
       .to(
         upperExitGlyphs,
         {
@@ -465,7 +465,7 @@ export function createScrollIdentity(root) {
       .to(
         aboutWords,
         {
-          color: READ_COLOR,
+          '--reading-progress': READ_PROGRESS,
           duration: wordDuration,
           ease: 'none',
           stagger: wordStagger,
@@ -485,7 +485,7 @@ export function createScrollIdentity(root) {
     destination.setAttribute('aria-hidden', 'true');
     gsap.set(about, { autoAlpha: 1 });
     gsap.set(aboutContent, { clearProps: 'clipPath' });
-    gsap.set(aboutWords, { color: READ_COLOR });
+    gsap.set(aboutWords, { '--reading-progress': READ_PROGRESS });
     root.dataset.identityState = 'reduced';
     root.dataset.scrollProgress = '0.000';
     root.dataset.identityProgress = '0.000';
@@ -835,7 +835,7 @@ export function createScrollIdentity(root) {
   const contentObserver = new MutationObserver(() => {
     aboutWords = [...about.querySelectorAll(ABOUT_WORD_SELECTOR)];
     if (reducedMotion) {
-      gsap.set(aboutWords, { color: READ_COLOR });
+      gsap.set(aboutWords, { '--reading-progress': READ_PROGRESS });
       root.dataset.aboutWordCount = aboutWords.length.toString();
       return;
     }
