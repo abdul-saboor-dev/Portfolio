@@ -200,7 +200,15 @@
   line-height: 1.5;
 }
 .case-block__supporting {
-  align-self: end;
+  align-self: center;
+}
+.case-block--caseStatement {
+  align-items: start;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+}
+.case-block--caseStatement .case-block__supporting {
+  align-self: center;
+  max-width: 48ch;
 }
 .case-block--caseTextMedia {
   display: block;
@@ -588,6 +596,9 @@
   .case-block {
     grid-template-columns: 1fr;
     gap: 2rem;
+  }
+  .case-block--caseStatement {
+    grid-template-columns: 1fr;
   }
   .case-block h2 {
     font-size: clamp(4.5rem, 17vw, 8rem);

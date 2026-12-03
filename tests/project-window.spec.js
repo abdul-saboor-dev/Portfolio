@@ -91,6 +91,20 @@ test('case study chapters retain editorial order and natural reading progress', 
     'data-sanity',
     /caseStudy/,
   );
+  const statement = dialog.locator('[data-case-block="caseStatement"]');
+  const headingBounds = await statement.locator('.case-block__heading').boundingBox();
+  const supportingBounds = await statement
+    .locator('.case-block__supporting')
+    .boundingBox();
+  if (testInfo.project.name === 'desktop-chromium') {
+    expect(supportingBounds.x).toBeGreaterThan(headingBounds.x + headingBounds.width);
+    expect(supportingBounds.y).toBeGreaterThan(headingBounds.y);
+    expect(supportingBounds.y).toBeLessThan(headingBounds.y + headingBounds.height);
+  } else {
+    expect(supportingBounds.y).toBeGreaterThanOrEqual(
+      headingBounds.y + headingBounds.height,
+    );
+  }
   await dialog.locator('.project-window__scroll').evaluate((element) => {
     element.scrollTop = element.scrollHeight / 2;
   });
@@ -118,6 +132,50 @@ test('case study chapters retain editorial order and natural reading progress', 
     });
   await dialog.getByRole('button', { name: 'Return to portfolio' }).click();
   await expect(dialog).toHaveCount(0);
+});
+
+test('long editorial statement balances its heading and supporting copy', async ({
+  page,
+}, testInfo) => {
+  await mockDetailProject(page, {
+    showDetails: false,
+    showCaseStudy: true,
+    caseStudy: {
+      introduction: 'Context for the project.',
+      blocks: [
+        {
+          _key: 'solution',
+          _type: 'caseStatement',
+          chapterLabel: 'THE SOLUTION',
+          headline: 'ONE PLATFORM. CLEARER PATHWAYS.',
+          supporting:
+            'DAE2UNI connects institutional records and undergraduate computing programs in a catalogue built around diploma students. Public university and program pages provide official-source attribution alongside the information needed to begin exploring.',
+          visible: true,
+        },
+      ],
+    },
+  });
+  await page.setViewportSize(
+    testInfo.project.name === 'mobile-chromium'
+      ? { width: 390, height: 844 }
+      : { width: 1366, height: 768 },
+  );
+  await page.goto('/projects/dae2uni-pathway');
+  const statement = page.locator('[data-case-block="caseStatement"]');
+  await statement.scrollIntoViewIfNeeded();
+  const heading = await statement.locator('.case-block__heading').boundingBox();
+  const copy = await statement.locator('.case-block__supporting').boundingBox();
+  if (testInfo.project.name === 'mobile-chromium')
+    expect(copy.y).toBeGreaterThan(heading.y + heading.height);
+  else {
+    expect(copy.x).toBeGreaterThan(heading.x + heading.width);
+    expect(copy.y).toBeGreaterThan(heading.y);
+    expect(copy.y).toBeLessThan(heading.y + heading.height);
+  }
+  if (process.env.CAPTURE_VISUAL)
+    await page.screenshot({
+      path: `test-results/statement-${testInfo.project.name}.png`,
+    });
 });
 
 test('gallery inspection navigates and returns the displayed image to its tile', async ({
