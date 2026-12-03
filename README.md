@@ -46,6 +46,8 @@ npm run skills:import -- --catalog <path-to-ICON_CATALOG.json>
 
 Copy `.env.example` to `.env.local` and `studio/.env.example` to `studio/.env.local` after creating a Sanity project. See [CMS setup and visual editing](docs/CMS.md) for the security boundary, seed dry run, preview service, and live verification checklist.
 
+For the exact hosted Studio workflow, see [Editing projects, case studies, and artwork](docs/PROJECT-CONTENT-GUIDE.md).
+
 The Skills import command is a read-only dry run unless `--commit` is supplied. A committed import additionally requires `SANITY_STUDIO_PROJECT_ID` and `SANITY_AUTH_TOKEN`; never put that token in a `VITE_*` variable. Only the approved public marks are bundled locally. Any later symbol must be uploaded through Sanity and behaves like an ordinary selected skill. Devicon assets retain their MIT notice at `public/skills/DEVICON_LICENSE.txt`; motion principles were studied from the supplied Skiper UI reference and reimplemented in GSAP without copying its component or layout.
 
 ## Contact animation credits
