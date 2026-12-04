@@ -103,11 +103,11 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 12px;
-  box-shadow: 0 15px 30px rgb(16 16 16 / 10%);
+  border: 1px solid var(--ink);
+  border-radius: 0;
 }
 .project-window__cover .portfolio-image {
-  border-radius: 12px;
+  border-radius: 0;
 }
 .project-window__overview {
   padding-bottom: 0.25rem;
