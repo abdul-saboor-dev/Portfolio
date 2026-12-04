@@ -12,6 +12,7 @@ import SkillsSection from './SkillsSection.jsx';
 import ProjectsSection from './ProjectsSection.jsx';
 import ContactSection from './ContactSection.jsx';
 import FullscreenInvitation from './FullscreenInvitation.jsx';
+import FeedbackInvitation from './FeedbackInvitation.jsx';
 
 function KineticHero({
   about,
@@ -100,6 +101,7 @@ function KineticHero({
         uiLabels={siteSettings?.uiLabels}
       />
       <FullscreenInvitation rootRef={heroRef} />
+      <FeedbackInvitation rootRef={heroRef} contact={contact} />
     </header>
   );
 }

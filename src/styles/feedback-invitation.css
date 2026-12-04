@@ -1,0 +1,163 @@
+.feedback-invitation {
+  position: fixed;
+  z-index: 150;
+  right: max(1.5rem, env(safe-area-inset-right));
+  bottom: max(3.5rem, calc(env(safe-area-inset-bottom) + 2rem));
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: min(31rem, calc(100dvh - 5rem));
+  overflow: auto;
+  padding: 1.35rem;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: var(--canvas);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 12%);
+  font-family: 'Archivo', sans-serif;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(0.8rem);
+  pointer-events: none;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease,
+    visibility 220ms;
+}
+
+.feedback-invitation--visible {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.feedback-invitation__close {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.7rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.feedback-invitation h2,
+.feedback-invitation__thanks {
+  margin: 0 2rem 0.4rem 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.feedback-invitation form > p {
+  margin: 0 0 1rem;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.feedback-invitation__rating {
+  display: flex;
+  gap: 0.18rem;
+  margin-bottom: 1rem;
+}
+
+.feedback-invitation__rating button {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 1.7rem;
+  cursor: pointer;
+}
+
+.feedback-invitation__rating .feedback-invitation__star--selected {
+  color: var(--ink);
+}
+
+.feedback-invitation label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.feedback-invitation label span {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.feedback-invitation textarea {
+  display: block;
+  width: 100%;
+  min-height: 4.5rem;
+  resize: vertical;
+  padding: 0.55rem;
+  border: 1px solid var(--border-medium);
+  border-radius: 0;
+  color: var(--ink);
+  background: var(--canvas);
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.feedback-invitation__actions {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.8rem;
+}
+
+.feedback-invitation__actions small {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.feedback-invitation__actions button {
+  padding: 0.3rem 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feedback-invitation__actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.feedback-invitation__error {
+  margin: 0.7rem 0 0 !important;
+  color: var(--ink) !important;
+}
+
+.feedback-invitation button:focus-visible,
+.feedback-invitation textarea:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .feedback-invitation {
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(2.5rem, calc(env(safe-area-inset-bottom) + 1rem));
+    width: min(21rem, calc(100vw - 2rem));
+    padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-invitation {
+    transition: none;
+    transform: none;
+  }
+}
