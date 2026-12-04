@@ -61,11 +61,11 @@
 }
 @media (max-width: 600px) {
   .fullscreen-invitation {
-    top: max(4.3rem, calc(env(safe-area-inset-top) + 4.15rem));
+    top: max(4.05rem, calc(env(safe-area-inset-top) + 3.9rem));
     right: max(1rem, env(safe-area-inset-right));
     bottom: auto;
     width: calc(100vw - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right));
-    padding: 0.55rem 0.7rem;
+    padding: 0.4rem 0.7rem;
     font-size: 0.7rem;
   }
   .fullscreen-invitation strong {

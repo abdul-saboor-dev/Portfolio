@@ -2,10 +2,17 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { gsap } from '../animation/gsap.js';
 import '../styles/fullscreen-invitation.css';
 
+function publishResolved() {
+  if (document.documentElement.dataset.fullscreenInvitation === 'resolved') return;
+  document.documentElement.dataset.fullscreenInvitation = 'resolved';
+  window.dispatchEvent(new Event('portfolio:fullscreen-invitation-resolved'));
+}
+
 function FullscreenInvitation({ rootRef }) {
   const panelRef = useRef(null);
   const tweenRef = useRef(null);
   const resolvedRef = useRef(false);
+  const visibleRef = useRef(false);
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   const mounted = useSyncExternalStore(
@@ -21,8 +28,7 @@ function FullscreenInvitation({ rootRef }) {
       if (resolvedRef.current) return;
       resolvedRef.current = true;
       setVisible(false);
-      document.documentElement.dataset.fullscreenInvitation = 'resolved';
-      window.dispatchEvent(new Event('portfolio:fullscreen-invitation-resolved'));
+      if (!visibleRef.current) publishResolved();
     };
     if (window.__PORTFOLIO_PREVIEW__ || location.pathname === '/preview') {
       resolve();
@@ -47,6 +53,7 @@ function FullscreenInvitation({ rootRef }) {
         document.fullscreenElement
       )
         return;
+      visibleRef.current = true;
       setVisible(true);
     };
     const onSection = (event) => {
@@ -124,6 +131,9 @@ function FullscreenInvitation({ rootRef }) {
       duration: reduced ? 0 : visible ? 0.32 : 0.22,
       ease: visible ? 'power2.out' : 'power2.in',
       pointerEvents: visible ? 'auto' : 'none',
+      onComplete: () => {
+        if (!visible && resolvedRef.current) publishResolved();
+      },
     });
     return () => tweenRef.current?.kill();
   }, [visible, mounted]);
