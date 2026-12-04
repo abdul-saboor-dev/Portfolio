@@ -169,7 +169,7 @@ function ProjectWindow({
       rotationY: 0,
       rotationZ: 0,
       scale: 1,
-      borderRadius: '12px',
+      borderRadius: '0px',
     };
     if (closing) {
       gsap.set(sharedCard, {

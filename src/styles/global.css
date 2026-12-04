@@ -34,7 +34,6 @@
   --scrollbar-thumb: #73736f;
   --scrollbar-thumb-hover: #4d4d49;
   --overlay-backdrop: rgb(16 16 16 / 64%);
-  --project-card-bevel: #cbc9c2;
   --tap-highlight: rgb(16 16 16 / 12%);
   color: var(--text-primary);
   background: var(--canvas);
@@ -57,7 +56,6 @@
   --scrollbar-thumb: #818181;
   --scrollbar-thumb-hover: #aaa;
   --overlay-backdrop: rgb(0 0 0 / 80%);
-  --project-card-bevel: #30302e;
   --tap-highlight: rgb(245 245 242 / 14%);
   color-scheme: dark;
 }

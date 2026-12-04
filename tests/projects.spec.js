@@ -392,10 +392,12 @@ test('chapter transition and final cards have no extra gateway or blank scene', 
     radius: getComputedStyle(el).borderRadius,
     face: getComputedStyle(el, '::after').backgroundColor,
     side: getComputedStyle(el, '::before').transform,
+    border: getComputedStyle(el).borderTopWidth,
   }));
-  expect(parseFloat(buildFinish.radius)).toBeGreaterThanOrEqual(12);
+  expect(parseFloat(buildFinish.radius)).toBe(0);
   expect(buildFinish.face).toBe('rgb(16, 16, 16)');
-  expect(buildFinish.side).not.toBe('none');
+  expect(buildFinish.side).toBe('none');
+  expect(parseFloat(buildFinish.border)).toBeGreaterThan(0);
   await seek(page, metrics, 4.7);
   await expect(page.locator('.projects')).toHaveAttribute(
     'data-projects-state',
@@ -430,7 +432,7 @@ test('chapter transition and final cards have no extra gateway or blank scene', 
     await page
       .locator('.projects__artwork--ending')
       .evaluate((el) => parseFloat(getComputedStyle(el).borderRadius)),
-  ).toBeGreaterThanOrEqual(10);
+  ).toBe(0);
   expect(
     await page
       .locator('.projects__divider, .projects__visited-label, .projects__explore')

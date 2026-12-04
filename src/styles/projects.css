@@ -244,36 +244,24 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  overflow: visible;
+  overflow: hidden;
   transform-style: flat;
   backface-visibility: hidden;
   visibility: hidden;
-  border-radius: 16px;
-  box-shadow: 0 15px 28px rgb(0 0 0 / 0.13);
+  border: 1px solid var(--ink);
+  border-radius: 0;
   background: var(--surface-muted);
 }
 .projects__card {
   width: min(72%, 35rem);
   aspect-ratio: 16/9;
 }
-.projects__card::before,
-.projects__artwork::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border: 1px solid var(--border-subtle);
-  border-radius: inherit;
-  background: var(--project-card-bevel);
-  transform: translate(3px, 2px);
-  box-shadow: 0 9px 18px rgb(0 0 0 / 0.06);
-}
 .projects__card img,
 .projects__artwork img {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: inherit;
+  border-radius: 0;
   object-fit: contain;
 }
 .projects__card > .projects__image-fallback {
@@ -334,10 +322,6 @@
 .projects__artwork {
   width: min(58%, 21rem);
   aspect-ratio: 3/4;
-  border-radius: 14px;
-}
-.projects__artwork::before {
-  transform: translate(3px, 2px);
 }
 .projects__artwork--ending {
   display: flex;
