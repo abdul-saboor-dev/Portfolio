@@ -13,6 +13,7 @@ test('independent viewing controls clear Hero content across responsive sizes', 
     await invitation
       .getByRole('button', { name: 'Dismiss fullscreen invitation' })
       .click();
+  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
   for (const [width, height] of [
     [320, 568],
     [360, 640],

@@ -101,6 +101,7 @@ test('bulb theme switch uses a radial snapshot and remains reversible', async ({
       .getByRole('button', { name: 'Dismiss fullscreen invitation' })
       .click();
   }
+  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
   for (const [label, direction, target] of [
     ['Switch to dark theme', 'expanding', 'dark'],
     ['Switch to light theme', 'retracting', 'light'],
@@ -171,6 +172,7 @@ test('rapid theme clicks cannot leave an incomplete snapshot', async ({ page }) 
     await invitation
       .getByRole('button', { name: 'Dismiss fullscreen invitation' })
       .click();
+  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
   const toggles = await page.evaluate(() => {
     const button = document.querySelector('.global-viewing-controls__theme');
     button.click();
