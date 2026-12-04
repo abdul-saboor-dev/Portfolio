@@ -1,79 +1,69 @@
-# Abdul Saboor portfolio
+# Abdul Saboor — Portfolio
 
-Production development environment for a cinematic React portfolio built around a kinetic typographic identity.
+A cinematic developer portfolio built with React, Vite, GSAP, and Sanity. Eleven persistent glyphs form the opening identity and the AS monogram; native scrolling carries the visitor through About, Education, Skills, Projects, and Contact.
 
-The portfolio includes the approved Hero, About, Education, Skills, Projects, and Contact chapters. Phase 07 adds constrained Sanity editing and a separate authenticated preview service while preserving the existing visual and motion systems.
+**Live:** [portfolio-abdul-saboor.vercel.app](https://portfolio-abdul-saboor.vercel.app/) · **Studio:** [abdul-saboor-portfolio.sanity.studio](https://abdul-saboor-portfolio.sanity.studio/)
 
-Production content is published from the connected Sanity project; local fallbacks keep development usable without a live connection.
+## Experience
 
-## Requirements
+- Reversible ScrollTrigger scenes and a reduced-motion document layout.
+- A bounded perspective gallery for Development projects and an independently selectable Creative artwork deck.
+- Responsive Case Study and Details windows, image inspection, and a CV viewer.
+- An optional fullscreen invitation and a light/dark radial theme transition.
+- A continuously walking Canvas crowd in Contact, using the supplied Open Peeps sprite sheet.
+- Published Sanity content with local fallbacks; authenticated draft preview and click-to-edit in Studio.
 
-- Node.js 24 or a current Node.js release supported by the installed Vite version
-- npm
+## Stack and structure
 
-## Commands
+| Area        | Implementation                                                                    |
+| ----------- | --------------------------------------------------------------------------------- |
+| Public site | React 19, Vite 8, JavaScript, CSS, GSAP/ScrollTrigger                             |
+| Content     | Sanity Content Lake, GROQ, shared Zod validation                                  |
+| Editing     | Sanity Studio in `studio/`, Presentation and Visual Editing                       |
+| Preview     | Local Node service and same-origin Vercel Functions, with server-only credentials |
+| Checks      | ESLint, Prettier, Node tests, Playwright desktop/mobile browser tests             |
+
+`src/` holds the frontend, scene animation, media, and content mapping. `studio/` owns schemas and editorial tooling. `packages/content-model/` holds shared limits. `api/` and `scripts/preview-server.mjs` serve authenticated preview routes. `public/` contains approved local media and font fallbacks. `tests/` contains content and browser regression coverage.
+
+## Run locally
+
+Use Node.js **24.x** and npm. No live Sanity connection is required to view the local fallback portfolio.
 
 ```bash
-npm install
+npm ci
 npm run dev
-npm run lint
-npm run format:check
-npm run build
-npm run browser:install
-npm run test:content
-npm run test:identity
-npm run test:e2e
-npm run visual:hero
-npm run visual:kinetic
-npm run visual:education
-npm run visual:skills
-npm run visual:type
-npm run verify
 ```
 
-`npm run browser:install` installs Playwright's managed Chromium build inside the project dependency tree. `npm run test:e2e` starts Vite automatically and runs desktop and mobile Chromium checks. While a local preview is running, `npm run visual:hero` captures the settled responsive and reduced-motion Hero frames under `test-results/hero-visuals`; `npm run visual:kinetic` records normal and slow-resource desktop/mobile WebM videos plus seven timestamped stages under `test-results/kinetic-preview-01c`; `npm run visual:type` captures the native typeface comparison used for the Phase 01B.4 decision.
-
-Sanity Studio commands:
+To connect the existing public dataset, copy `.env.example` to `.env.local` and set the three public `VITE_SANITY_*` identifiers. To work in Studio, copy `studio/.env.example` to `studio/.env.local`, then run:
 
 ```bash
 npm run studio:dev
-npm run studio:build
-npm run studio:schema
 npm run preview:cms
-npm run cms:seed
-npm run skills:import -- --catalog <path-to-ICON_CATALOG.json>
 ```
 
-Copy `.env.example` to `.env.local` and `studio/.env.example` to `studio/.env.local` after creating a Sanity project. See [CMS setup and visual editing](docs/CMS.md) for the security boundary, seed dry run, preview service, and live verification checklist.
+Draft preview additionally needs a server-only Sanity read token and signing secret, described in [CMS setup](docs/CMS.md). Never place tokens in `VITE_*` variables or commit local environment files. The public app reads published content only.
 
-For the exact hosted Studio workflow, see [Editing projects, case studies, and artwork](docs/PROJECT-CONTENT-GUIDE.md).
+## Edit content
 
-The Skills import command is a read-only dry run unless `--commit` is supplied. A committed import additionally requires `SANITY_STUDIO_PROJECT_ID` and `SANITY_AUTH_TOKEN`; never put that token in a `VITE_*` variable. Only the approved public marks are bundled locally. Any later symbol must be uploaded through Sanity and behaves like an ordinary selected skill. Devicon assets retain their MIT notice at `public/skills/DEVICON_LICENSE.txt`; motion principles were studied from the supplied Skiper UI reference and reimplemented in GSAP without copying its component or layout.
+The [project editing guide](docs/PROJECT-CONTENT-GUIDE.md) explains Development and Creative records, optional actions, case-study chapters, bento media, Skills references, preview, and publication. The Studio validates constrained text and assets before publishing; the frontend validates incoming content again and retains local fallbacks. The fixed eleven-glyph motion identity remains independent of editable profile text.
 
-## Contact animation credits
+## Verify
 
-The Contact crowd adapts the free [Skiper UI Canvas Crowd](https://skiper-ui.com/v1/skiper39), inspired by [Zadvorsky's CodePen](https://codepen.io/zadvorsky/pen/xxwbBQV). Character illustrations are by [Open Peeps](https://www.openpeeps.com/). Skiper UI requires attribution for free use; the implementation also retains these source credits.
+```bash
+npm run verify
+```
 
-The navigation's center-out text roll is inspired by [Skiper UI Text Roll](https://skiper-ui.com/v1/skiper58). It is implemented with the portfolio's existing React and CSS architecture; Skiper UI's free-use attribution is retained here and in the component source.
+This runs lint, formatting, content and identity tests, a Studio build check, the Vite build, and Playwright browser tests. For focused work, use `npm run test:content`, `npm run test:identity`, or `npm run test:e2e`. `npm run browser:install` installs Playwright Chromium when needed. The visual capture utilities under `scripts/capture-*.mjs` support manual scene inspection.
 
-## Viewing controls
+The normal-motion gallery mounts only nearby cards; project windows load on demand. Sanity gallery images use bounded display variants, and the Contact canvas caches sprite surfaces, caps pixel density, and suspends offscreen rendering while keeping time-based walking positions. [Performance notes](docs/PERFORMANCE.md) record measured improvements and the remaining throttled-device limit. Reduced-motion users receive a readable scene and a static populated crowd. Fullscreen is opt-in; browser zoom and native free scrolling remain available.
 
-The fullscreen invitation appears after the Hero entrance on each eligible page load. The global fullscreen and animated bulb controls remain separate from the scroll scenes. Light is the default theme; a saved dark preference is applied before the page paints. Browsers with View Transitions reveal or retract the palette from the bulb, while reduced-motion and unsupported browsers switch directly. The bulb animation adapts the supplied [Skiper UI ThemeToggleButton4](https://skiper-ui.com/v1/skiper4) reference using the existing CSS and browser APIs. Case Study and Details reading layouts adapt to their content and screen width; project imagery and CV documents retain their original colors.
+## Deploy and maintain
 
-## Project guidance
+The public site deploys from `main` to Vercel. Studio uses Sanity hosting. [Deployment notes](docs/DEPLOYMENT.md) cover production origins, preview security, and the pending `abdulsaboor.is-a.dev` DNS registration; the custom domain is **not yet active**. [DESIGN.md](DESIGN.md) records the approved visual and motion contract. [AGENTS.md](AGENTS.md) contains repository work rules.
 
-- `AGENTS.md` contains durable engineering and design rules.
-- `DESIGN.md` is the approved visual and interaction specification.
-- `.agents/skills/kinetic-type-motion/SKILL.md` contains the repository-specific typography and motion workflow.
-- `docs/KINETIC_IDENTITY.md` documents glyph IDs, font loading, the entrance lifecycle, and future motion ownership.
+## Credits
 
-## Project-local design skills
-
-| Skill                 | Source                                                      | Role                                                        |
-| --------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- |
-| Frontend Design       | `anthropics/skills` → `skills/frontend-design`              | Distinctive art direction and implementation discipline     |
-| Anti-Slop Design      | `wwewtech/anti-slop-design` → `skills/anti-slop-design`     | Critique for generic generated-interface patterns           |
-| Web Design Guidelines | `vercel-labs/agent-skills` → `skills/web-design-guidelines` | Accessibility and interface-quality audit                   |
-| Kinetic Type Motion   | This repository                                             | Glyph continuity, native-scroll motion, and monogram review |
-
-UI/UX Pro Max was evaluated but not installed because its broad design database and Python tooling overlap the selected skills. The selected set is smaller and separates creation, motion, critique, and audit responsibilities.
+- **League Gothic** and **Archivo** are self-hosted under their SIL Open Font licenses. Devicon marks retain the notice in [`public/skills/DEVICON_LICENSE.txt`](public/skills/DEVICON_LICENSE.txt).
+- The Contact Canvas crowd adapts [Skiper UI Canvas Crowd](https://skiper-ui.com/v1/skiper39), inspired by [Zadvorsky's CodePen](https://codepen.io/zadvorsky/pen/xxwbBQV). Illustrations are by [Open Peeps](https://www.openpeeps.com/). Skiper UI's free-use attribution is retained here and in the component source.
+- The navigation text roll is inspired by [Skiper UI Text Roll](https://skiper-ui.com/v1/skiper58); the code uses the existing React/CSS architecture and keeps source attribution in the component.
+- The theme bulb adapts the supplied [Skiper UI ThemeToggleButton4](https://skiper-ui.com/v1/skiper4) motion reference.

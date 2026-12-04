@@ -2,11 +2,11 @@
 
 ## Status
 
-Kinetic Identity remains the approved visual direction. The former spiral-led concept is permanently retired. The implemented portfolio continues through Projects and Contact. Phase 10C adds responsive project reading compositions and optional global viewing controls without changing the eleven-glyph identity or native scroll choreography.
+Kinetic Identity remains the approved visual direction. The former spiral-led concept is permanently retired. The six completed chapters run from Hero through Contact. Phase 10C refines responsive project reading, shared transitions, theme behavior, and Contact rendering without changing the eleven-glyph identity or native scroll choreography.
 
 ## Core idea
 
-The portfolio opens as a typographic identity system built from the eleven ordered letters in `ABDULSABOOR`. The static resting state is a monumental two-line **ABDUL / SABOOR** wordmark. Future phases may rearrange those exact glyph instances into a compact circular loader and later extract the original A and S into a monogram.
+The portfolio opens as a typographic identity system built from the eleven ordered letters in `ABDULSABOOR`. The static resting state is a monumental two-line **ABDUL / SABOOR** wordmark. The entrance releases those glyphs from a compact circular loader; later native scroll extracts the original A and S into a monogram.
 
 The design must remain strong with motion disabled. Typography—not decorative artwork—is the memorable visual element.
 
@@ -28,6 +28,10 @@ The original light palette remains the default. The approved dark palette uses `
 - Fullscreen and theme controls occupy a global layer outside the scrolling scenes and clear fixed navigation, overlays, and content. Fullscreen uses the native browser API. The theme bulb reflects the actual selected mode and animates its filament and rays.
 - A supported View Transition reveals dark mode from the bulb and retracts it toward the bulb when returning to light. Reduced-motion or unsupported browsers switch themes directly. The preference is stored locally and applied before the first rendered frame; the transition does not reset scene or gallery progress.
 - Reduced-motion Projects remain in normal document flow with images constrained to the visible mobile width.
+- Case Study and Details use alternating heading/copy sides for eligible text chapters. The copy begins around the heading midpoint on wide screens; narrow screens return to document order. A single editorial Go Back action remains at the top-right on desktop and the bottom-right on narrow mobile.
+- Project opening and closing carry a clone of the actual perspective card and its title between gallery and reading window. The original media remains available until higher-resolution imagery decodes; no unrelated scroll scene owns those transforms.
+- Contact keeps the same canvas color in both themes. Dark mode inverts only the monochrome sprite canvas, avoiding a light rectangular band. The crowd uses time-based positions and cached sprite surfaces, suspending painting offscreen without resetting character movement.
+- The theme View Transition expands a dark radial reveal from the bulb and retracts it in reverse. Default root snapshot fades are disabled; reduced motion changes immediately.
 
 ## Typography
 
@@ -48,12 +52,12 @@ The kinetic wordmark uses **League Gothic Regular**, self-hosted from The League
 - On tablet and mobile, recompose the layout vertically rather than uniformly shrinking the desktop poster.
 - At 320 px width, the full name must remain readable without horizontal overflow or accidental clipping.
 - Do not add a portrait, year label, texture, card, or unapproved introduction. The AS identity is absent at Hero rest and exists only as the outcome of the scroll transformation.
-- Present the six-section navigation model—Home, About, Education, Skills, Projects, Contact—but only make sections that exist in the DOM interactive. Never create broken anchors for future sections.
+- Present all six implemented sections—Home, About, Education, Skills, Projects, Contact—with native-scroll targets and the existing numbered active state.
 - Distinguish desktop navigation states through typography only: default number and label regular, hover/focus number bold with the label regular, and the active number and label both bold. Reserve bold text width so variable-weight interpolation never shifts neighboring items. Do not add backgrounds, underlines, rules, pills, or other hover ornaments.
 - Keep two full-width action rows in the composition. `EXPLORE PROJECTS ↗` and `VIEW CV ↗` become interactive only when a real Projects section or published CV exists; otherwise they remain visibly unavailable rather than becoming fake links.
 - On mobile, use the restrained `MENU` plus unequal-strokes trigger and a full-screen native dialog. The surface unfolds downward, the section items enter with a short vertical stagger, and the two strokes resolve into the close mark. Closing retracts the items and surface before returning focus. Preserve Escape handling, focus return, current-section registration, and background interaction prevention.
-- Enable the in-portfolio CV viewer only when a published Sanity PDF is available.
-- In the current Hero-only build, compact vertical spacing at reduced mobile heights so the complete composition remains inside one visible viewport without clipping. Future implemented sections add native document height rather than changing the Hero geometry.
+- The in-portfolio CV viewer uses a published Sanity PDF when configured and the clearly temporary local document otherwise.
+- Compact Hero spacing at reduced mobile heights without clipping its actions; later chapters retain their own native scroll distance.
 - Render `SCROLL TO EXPLORE ↓` after the Hero settles because Phase 02A now provides a real scroll-controlled identity destination. It remains static at rest, links to the transition endpoint, and retreats progressively with scroll progress.
 
 ## AS monogram
@@ -79,7 +83,7 @@ The motion identity is immutable even if editable CMS profile content changes:
 
 ## Motion sequence
 
-The first two steps are implemented by the Phase 01B entrance system. The remaining steps are architecture guidance for later phases:
+The entrance and subsequent scroll progression are implemented as separate, reversible systems:
 
 1. The initial HTML and render-blocking CSS place the eleven real Hero glyphs in a compact, tangentially oriented circle at the true viewport center before the React motion module executes. CSS begins rotating that composition immediately; GSAP inherits its live angle and continues at 85 degrees per second while the display font resolves.
 2. A configurable 950-millisecond minimum presentation window keeps the object perceptible on cached loads without delaying a ready page for multiple seconds. Readiness remains authoritative when the display font or motion module takes longer, and the font wait has a bounded fallback.
@@ -102,7 +106,7 @@ The load-triggered assembly and scroll-triggered extraction are separate systems
 
 ## Content integrity
 
-The name **ABDUL SABOOR**, approved Hero statements, introduction, About narrative, three supplied Education records, and owner-approved technology selection are the only approved personal content in this phase. Skills use supplied original-color assets and a sortable visible/hidden CMS library; source-library entries never imply proficiency until the owner enables them. Do not invent biography, projects, experience, awards, metrics, or additional claims.
+The name **ABDUL SABOOR**, Hero statements, About narrative, Education records, project descriptions/media, Contact details, and owner-approved technology selection come from user-provided content or validated CMS records. Skills use supplied original-color assets and a sortable visible/hidden CMS library; hidden library entries never imply proficiency. Do not invent biography, projects, experience, awards, metrics, or additional claims.
 
 ## Prohibited direction
 
