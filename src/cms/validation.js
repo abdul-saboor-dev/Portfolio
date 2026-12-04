@@ -638,6 +638,10 @@ const contactSchema = z.object({
 });
 
 const siteSettingsSchema = z.object({
+  analyticsEnabled: z
+    .boolean()
+    .nullish()
+    .transform((value) => value ?? true),
   siteTitle: z.string().trim().min(1).max(CONTENT_LIMITS.seoTitle),
   siteUrl: z.url().nullable().optional(),
   copyrightYear: z.number().int().min(2000).max(2100).nullable().optional(),

@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import CrowdCanvas from './CrowdCanvas.jsx';
+import { analyticsConsent, setAnalyticsConsent } from '../analytics/consent.js';
 import '../styles/contact.css';
 
 const subscribe = () => () => {};
@@ -11,9 +12,11 @@ export default function ContactSection({
   useManualCopyrightYear = false,
   fullName = 'Abdul Saboor',
   uiLabels,
+  analyticsEnabled = false,
 }) {
   const [copyStatus, setCopyStatus] = useState('');
   const [automaticYear, setAutomaticYear] = useState(() => new Date().getFullYear());
+  const [insightsAllowed, setInsightsAllowed] = useState(analyticsConsent);
   const mounted = useSyncExternalStore(
     subscribe,
     () => true,
@@ -108,6 +111,25 @@ export default function ContactSection({
                   </a>
                 ))}
             </nav>
+            {analyticsEnabled ? (
+              <div className="contact__privacy">
+                <span>
+                  Optional anonymous visit and interaction counts. No personal
+                  identifiers.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !insightsAllowed;
+                    if (setAnalyticsConsent(next)) setInsightsAllowed(next);
+                  }}
+                >
+                  {insightsAllowed
+                    ? 'Turn anonymous insights off'
+                    : 'Allow anonymous insights'}
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>
