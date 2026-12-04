@@ -1,4 +1,5 @@
 .contact {
+  --contact-canvas: var(--canvas);
   position: absolute;
   z-index: 2;
   top: 0;
@@ -10,11 +11,16 @@
   flex-direction: column;
   justify-content: flex-start;
   visibility: hidden;
+  color: var(--ink);
   background: color-mix(
     in srgb,
-    var(--canvas) calc(var(--contact-backdrop-opacity, 1) * 100%),
+    var(--contact-canvas) calc(var(--contact-backdrop-opacity, 1) * 100%),
     transparent
   );
+}
+
+:root[data-theme='dark'] .contact {
+  --contact-canvas: #222;
 }
 
 .contact[aria-hidden='false'] {
@@ -168,10 +174,6 @@
   pointer-events: none;
 }
 
-:root[data-theme='dark'] .contact__crowd canvas {
-  filter: invert(1);
-}
-
 .contact__crowd canvas {
   display: block;
   width: 100%;
@@ -192,7 +194,7 @@
   padding: 0 max(clamp(1.25rem, 5vw, 6rem), env(safe-area-inset-right));
   border-top: 5px solid var(--ink);
   color: var(--ink);
-  background: var(--canvas);
+  background: var(--contact-canvas);
   font-size: clamp(0.64rem, 0.8vw, 0.75rem);
 }
 

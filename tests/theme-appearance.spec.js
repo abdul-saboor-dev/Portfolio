@@ -53,7 +53,19 @@ test('dark theme remains readable through every settled chapter', async ({
     'background-color',
     'rgba(0, 0, 0, 0)',
   );
-  await expect(page.locator('.contact__crowd canvas')).toHaveCSS('filter', 'invert(1)');
+  await expect(page.locator('.contact__crowd canvas')).toHaveCSS('filter', 'none');
+  await expect(page.locator('.contact')).toHaveCSS(
+    'background-color',
+    'color(srgb 0.133333 0.133333 0.133333)',
+  );
+  await expect(page.locator('.contact__crowd-scene')).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
+  );
+  await expect(page.locator('.contact__ground')).toHaveCSS(
+    'background-color',
+    'rgb(34, 34, 34)',
+  );
 });
 
 test('dark CV viewer themes its shell while retaining the original document', async ({

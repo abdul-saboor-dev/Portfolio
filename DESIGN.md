@@ -30,7 +30,7 @@ The original light palette remains the default. The approved dark palette uses `
 - Reduced-motion Projects remain in normal document flow with images constrained to the visible mobile width.
 - Case Study and Details use alternating heading/copy sides for eligible text chapters. The copy begins around the heading midpoint on wide screens; narrow screens return to document order. A single editorial Go Back action remains at the top-right on desktop and the bottom-right on narrow mobile.
 - Project opening and closing carry a clone of the actual perspective card and its title between gallery and reading window. The original media remains available until higher-resolution imagery decodes; no unrelated scroll scene owns those transforms.
-- Contact keeps the same canvas color in both themes. Dark mode inverts only the monochrome sprite canvas, avoiding a light rectangular band. The crowd uses time-based positions and cached sprite surfaces, suspending painting offscreen without resetting character movement.
+- Contact keeps the original Open Peeps colors in both themes. In dark mode, the complete Contact scene uses a slightly lighter charcoal canvas without a separate crowd panel. The crowd uses time-based positions and cached sprite surfaces, suspending painting offscreen without resetting character movement.
 - The theme View Transition expands a dark radial reveal from the bulb and retracts it in reverse. Default root snapshot fades are disabled; reduced motion changes immediately.
 
 ## Typography
