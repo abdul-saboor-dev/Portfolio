@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import BentoGallery from './BentoGallery.jsx';
 import LoadedImage from './LoadedImage.jsx';
+import { displayImageUrl } from '../projects/media.js';
 
 function BlockHeading({ number, label, title, labelEdit, titleEdit, headingRef }) {
   return (
@@ -18,11 +19,16 @@ function BlockHeading({ number, label, title, labelEdit, titleEdit, headingRef }
   );
 }
 
-function EditorialStatement({ block, heading, common, edit }) {
+function EditorialComposition({
+  heading,
+  common,
+  children,
+  supportingLength = 0,
+  side = 'left',
+}) {
   const sectionRef = useRef(null);
   const headingRef = useRef(null);
   const titleLength = heading.title?.length || 0;
-  const supportingLength = block.supporting?.length || 0;
   const headingShare = Math.min(
     1.3,
     Math.max(0.92, 1.08 + (titleLength - 30) / 180 - (supportingLength - 120) / 800),
@@ -47,14 +53,11 @@ function EditorialStatement({ block, heading, common, edit }) {
     <section
       {...common}
       ref={sectionRef}
+      data-heading-side={side}
       style={{ '--statement-heading-share': `${headingShare}fr` }}
     >
       <BlockHeading {...heading} headingRef={headingRef} />
-      {block.supporting && (
-        <p className="case-block__supporting" data-cms-edit={edit('supporting')}>
-          {block.supporting}
-        </p>
-      )}
+      {children && <div className="case-block__editorial-copy">{children}</div>}
     </section>
   );
 }
@@ -67,6 +70,7 @@ function CaseStudyBlock({
   onInspect,
   editRoot,
   galleryEditRoot,
+  editorialIndex,
 }) {
   const title = block.heading || block.headline || block.title || block.requirement;
   const source = block._key ? `${editRoot}[_key=="${block._key}"]` : editRoot;
@@ -93,7 +97,33 @@ function CaseStudyBlock({
   };
   if (block._type === 'caseStatement')
     return (
-      <EditorialStatement block={block} heading={heading} common={common} edit={edit} />
+      <EditorialComposition
+        heading={heading}
+        common={{ ...common, className: `${common.className} case-block--editorial` }}
+        supportingLength={block.supporting?.length || 0}
+        side={editorialIndex % 2 === 0 ? 'left' : 'right'}
+      >
+        {block.supporting && (
+          <p className="case-block__supporting" data-cms-edit={edit('supporting')}>
+            {block.supporting}
+          </p>
+        )}
+      </EditorialComposition>
+    );
+  if (block._type === 'caseTextMedia' && !block.imageUrl)
+    return (
+      <EditorialComposition
+        heading={heading}
+        common={{ ...common, className: `${common.className} case-block--editorial` }}
+        supportingLength={block.paragraphs.join('').length}
+        side={editorialIndex % 2 === 0 ? 'left' : 'right'}
+      >
+        {block.paragraphs.map((paragraph, index) => (
+          <p key={index} data-cms-edit={edit(`paragraphs[${index}]`)}>
+            {paragraph}
+          </p>
+        ))}
+      </EditorialComposition>
     );
   if (block._type === 'caseTextMedia')
     return (
@@ -111,7 +141,7 @@ function CaseStudyBlock({
             <figure>
               <LoadedImage
                 data-cms-edit={edit('image')}
-                src={block.imageUrl}
+                src={displayImageUrl(block.imageUrl, 1440)}
                 alt={block.imageAlt || ''}
                 width={block.imageWidth || undefined}
                 height={block.imageHeight || undefined}
@@ -319,6 +349,15 @@ function CaseStudyBlocks({ project, kind, onReturn, onInspect }) {
           key={block._key || `${block._type}-${index}`}
           block={block}
           number={index + 1}
+          editorialIndex={
+            visibleBlocks
+              .slice(0, index)
+              .filter(
+                (item) =>
+                  item._type === 'caseStatement' ||
+                  (item._type === 'caseTextMedia' && !item.imageUrl),
+              ).length
+          }
           onReturn={onReturn}
           gallery={project.gallery}
           onInspect={onInspect}
