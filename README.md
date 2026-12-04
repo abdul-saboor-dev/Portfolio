@@ -1,4 +1,4 @@
-# Abdul Saboor — Portfolio
+# Abdul Saboor - Portfolio
 
 A cinematic developer portfolio built with React, Vite, GSAP, and Sanity. Eleven persistent glyphs form the opening identity and the AS monogram; native scrolling carries the visitor through About, Education, Skills, Projects, and Contact.
 
