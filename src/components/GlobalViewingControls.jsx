@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import ThemeBulb from './ThemeBulb.jsx';
 import { currentTheme, subscribeTheme } from '../theme/theme.js';
 import { transitionTheme } from '../theme/transitionTheme.js';
+import { fullscreenState } from '../viewing/fullscreen.js';
 import '../styles/global-viewing-controls.css';
 
 function FullscreenIcon({ active }) {
@@ -29,7 +30,7 @@ function GlobalViewingControls() {
     () => false,
   );
   const [resolved, setResolved] = useState(false);
-  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreen, setFullscreen] = useState('normal');
   const [supported, setSupported] = useState(false);
   const [overlayOpen, setOverlayOpen] = useState(false);
   const [error, setError] = useState('');
@@ -38,7 +39,7 @@ function GlobalViewingControls() {
   useEffect(() => {
     const sync = () => {
       setResolved(document.documentElement.dataset.fullscreenInvitation === 'resolved');
-      setFullscreen(Boolean(document.fullscreenElement));
+      setFullscreen(fullscreenState());
       setSupported(
         typeof document.documentElement.requestFullscreen === 'function' &&
           document.fullscreenEnabled !== false,
@@ -54,16 +55,24 @@ function GlobalViewingControls() {
       attributeFilter: ['open'],
     });
     document.addEventListener('fullscreenchange', sync);
+    window.addEventListener('resize', sync);
+    window.addEventListener('pageshow', sync);
     window.addEventListener('portfolio:fullscreen-invitation-resolved', sync);
     return () => {
       observer.disconnect();
       document.removeEventListener('fullscreenchange', sync);
+      window.removeEventListener('resize', sync);
+      window.removeEventListener('pageshow', sync);
       window.removeEventListener('portfolio:fullscreen-invitation-resolved', sync);
     };
   }, []);
 
   const toggleFullscreen = async () => {
     try {
+      if (fullscreen === 'browser') {
+        setError('Use F11 or your browser controls to leave browser fullscreen.');
+        return;
+      }
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
       setError('');
@@ -80,11 +89,17 @@ function GlobalViewingControls() {
         <button
           type="button"
           className="global-viewing-controls__button"
-          aria-label={fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-          aria-pressed={fullscreen}
+          aria-label={
+            fullscreen === 'browser'
+              ? 'Browser fullscreen active; use F11 to exit'
+              : fullscreen === 'document'
+                ? 'Exit fullscreen'
+                : 'Enter fullscreen'
+          }
+          aria-pressed={fullscreen !== 'normal'}
           onClick={toggleFullscreen}
         >
-          <FullscreenIcon active={fullscreen} />
+          <FullscreenIcon active={fullscreen !== 'normal'} />
         </button>
       )}
       <button
