@@ -53,7 +53,7 @@ test('feedback accepts a valid rating and keeps the private record server-side',
   const result = await request();
   assert.equal(result.status, 200);
   assert.equal(result.command[0], 'EVAL');
-  const record = JSON.parse(result.command.at(-4));
+  const record = JSON.parse(result.command.at(-5));
   assert.equal(record.comment, valid.comment);
   assert.equal(record.device, 'mobile');
   assert.equal(record.status, 'new');
