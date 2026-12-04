@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -8,9 +10,12 @@ import {
 import ViewerCloseButton from './ViewerCloseButton.jsx';
 import { galleryWindow } from '../projects/galleryWindow.js';
 import { projectExternalActions, projectWindowMode } from '../projects/actions.js';
-import ProjectWindow from './ProjectWindow.jsx';
 import LoadedImage from './LoadedImage.jsx';
+import { displayImageUrl } from '../projects/media.js';
 import '../styles/projects.css';
+
+const loadProjectWindow = () => import('./ProjectWindow.jsx');
+const ProjectWindow = lazy(loadProjectWindow);
 
 const subscribe = () => () => {};
 const subscribeReducedMotion = (notify) => {
@@ -27,7 +32,7 @@ function ProjectImage({ project, priority = false }) {
   return project.desktopPreviewUrl ? (
     <LoadedImage
       data-cms-edit={`project|${project._id}|desktopPreview`}
-      src={project.desktopPreviewUrl}
+      src={displayImageUrl(project.desktopPreviewUrl, 1200)}
       alt={project.imageAlt || project.title + ' screenshot'}
       loading={priority ? 'eager' : 'lazy'}
       draggable="false"
@@ -62,7 +67,7 @@ function DemoPoster({ work }) {
 function Artwork({ work, priority = false }) {
   return work.artworkUrl ? (
     <LoadedImage
-      src={work.artworkUrl}
+      src={displayImageUrl(work.artworkUrl, 960)}
       alt={work.alt || work.title}
       loading={priority ? 'eager' : 'lazy'}
       draggable="false"
@@ -120,6 +125,8 @@ function ProjectDetail({ project, uiLabels, onOpen }) {
           <button
             type="button"
             onClick={(event) => onOpen(project, 'development', event.currentTarget)}
+            onPointerEnter={loadProjectWindow}
+            onFocus={loadProjectWindow}
           >
             {mode === 'caseStudy' ? 'Case Study' : 'Details'} ↗
           </button>
@@ -214,12 +221,18 @@ function ProjectsSection({
       ),
     ].find((element) => element.dataset.recordId === item._id);
     const source = card?.querySelector('img') || null;
+    const detail = [
+      ...document.querySelectorAll(
+        kind === 'creative' ? '[data-art-detail]' : '[data-project-detail]',
+      ),
+    ].find((element) => element.dataset.recordId === item._id);
+    const sourceTitle = detail?.querySelector('h3') || null;
     window.history.pushState(
       { portfolioProjectWindow: true },
       '',
       `/projects/${encodeURIComponent(item.slug)}`,
     );
-    setProjectWindow({ slug: item.slug, source, trigger });
+    setProjectWindow({ slug: item.slug, source, sourceTitle, trigger });
   };
   const requestProjectClose = () => {
     if (window.history.state?.portfolioProjectWindow) window.history.back();
@@ -526,6 +539,8 @@ function ProjectsSection({
                               onClick={(event) =>
                                 openProject(item, 'creative', event.currentTarget)
                               }
+                              onPointerEnter={loadProjectWindow}
+                              onFocus={loadProjectWindow}
                             >
                               {projectWindowMode(item) === 'caseStudy'
                                 ? 'Case Study'
@@ -592,16 +607,19 @@ function ProjectsSection({
         </dialog>
       )}
       {projectWindow && (
-        <ProjectWindow
-          key={projectWindow.slug}
-          project={windowMode ? windowRecord.item : null}
-          kind={windowRecord?.kind}
-          mode={windowMode}
-          source={projectWindow.source}
-          trigger={projectWindow.trigger}
-          onRequestClose={requestProjectClose}
-          onClosed={() => setProjectWindow(null)}
-        />
+        <Suspense fallback={null}>
+          <ProjectWindow
+            key={projectWindow.slug}
+            project={windowMode ? windowRecord.item : null}
+            kind={windowRecord?.kind}
+            mode={windowMode}
+            source={projectWindow.source}
+            sourceTitle={projectWindow.sourceTitle}
+            trigger={projectWindow.trigger}
+            onRequestClose={requestProjectClose}
+            onClosed={() => setProjectWindow(null)}
+          />
+        </Suspense>
       )}
     </section>
   );

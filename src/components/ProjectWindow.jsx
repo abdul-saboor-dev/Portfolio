@@ -6,6 +6,7 @@ import CaseStudyBlocks from './CaseStudyBlocks.jsx';
 import BentoGallery from './BentoGallery.jsx';
 import GalleryInspector from './GalleryInspector.jsx';
 import LoadedImage from './LoadedImage.jsx';
+import { displayImageUrl } from '../projects/media.js';
 import '../styles/project-window.css';
 
 function rectOf(element) {
@@ -18,17 +19,22 @@ function ProjectWindow({
   kind,
   mode,
   source,
+  sourceTitle,
   trigger,
   onRequestClose,
   onClosed,
 }) {
   const sourceRef = useRef(source);
+  const sourceTitleRef = useRef(sourceTitle);
   const dialogRef = useRef(null);
   const scrollRef = useRef(null);
   const coverRef = useRef(null);
+  const titleRef = useRef(null);
   const closeRef = useRef(null);
   const timelineRef = useRef(null);
   const overlayRef = useRef(null);
+  const hiddenSourceRef = useRef(null);
+  const titleOpacityRef = useRef(null);
   const closingRef = useRef(false);
   const scrollYRef = useRef(0);
   const overflowRef = useRef('');
@@ -42,55 +48,213 @@ function ProjectWindow({
   const clearOverlay = () => {
     overlayRef.current?.remove();
     overlayRef.current = null;
-    if (sourceRef.current) sourceRef.current.style.opacity = '';
+    if (hiddenSourceRef.current) {
+      const { card, cardOpacity, title, titleOpacity } = hiddenSourceRef.current;
+      card.style.opacity = cardOpacity;
+      if (title) title.style.opacity = titleOpacity;
+      hiddenSourceRef.current = null;
+    }
     if (coverRef.current) coverRef.current.style.opacity = '';
+    if (titleRef.current && titleOpacityRef.current != null) {
+      titleRef.current.style.opacity = titleOpacityRef.current;
+      titleOpacityRef.current = null;
+    }
   };
 
-  const makeOverlay = (from) => {
-    if (!project?.desktopPreviewUrl && !project?.artworkUrl) return null;
-    const image = document.createElement('img');
-    image.src =
-      sourceRef.current?.currentSrc ||
-      (kind === 'creative' ? project.artworkUrl : project.desktopPreviewUrl);
-    image.alt = '';
-    Object.assign(image.style, {
-      position: 'fixed',
-      left: `${from.left}px`,
-      top: `${from.top}px`,
-      width: `${from.width}px`,
-      height: `${from.height}px`,
-      objectFit: 'contain',
-      borderRadius: '14px',
-      zIndex: '2147483647',
-      pointerEvents: 'none',
-      boxShadow: '0 15px 28px rgb(0 0 0 / 0.13)',
-    });
-    dialogRef.current.append(image);
-    overlayRef.current = image;
-    return image;
-  };
-
-  const animateImage = (from, to, onComplete) => {
-    const overlay = makeOverlay(from);
-    if (!overlay) {
+  const animateImage = (from, to, onComplete, closing = false) => {
+    const card = sourceRef.current?.closest('.projects__card, .projects__artwork');
+    const field = card?.parentElement;
+    const fieldBounds = rectOf(field);
+    if (!card || !fieldBounds || sourceRef.current?.dataset.imageState !== 'ready') {
       onComplete();
       return;
     }
-    if (sourceRef.current) sourceRef.current.style.opacity = '0';
+
+    const stage = document.createElement('div');
+    Object.assign(stage.style, {
+      position: 'fixed',
+      left: `${fieldBounds.left}px`,
+      top: `${fieldBounds.top}px`,
+      width: `${fieldBounds.width}px`,
+      height: `${fieldBounds.height}px`,
+      perspective: getComputedStyle(field).perspective,
+      overflow: 'visible',
+      pointerEvents: 'none',
+      zIndex: '2147483647',
+    });
+    stage.setAttribute('aria-hidden', 'true');
+    stage.dataset.sharedProjectStage = closing ? 'closing' : 'opening';
+    const sharedCard = card.cloneNode(true);
+    sharedCard.dataset.sharedProjectCard = 'true';
+    sharedCard.style.visibility = 'visible';
+    sharedCard.style.opacity = '1';
+    sharedCard.style.pointerEvents = 'none';
+    stage.append(sharedCard);
+
+    const sourceTitleBounds = rectOf(sourceTitleRef.current);
+    const destinationTitleBounds = rectOf(titleRef.current);
+    const sourceTitleStyle = sourceTitleBounds
+      ? getComputedStyle(sourceTitleRef.current)
+      : null;
+    const destinationTitleStyle = destinationTitleBounds
+      ? getComputedStyle(titleRef.current)
+      : null;
+    let sharedTitle = null;
+    if (sourceTitleBounds && destinationTitleBounds) {
+      sharedTitle = document.createElement('span');
+      sharedTitle.dataset.sharedProjectTitle = 'true';
+      sharedTitle.textContent = project.title;
+      Object.assign(sharedTitle.style, {
+        position: 'absolute',
+        display: 'block',
+        margin: '0',
+        left: `${sourceTitleBounds.left - fieldBounds.left}px`,
+        top: `${sourceTitleBounds.top - fieldBounds.top}px`,
+        width: `${sourceTitleBounds.width}px`,
+        fontFamily: sourceTitleStyle.fontFamily,
+        fontSize: sourceTitleStyle.fontSize,
+        fontWeight: sourceTitleStyle.fontWeight,
+        lineHeight: sourceTitleStyle.lineHeight,
+        textTransform: closing
+          ? destinationTitleStyle.textTransform
+          : sourceTitleStyle.textTransform,
+        color: 'var(--ink)',
+        whiteSpace: 'nowrap',
+        pointerEvents: 'none',
+        zIndex: '2147483647',
+      });
+      stage.append(sharedTitle);
+    }
+    dialogRef.current.append(stage);
+    overlayRef.current = stage;
+    hiddenSourceRef.current = {
+      card,
+      cardOpacity: card.style.opacity,
+      title: sourceTitleRef.current,
+      titleOpacity: sourceTitleRef.current?.style.opacity,
+    };
+    card.style.opacity = '0';
+    if (sourceTitleRef.current) sourceTitleRef.current.style.opacity = '0';
     if (coverRef.current) coverRef.current.style.opacity = '0';
-    timelineRef.current = gsap.to(overlay, {
-      left: to.left,
-      top: to.top,
+    if (titleRef.current) {
+      titleOpacityRef.current = titleRef.current.style.opacity;
+      titleRef.current.style.opacity = '0';
+    }
+
+    const galleryState = {
+      left: '50%',
+      top: '50%',
+      width: card.offsetWidth,
+      height: card.offsetHeight,
+      xPercent: -50,
+      yPercent: -50,
+      x: gsap.getProperty(card, 'x'),
+      y: gsap.getProperty(card, 'y'),
+      z: gsap.getProperty(card, 'z'),
+      rotationY: gsap.getProperty(card, 'rotationY'),
+      rotationZ: gsap.getProperty(card, 'rotationZ'),
+      scale: gsap.getProperty(card, 'scale'),
+      borderRadius: getComputedStyle(card).borderRadius,
+    };
+    const editorialState = {
+      left: to.left - fieldBounds.left + to.width / 2,
+      top: to.top - fieldBounds.top + to.height / 2,
       width: to.width,
       height: to.height,
+      xPercent: -50,
+      yPercent: -50,
+      x: 0,
+      y: 0,
+      z: 0,
       rotationY: 0,
-      duration: 0.72,
-      ease: 'power3.inOut',
+      rotationZ: 0,
+      scale: 1,
+      borderRadius: '12px',
+    };
+    if (closing) {
+      gsap.set(sharedCard, {
+        ...editorialState,
+        left: from.left - fieldBounds.left + from.width / 2,
+        top: from.top - fieldBounds.top + from.height / 2,
+        width: from.width,
+        height: from.height,
+      });
+      if (sharedTitle)
+        gsap.set(sharedTitle, {
+          left: destinationTitleBounds.left - fieldBounds.left,
+          top: destinationTitleBounds.top - fieldBounds.top,
+          fontSize: destinationTitleStyle.fontSize,
+          lineHeight: destinationTitleStyle.lineHeight,
+        });
+    }
+    const timeline = gsap.timeline({
       onComplete: () => {
         clearOverlay();
         onComplete();
       },
     });
+    const canvasColor = getComputedStyle(scrollRef.current).backgroundColor;
+    const transparentCanvasColor = canvasColor.replace(/^rgb\((.*)\)$/, 'rgba($1, 0)');
+    gsap.set(dialogRef.current, {
+      backgroundColor: closing ? canvasColor : transparentCanvasColor,
+    });
+    timeline.to(
+      dialogRef.current,
+      {
+        backgroundColor: closing ? transparentCanvasColor : canvasColor,
+        duration: closing ? 0.2 : 0.25,
+        ease: 'none',
+      },
+      closing ? 0.5 : 0.08,
+    );
+    timeline.to(
+      sharedCard,
+      {
+        ...(closing ? galleryState : editorialState),
+        duration: 0.72,
+        ease: 'power3.inOut',
+      },
+      0,
+    );
+    if (sharedTitle)
+      timeline.to(
+        sharedTitle,
+        {
+          left:
+            (closing ? sourceTitleBounds.left : destinationTitleBounds.left) -
+            fieldBounds.left,
+          top:
+            (closing ? sourceTitleBounds.top : destinationTitleBounds.top) -
+            fieldBounds.top,
+          fontSize: closing ? sourceTitleStyle.fontSize : destinationTitleStyle.fontSize,
+          lineHeight: closing
+            ? sourceTitleStyle.lineHeight
+            : destinationTitleStyle.lineHeight,
+          duration: 0.66,
+          ease: 'power3.inOut',
+        },
+        0,
+      );
+    if (sharedTitle) {
+      timeline.set(
+        sharedTitle,
+        {
+          textTransform: closing
+            ? sourceTitleStyle.textTransform
+            : destinationTitleStyle.textTransform,
+        },
+        closing ? 0.56 : 0.58,
+      );
+      if (!closing) timeline.to(sharedTitle, { opacity: 0, duration: 0.14 }, 0.58);
+    }
+    timeline.to(
+      [closeRef.current, scrollRef.current],
+      { opacity: closing ? 0 : 1, duration: closing ? 0.18 : 0.22, ease: 'none' },
+      closing ? 0 : 0.48,
+    );
+    if (!closing && titleRef.current)
+      timeline.to(titleRef.current, { opacity: 1, duration: 0.14 }, 0.58);
+    timelineRef.current = timeline;
   };
 
   const finishClose = () => {
@@ -111,7 +275,6 @@ function ProjectWindow({
     closingRef.current = true;
     timelineRef.current?.kill();
     clearOverlay();
-    const dialog = dialogRef.current;
     const scroller = scrollRef.current;
     const depart = () => {
       const destination = rectOf(coverRef.current);
@@ -122,17 +285,17 @@ function ProjectWindow({
         sourceRef.current?.dataset.imageState === 'ready' &&
         !reduced()
       ) {
-        animateImage(destination, origin, () => {
-          finishClose();
-        });
-        gsap.to([closeRef.current, scroller], {
-          opacity: 0,
-          duration: 0.45,
-          ease: 'power2.in',
-        });
+        animateImage(
+          destination,
+          origin,
+          () => {
+            finishClose();
+          },
+          true,
+        );
       } else if (reduced()) finishClose();
       else
-        gsap.to(dialog, {
+        gsap.to([scroller, closeRef.current], {
           y: '-5vh',
           opacity: 0,
           duration: 0.38,
@@ -159,35 +322,27 @@ function ProjectWindow({
     dialog.showModal();
     dialog.focus({ preventScroll: true });
     gsap.set(dialog, { y: 0, opacity: 1 });
-    const frame = requestAnimationFrame(() => {
-      const origin = rectOf(sourceRef.current);
-      const destination = rectOf(coverRef.current);
-      if (origin && destination && !reduced()) {
-        const surfaces = [closeRef.current, scrollRef.current];
-        gsap.set(surfaces, { opacity: 0 });
-        animateImage(origin, destination, () => {});
-        gsap.to(surfaces, {
-          opacity: 1,
-          duration: 0.48,
-          delay: 0.14,
-          ease: 'power2.out',
-        });
-      } else if (reduced()) {
-        gsap.set(dialog, { y: 0 });
-      } else {
-        timelineRef.current = gsap.fromTo(
-          dialog,
-          { y: '5vh' },
-          {
-            y: 0,
-            duration: 0.48,
-            ease: 'power3.out',
-          },
-        );
-      }
-    });
+    const origin = rectOf(sourceRef.current);
+    const destination = rectOf(coverRef.current);
+    if (
+      origin &&
+      destination &&
+      sourceRef.current?.dataset.imageState === 'ready' &&
+      !reduced()
+    ) {
+      gsap.set([closeRef.current, scrollRef.current], { opacity: 0 });
+      animateImage(origin, destination, () => {});
+    } else if (reduced()) {
+      gsap.set(dialog, { y: 0 });
+    } else {
+      dialog.style.background = 'var(--canvas)';
+      timelineRef.current = gsap.fromTo(
+        scrollRef.current,
+        { y: '5vh', opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.48, ease: 'power3.out' },
+      );
+    }
     return () => {
-      cancelAnimationFrame(frame);
       timelineRef.current?.kill();
       clearOverlay();
       if (dialog.open) dialog.close();
@@ -245,14 +400,18 @@ function ProjectWindow({
               {kind === 'creative' ? 'Creative' : 'Development'} <span>·</span>{' '}
               {project.category}
             </p>
-            <h1 data-cms-edit={`${editSource}title`}>{project.title}</h1>
+            <h1 ref={titleRef} data-cms-edit={`${editSource}title`}>
+              {project.title}
+            </h1>
             <div className="project-window__opening">
               <div className="project-window__cover" ref={coverRef}>
                 <LoadedImage
                   data-cms-edit={`${editSource}${kind === 'creative' ? 'artwork' : 'desktopPreview'}`}
-                  src={
-                    kind === 'creative' ? project.artworkUrl : project.desktopPreviewUrl
-                  }
+                  src={displayImageUrl(
+                    kind === 'creative' ? project.artworkUrl : project.desktopPreviewUrl,
+                    kind === 'creative' ? 1200 : 1800,
+                  )}
+                  fallbackSrc={source?.currentSrc || undefined}
                   alt={
                     kind === 'creative'
                       ? project.alt || project.title

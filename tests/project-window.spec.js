@@ -172,7 +172,12 @@ test('case study chapters retain editorial order and natural reading progress', 
   const returnAction = await dialog
     .getByRole('button', { name: 'Return to portfolio' })
     .boundingBox();
-  expect(returnAction.y + returnAction.height).toBeLessThan(backAtEnd.y);
+  if (testInfo.project.name === 'desktop-chromium') {
+    expect(backAtEnd.y + backAtEnd.height).toBeLessThan(returnAction.y);
+    expect(backAtEnd.y).toBeLessThan(80);
+  } else {
+    expect(returnAction.y + returnAction.height).toBeLessThan(backAtEnd.y);
+  }
   if (process.env.CAPTURE_VISUAL)
     await page.screenshot({
       path: `test-results/project-window-end-${testInfo.project.name}.png`,
@@ -224,6 +229,59 @@ test('long editorial statement balances its heading and supporting copy', async 
     await page.screenshot({
       path: `test-results/statement-${testInfo.project.name}.png`,
     });
+});
+
+test('visible text-only chapters alternate editorial sides and stack on mobile', async ({
+  page,
+}, testInfo) => {
+  await mockDetailProject(page, {
+    showDetails: false,
+    showCaseStudy: true,
+    caseStudy: {
+      blocks: [
+        {
+          _key: 'first',
+          _type: 'caseStatement',
+          headline: 'THE PROBLEM.',
+          supporting: 'The first explanation.',
+        },
+        {
+          _key: 'hidden',
+          _type: 'caseStatement',
+          headline: 'HIDDEN.',
+          supporting: 'This should not affect the rhythm.',
+          visible: false,
+        },
+        {
+          _key: 'second',
+          _type: 'caseTextMedia',
+          heading: 'THE SOLUTION.',
+          paragraphs: ['The second explanation.', 'A further reason.'],
+        },
+        {
+          _key: 'third',
+          _type: 'caseStatement',
+          headline: 'THE OUTCOME.',
+          supporting: 'The third explanation.',
+        },
+      ],
+    },
+  });
+  await page.goto('/projects/dae2uni-pathway');
+  const chapters = page.locator('.case-block--editorial');
+  await expect(chapters).toHaveCount(3);
+  for (const [index, side] of ['left', 'right', 'left'].entries()) {
+    const chapter = chapters.nth(index);
+    await expect(chapter).toHaveAttribute('data-heading-side', side);
+    const heading = await chapter.locator('.case-block__heading').boundingBox();
+    const copy = await chapter.locator('.case-block__editorial-copy').boundingBox();
+    if (testInfo.project.name === 'desktop-chromium') {
+      expect(side === 'left' ? heading.x < copy.x : heading.x > copy.x).toBe(true);
+      expect(copy.y).toBeGreaterThan(heading.y);
+    } else {
+      expect(copy.y).toBeGreaterThan(heading.y + heading.height);
+    }
+  }
 });
 
 test('gallery inspection navigates and returns the displayed image to its tile', async ({
@@ -405,17 +463,69 @@ test('gallery opens a shared-cover window and restores scroll, selection, and fo
     hasText: 'Details',
   });
   await expect(trigger).toBeVisible();
+  await expect(page.locator('[data-project-card="0"] img')).toHaveAttribute(
+    'data-image-state',
+    'ready',
+  );
   const before = await page.evaluate(() => window.scrollY);
   await trigger.click();
   await expect(page).toHaveURL('/projects/dae2uni-pathway');
   const dialog = page.getByRole('dialog', { name: 'DAE2UNI Pathway details' });
   await expect(dialog).toBeVisible();
+  const opening = dialog.locator('[data-shared-project-stage="opening"]');
+  await expect(opening).toBeAttached();
+  await expect(opening.locator('[data-shared-project-card]')).toBeAttached();
+  await expect(opening.locator('[data-shared-project-title]')).toBeAttached();
+  if (process.env.CAPTURE_VISUAL) {
+    await page.screenshot({ path: 'test-results/project-shared-open-start.png' });
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: 'test-results/project-shared-open-middle.png' });
+  }
   await expect(dialog.locator('.project-window__cover img')).toBeVisible();
   await page.keyboard.press('Escape');
+  if (process.env.CAPTURE_VISUAL) {
+    await page.screenshot({ path: 'test-results/project-shared-close-start.png' });
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: 'test-results/project-shared-close-middle.png' });
+  }
   await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL('/');
   await expect(trigger).toBeFocused();
   expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(3);
+});
+
+test('Creative artwork uses the same reversible shared transition', async ({ page }) => {
+  await mockCreativeDetails(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(
+    () => document.querySelector('.kinetic-hero')?.dataset.scrollIdentity === 'ready',
+  );
+  const target = await page.locator('.kinetic-hero').evaluate((root) => {
+    const projects = root.querySelector('.projects');
+    return (
+      Number(root.dataset.scrollStart) +
+      Number(root.dataset.scrollDistance) +
+      Number(root.dataset.educationScrollDistance) +
+      Number(root.dataset.skillsScrollDistance) +
+      (Number(root.dataset.projectsScrollDistance) * 5.2) /
+        Number(projects.dataset.timelineUnits)
+    );
+  });
+  await page.evaluate((y) => window.scrollTo(0, y), target);
+  const trigger = page.locator('[data-art-detail="0"] button', {
+    hasText: 'Details',
+  });
+  await expect(trigger).toBeVisible();
+  await expect(page.locator('[data-artwork="0"] img')).toHaveAttribute(
+    'data-image-state',
+    'ready',
+  );
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Editorial exploration details' });
+  await expect(dialog.locator('[data-shared-project-stage="opening"]')).toBeAttached();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
 });
 
 test('direct unknown project URL offers a readable return to the portfolio', async ({
