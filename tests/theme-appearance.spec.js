@@ -49,6 +49,11 @@ test('dark theme remains readable through every settled chapter', async ({
   await seek('creative', projectsStart + (dimensions.projects * 5.2) / dimensions.units);
   await seek('contact', projectsStart + dimensions.projects + dimensions.contact);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('.contact__crowd')).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
+  );
+  await expect(page.locator('.contact__crowd canvas')).toHaveCSS('filter', 'invert(1)');
 });
 
 test('dark CV viewer themes its shell while retaining the original document', async ({

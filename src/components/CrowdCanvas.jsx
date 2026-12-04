@@ -28,12 +28,8 @@ export default function CrowdCanvas({ src = '/images/peeps/all-peeps.png' }) {
 
     let disposed = false;
     let loaded = false;
-    let inView = false;
     let running = false;
-    let animating = false;
     let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let hiddenAt = 0;
-    let hiddenTimes = [];
     let width = 0;
     let height = 0;
     let ratio = 1;
@@ -41,49 +37,36 @@ export default function CrowdCanvas({ src = '/images/peeps/all-peeps.png' }) {
     const image = new Image();
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+    const drawPerson = (target, person, now) => {
+      const distance =
+        (((now * person.speed + person.offset) % person.span) + person.span) %
+        person.span;
+      person.x = person.direction > 0 ? -person.width + distance : width - distance;
+      const stride = now * person.strideFrequency + person.phase;
+      const bounce = ((1 + Math.sin(stride)) / 2) * person.bounce;
+      const sway = Math.sin(stride * 0.5 + person.phase) * person.width * person.sway;
+      target.drawImage(
+        person.spriteCanvas,
+        person.x + sway,
+        person.restingY - bounce,
+        person.width,
+        person.height,
+      );
+    };
+
     const paint = () => {
       const now = performance.now() / 1000;
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.clearRect(0, 0, width, height);
-      for (const person of people) {
-        const stride = now * person.strideFrequency + person.phase;
-        const bounce = ((1 + Math.sin(stride)) / 2) * person.bounce;
-        const sway = Math.sin(stride * 0.5 + person.phase) * person.sway;
-        context.save();
-        context.translate(
-          person.x + (person.direction < 0 ? person.width : 0),
-          person.restingY - bounce,
-        );
-        context.scale(person.direction, 1);
-        context.translate(person.width / 2, person.height);
-        context.rotate(sway);
-        context.translate(-person.width / 2, -person.height);
-        context.drawImage(
-          image,
-          person.sourceX,
-          person.sourceY,
-          image.naturalWidth / COLUMNS,
-          image.naturalHeight / ROWS,
-          0,
-          0,
-          person.width,
-          person.height,
-        );
-        context.restore();
-      }
+      for (const person of people) drawPerson(context, person, now);
     };
 
     const syncPlayback = () => {
-      const shouldAnimate = loaded && !reduced;
-      if (shouldAnimate !== animating) {
-        animating = shouldAnimate;
-        for (const person of people) {
-          if (animating) person.walk?.resume();
-          else person.walk?.pause();
-        }
-      }
+      const bounds = region.getBoundingClientRect();
+      const inView = bounds.bottom > 0 && bounds.top < window.innerHeight;
       const shouldRun =
-        shouldAnimate &&
+        loaded &&
+        !reduced &&
         inView &&
         stage.dataset.contactReveal === 'true' &&
         !document.hidden;
@@ -93,26 +76,8 @@ export default function CrowdCanvas({ src = '/images/peeps/all-peeps.png' }) {
       if (running) gsap.ticker.add(paint);
       else {
         gsap.ticker.remove(paint);
-        paint();
+        if (loaded && inView) paint();
       }
-    };
-
-    const makeWalk = (person, initialProgress) => {
-      const startX = person.direction > 0 ? -person.width : width;
-      const endX = person.direction > 0 ? width : -person.width;
-      person.x = startX;
-      const walk = gsap.to(person, {
-        x: endX,
-        duration: (width + person.width) / person.speed,
-        ease: 'none',
-        paused: true,
-        repeat: -1,
-        onRepeat: () => {
-          if (!disposed) walk.timeScale(random(0.88, 1.12));
-        },
-      });
-      person.walk = walk;
-      walk.progress(initialProgress);
     };
 
     const resize = () => {
@@ -121,59 +86,83 @@ export default function CrowdCanvas({ src = '/images/peeps/all-peeps.png' }) {
       const nextHeight = Math.round(bounds.height);
       if (!nextWidth || !nextHeight || (nextWidth === width && nextHeight === height))
         return;
+      const now = performance.now() / 1000;
+      const previous = people.map((person) => ({
+        ...person,
+        progress:
+          ((((now * person.speed + person.offset) % person.span) + person.span) %
+            person.span) /
+          person.span,
+      }));
       width = nextWidth;
       height = nextHeight;
-      ratio = Math.min(window.devicePixelRatio || 1, 2);
+      ratio = Math.min(window.devicePixelRatio || 1, 1.75);
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
-      for (const person of people) person.walk?.kill();
       people.length = 0;
-      animating = false;
       if (!loaded) return;
 
-      const count = Math.min(105, Math.max(36, Math.round(width / 11)));
+      const count = Math.min(72, Math.max(32, Math.round(width / 17)));
       const cellWidth = image.naturalWidth / COLUMNS;
       const cellHeight = image.naturalHeight / ROWS;
       for (let index = 0; index < count; index += 1) {
-        const sprite = SPRITES[Math.floor(random(0, SPRITES.length))];
+        const former = previous[index];
+        const sprite = former?.sprite ?? SPRITES[Math.floor(random(0, SPRITES.length))];
         const layer = index % 3;
-        const depth = Math.min(1, [0.62, 0.8, 0.98][layer] + random(-0.055, 0.055));
+        const depth =
+          former?.depth ?? Math.min(1, [0.62, 0.8, 0.98][layer] + random(-0.055, 0.055));
         const scale = Math.min((height / cellHeight) * 1.35, 2.1) * depth;
         const personHeight = cellHeight * scale;
         const restingY = Math.max(4, height - personHeight + 14 + depth * height * 0.055);
+        const personWidth = cellWidth * scale;
+        const span = width + personWidth;
+        const lane = Math.floor(index / 3);
+        const laneCount = Math.ceil((count - layer) / 3);
+        const progress = former?.progress ?? (lane + random(0.15, 0.85)) / laneCount;
+        const speed = former?.speed ?? random(0.82, 1.18) * (35 + depth * 32);
+        const spriteCanvas = document.createElement('canvas');
+        spriteCanvas.width = Math.ceil(personWidth * ratio);
+        spriteCanvas.height = Math.ceil(personHeight * ratio);
+        const spriteContext = spriteCanvas.getContext('2d');
+        const direction = former?.direction ?? (Math.random() > 0.5 ? 1 : -1);
+        if (direction < 0) spriteContext.setTransform(-1, 0, 0, 1, spriteCanvas.width, 0);
+        spriteContext.drawImage(
+          image,
+          (sprite % COLUMNS) * cellWidth,
+          Math.floor(sprite / COLUMNS) * cellHeight,
+          cellWidth,
+          cellHeight,
+          0,
+          0,
+          spriteCanvas.width,
+          spriteCanvas.height,
+        );
         const person = {
-          sourceX: (sprite % COLUMNS) * cellWidth,
-          sourceY: Math.floor(sprite / COLUMNS) * cellHeight,
-          width: cellWidth * scale,
+          sprite,
+          spriteCanvas,
+          width: personWidth,
           height: personHeight,
           restingY,
           x: 0,
-          direction: Math.random() > 0.5 ? 1 : -1,
-          speed: random(0.82, 1.18) * (35 + depth * 32),
-          bounce: Math.min(5, personHeight * random(0.012, 0.02)),
-          strideFrequency: random(7.5, 10.5) * (0.85 + depth * 0.3),
-          phase: random(0, Math.PI * 2),
-          sway: random(0.001, 0.007),
+          direction,
+          speed,
+          span,
+          offset: progress * span - now * speed,
+          bounce: former?.bounce ?? Math.min(5, personHeight * random(0.012, 0.02)),
+          strideFrequency:
+            former?.strideFrequency ?? random(7.5, 10.5) * (0.85 + depth * 0.3),
+          phase: former?.phase ?? random(0, Math.PI * 2),
+          sway: former?.sway ?? random(0.001, 0.007),
           depth,
-          walk: null,
         };
         people.push(person);
-        const lane = Math.floor(index / 3);
-        const laneCount = Math.ceil((count - layer) / 3);
-        makeWalk(person, (lane + random(0.15, 0.85)) / laneCount);
       }
       people.sort((a, b) => a.depth - b.depth);
       paint();
       syncPlayback();
     };
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting;
-        syncPlayback();
-      },
-      { threshold: 0.01 },
-    );
+    const observer = new IntersectionObserver(syncPlayback, { threshold: 0.01 });
     observer.observe(region);
     region.dataset.crowdPlayback = 'paused';
     const onStageVisibility = () => syncPlayback();
@@ -184,20 +173,7 @@ export default function CrowdCanvas({ src = '/images/peeps/all-peeps.png' }) {
     });
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(region);
-    const onVisibility = () => {
-      if (document.hidden) {
-        hiddenAt = performance.now();
-        hiddenTimes = people.map((person) => person.walk?.totalTime() ?? 0);
-      } else if (hiddenAt) {
-        const elapsed = (performance.now() - hiddenAt) / 1000;
-        people.forEach((person, index) =>
-          person.walk?.totalTime(hiddenTimes[index] + elapsed),
-        );
-        hiddenAt = 0;
-        hiddenTimes = [];
-      }
-      syncPlayback();
-    };
+    const onVisibility = () => syncPlayback();
     const onMotion = (event) => {
       reduced = event.matches;
       syncPlayback();
@@ -246,7 +222,7 @@ export default function CrowdCanvas({ src = '/images/peeps/all-peeps.png' }) {
       document.removeEventListener('visibilitychange', onVisibility);
       motionQuery.removeEventListener('change', onMotion);
       gsap.ticker.remove(paint);
-      for (const person of people) person.walk?.kill();
+      people.length = 0;
     };
   }, [src]);
 

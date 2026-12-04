@@ -168,8 +168,8 @@
   pointer-events: none;
 }
 
-:root[data-theme='dark'] .contact__crowd {
-  background: #f5f5f2;
+:root[data-theme='dark'] .contact__crowd canvas {
+  filter: invert(1);
 }
 
 .contact__crowd canvas {
