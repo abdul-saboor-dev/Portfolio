@@ -2,13 +2,13 @@
 
 ## Live services
 
-| Service                     | URL                                               | Status                                                                 |
-| --------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
-| Public portfolio            | https://abdulsaboor.is-a.dev         | Live over HTTPS; Git-connected to `abdul-saboor-dev/Portfolio` `main`  |
-| Authenticated draft preview | https://abdulsaboor.is-a.dev/preview | Live on the same origin; requires a signed Studio activation session   |
-| Sanity Studio               | https://abdul-saboor-portfolio.sanity.studio      | Live; Sanity account access required                                   |
-| Content Lake                | Project `6878z4nx`, public dataset `production`   | Published content and assets imported                                  |
-| Custom domain               | `abdulsaboor.is-a.dev`                            | Attached to Vercel, pending is-a.dev registration and DNS verification |
+| Service                     | URL                                             | Status                                                                 |
+| --------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------- |
+| Public portfolio            | https://abdulsaboor.is-a.dev                    | Live over HTTPS; Git-connected to `abdul-saboor-dev/Portfolio` `main`  |
+| Authenticated draft preview | https://abdulsaboor.is-a.dev/preview            | Live on the same origin; requires a signed Studio activation session   |
+| Sanity Studio               | https://abdul-saboor-portfolio.sanity.studio    | Live; Sanity account access required                                   |
+| Content Lake                | Project `6878z4nx`, public dataset `production` | Published content and assets imported                                  |
+| Custom domain               | `abdulsaboor.is-a.dev`                          | Attached to Vercel, pending is-a.dev registration and DNS verification |
 
 Vercel project `portfolio` is linked to GitHub `abdul-saboor-dev/Portfolio` and deploys `main` automatically. The project root is the repository root, the framework is Vite, the build is `npm run build`, the output is `dist`, and Node.js is 24.x. `vercel.json` rewrites only `/preview` to the static app; API Functions and assets retain their own routes. Do not redirect to or publish a canonical URL on the custom domain until DNS and HTTPS are verified.
 
