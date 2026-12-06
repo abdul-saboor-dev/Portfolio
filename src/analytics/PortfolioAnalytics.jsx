@@ -159,16 +159,12 @@ export default function PortfolioAnalytics({ rootRef, enabled }) {
       if (!target) return;
       const project = target.closest('[data-record-id]');
       const projectId = project?.dataset.recordId;
-      const discipline = project?.closest('[data-art-detail]')
+      const discipline = project?.closest('[data-art-detail]') || project?.dataset.kind === 'creative'
         ? 'creative'
         : 'development';
       const label = (target.textContent || '').trim().toLowerCase();
-      if (projectId && /case study|details|live|github|view artwork/i.test(label)) {
-        const action = label.includes('case study')
-          ? 'case_open'
-          : label.includes('details')
-            ? 'details_open'
-            : label.includes('github')
+      if (projectId && /live|github|view artwork/i.test(label)) {
+        const action = label.includes('github')
               ? 'github_click'
               : label.includes('live')
                 ? 'live_click'
@@ -206,6 +202,49 @@ export default function PortfolioAnalytics({ rootRef, enabled }) {
       if (actions[event.type])
         record({ type: 'interaction', action: actions[event.type] });
     };
+    let readingDialog = null;
+    let readingCleanup = () => {};
+    const inspectProjectWindow = () => {
+      const dialog = document.querySelector('.project-window[open][data-record-id]');
+      if (dialog === readingDialog) return;
+      readingCleanup();
+      readingCleanup = () => {};
+      readingDialog = dialog;
+      if (!dialog) return;
+      const projectId = dialog.dataset.recordId;
+      const discipline = dialog.dataset.kind === 'creative' ? 'creative' : 'development';
+      const action = dialog.dataset.mode === 'caseStudy' ? 'case_open' : 'details_open';
+      record({ type: 'project', discipline, projectId, action });
+      markEngaged();
+      const scroller = dialog.querySelector('.project-window__scroll');
+      const milestones = new Set();
+      let readingSeconds = 0;
+      const onReadingScroll = () => {
+        if (!scroller) return;
+        const max = scroller.scrollHeight - scroller.clientHeight;
+        const progress = max > 0 ? scroller.scrollTop / max : 0;
+        for (const [threshold, name] of [[0.25, 'milestone_25'], [0.5, 'milestone_50'], [0.75, 'milestone_75'], [0.97, 'end_reached']]) {
+          if (progress >= threshold && !milestones.has(name)) {
+            milestones.add(name);
+            record({ type: 'project', discipline, projectId, action: name });
+          }
+        }
+      };
+      scroller?.addEventListener('scroll', onReadingScroll, { passive: true });
+      const interval = setInterval(() => {
+        if (document.hidden || !document.hasFocus() || !dialog.open) return;
+        readingSeconds += 10;
+        record({ type: 'project', discipline, projectId, action: 'reading_seconds', value: 10 });
+      }, 10000);
+      readingCleanup = () => {
+        scroller?.removeEventListener('scroll', onReadingScroll);
+        clearInterval(interval);
+        if (readingSeconds) flush();
+      };
+    };
+    const dialogObserver = new MutationObserver(inspectProjectWindow);
+    dialogObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
+    inspectProjectWindow();
     const onVisibility = () => {
       if (document.hidden) flush(true);
     };
@@ -229,6 +268,8 @@ export default function PortfolioAnalytics({ rootRef, enabled }) {
       clearTimeout(sectionTimer);
       clearInterval(sendInterval);
       clearInterval(activeInterval);
+      dialogObserver.disconnect();
+      readingCleanup();
       window.removeEventListener('kinetic:section-change', onSection);
       window.removeEventListener('scroll', settle);
       window.removeEventListener('pointerdown', onInteraction);

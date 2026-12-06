@@ -26,6 +26,7 @@ const action = z.enum([
   'milestone_50',
   'milestone_75',
   'end_reached',
+  'reading_seconds',
 ]);
 const event = z.discriminatedUnion('type', [
   z.strictObject({ id: z.uuid(), type: z.literal('page_open') }),
@@ -43,6 +44,7 @@ const event = z.discriminatedUnion('type', [
     discipline: z.enum(['development', 'creative']),
     projectId,
     action,
+    value: z.number().int().min(1).max(30).optional(),
   }),
   z.strictObject({
     id: z.uuid(),
