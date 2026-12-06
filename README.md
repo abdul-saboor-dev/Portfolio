@@ -2,7 +2,7 @@
 
 A cinematic developer portfolio built with React, Vite, GSAP, and Sanity. Eleven persistent glyphs form the opening identity and the AS monogram; native scrolling carries the visitor through About, Education, Skills, Projects, and Contact.
 
-**Live:** [portfolio-abdul-saboor.vercel.app](https://portfolio-abdul-saboor.vercel.app/) · **Studio:** [abdul-saboor-portfolio.sanity.studio](https://abdul-saboor-portfolio.sanity.studio/)
+**Live:** [abdulsaboor.is-a.dev](https://abdulsaboor.is-a.dev/) · **Studio:** [abdul-saboor-portfolio.sanity.studio](https://abdul-saboor-portfolio.sanity.studio/)
 
 ## Experience
 

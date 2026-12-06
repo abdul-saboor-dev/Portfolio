@@ -4,8 +4,8 @@
 
 | Service                     | URL                                               | Status                                                                 |
 | --------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
-| Public portfolio            | https://portfolio-abdul-saboor.vercel.app         | Live over HTTPS; Git-connected to `abdul-saboor-dev/Portfolio` `main`  |
-| Authenticated draft preview | https://portfolio-abdul-saboor.vercel.app/preview | Live on the same origin; requires a signed Studio activation session   |
+| Public portfolio            | https://abdulsaboor.is-a.dev         | Live over HTTPS; Git-connected to `abdul-saboor-dev/Portfolio` `main`  |
+| Authenticated draft preview | https://abdulsaboor.is-a.dev/preview | Live on the same origin; requires a signed Studio activation session   |
 | Sanity Studio               | https://abdul-saboor-portfolio.sanity.studio      | Live; Sanity account access required                                   |
 | Content Lake                | Project `6878z4nx`, public dataset `production`   | Published content and assets imported                                  |
 | Custom domain               | `abdulsaboor.is-a.dev`                            | Attached to Vercel, pending is-a.dev registration and DNS verification |
@@ -16,7 +16,7 @@ Vercel project `portfolio` is linked to GitHub `abdul-saboor-dev/Portfolio` and 
 
 The Vercel Production environment contains these public identifiers: `VITE_SANITY_PROJECT_ID`, `VITE_SANITY_DATASET`, and `VITE_SANITY_API_VERSION`. The frontend uses only these identifiers and reads published content. The server-only environment contains `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SANITY_API_VERSION`, `SANITY_STUDIO_URL`, `PORTFOLIO_PREVIEW_ORIGIN`, `SANITY_API_READ_TOKEN`, and `SANITY_PREVIEW_SESSION_SECRET`. The last two are secrets and must never use a `VITE_` prefix, be logged, or be committed. Keep local values in ignored `.env.local` files.
 
-The Studio build uses `SANITY_STUDIO_PREVIEW_URL=https://portfolio-abdul-saboor.vercel.app/preview`. The Studio's public project/dataset values remain in `studio/.env.local` for local work. Sanity CORS permits the exact production portfolio origin without credentials; localhost development origins remain separate. The `/preview` frame policy allows the hosted Studio and its `www.sanity.io` dashboard parent. No wildcard or unregistered domain is included.
+The Studio build uses `SANITY_STUDIO_PREVIEW_URL=https://abdulsaboor.is-a.dev/preview`. The Studio's public project/dataset values remain in `studio/.env.local` for local work. Sanity CORS permits the exact production portfolio origin without credentials; localhost development origins remain separate. The `/preview` frame policy allows the hosted Studio and its `www.sanity.io` dashboard parent. No wildcard or unregistered domain is included.
 
 `/api/draft-mode/enable` validates Sanity's signed URL, then issues a signed, expiring HttpOnly session cookie. The draft content endpoint uses a server-only read token, accepts only the signed session and same-origin requests, and sends `private, no-store` responses. `/preview` is also `noindex` and uncached. Unauthenticated content requests and unsigned activation return 401. Hosted Presentation loaded the new preview origin, listed the page's Sanity documents, and clicking Hero text opened its Profile field. A live draft update on the new origin has not been retested.
 
