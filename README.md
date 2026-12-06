@@ -1,69 +1,432 @@
-# Abdul Saboor - Portfolio
+# Abdul Saboor | Portfolio
 
-A cinematic developer portfolio built with React, Vite, GSAP, and Sanity. Eleven persistent glyphs form the opening identity and the AS monogram; native scrolling carries the visitor through About, Education, Skills, Projects, and Contact.
+A cinematic, motion-driven developer portfolio built with React, Vite, GSAP, and Sanity.
 
-**Live:** [abdulsaboor.is-a.dev](https://abdulsaboor.is-a.dev/) · **Studio:** [abdul-saboor-portfolio.sanity.studio](https://abdul-saboor-portfolio.sanity.studio/)
+The experience combines kinetic typography, editorial compositions, interactive project showcases, and a content-managed architecture. Eleven persistent glyphs establish the opening identity and form the AS monogram, while native scrolling carries visitors through the portfolio.
+
+**[Live Portfolio](https://abdulsaboor.is-a.dev/)** · **[Sanity Studio](https://abdul-saboor-portfolio.sanity.studio/)** · **[GitHub Repository](https://github.com/abdul-saboor-dev/Portfolio)**
+
+---
+
+## Overview
+
+This portfolio is an independently developed digital experience focused on expressive visual identity, meaningful interaction, responsive design, and maintainable frontend architecture.
+
+The project combines a cinematic presentation layer with a structured content management system, allowing portfolio content to evolve independently of its core visual and motion identity.
+
+### Core principles
+
+- Distinctive kinetic typography and editorial composition.
+- Continuous, reversible, native scroll-driven interaction.
+- Responsive experiences across desktop, tablet, and mobile.
+- Accessible alternatives for reduced-motion users.
+- Performance-conscious animation and media rendering.
+- Independently managed content through Sanity.
+- Secure separation of public content and authenticated editorial operations.
 
 ## Experience
 
-- Reversible ScrollTrigger scenes and a reduced-motion document layout.
-- A bounded perspective gallery for Development projects and an independently selectable Creative artwork deck.
-- Responsive Case Study and Details windows, image inspection, and a CV viewer.
-- An optional fullscreen invitation and a light/dark radial theme transition.
-- A continuously walking Canvas crowd in Contact, using the supplied Open Peeps sprite sheet.
-- Published Sanity content with local fallbacks; authenticated draft preview and click-to-edit in Studio.
+| Section | Description |
+| --- | --- |
+| Introduction | Eleven-glyph kinetic identity and AS monogram |
+| About | Scroll-driven personal narrative |
+| Education | Academic background and learning journey |
+| Skills | Structured technology and capability presentation |
+| Development | Interactive perspective-based project gallery |
+| Creative | Independently selectable artwork deck |
+| Contact | Contact information and animated Canvas crowd |
 
-## Stack and structure
+### Interactive features
 
-| Area        | Implementation                                                                    |
-| ----------- | --------------------------------------------------------------------------------- |
-| Public site | React 19, Vite 8, JavaScript, CSS, GSAP/ScrollTrigger                             |
-| Content     | Sanity Content Lake, GROQ, shared Zod validation                                  |
-| Editing     | Sanity Studio in `studio/`, Presentation and Visual Editing                       |
-| Preview     | Local Node service and same-origin Vercel Functions, with server-only credentials |
-| Checks      | ESLint, Prettier, Node tests, Playwright desktop/mobile browser tests             |
+- Reversible GSAP ScrollTrigger sequences.
+- Responsive Case Study and Details windows.
+- Interactive image inspection and gallery viewing.
+- Integrated CV viewer.
+- Optional fullscreen experience.
+- Radial light and dark theme transitions.
+- Continuously animated Contact crowd using Open Peeps illustrations.
+- Reduced-motion document layouts.
+- Published CMS content with local fallbacks.
+- Authenticated draft preview and visual editing.
 
-`src/` holds the frontend, scene animation, media, and content mapping. `studio/` owns schemas and editorial tooling. `packages/content-model/` holds shared limits. `api/` and `scripts/preview-server.mjs` serve authenticated preview routes. `public/` contains approved local media and font fallbacks. `tests/` contains content and browser regression coverage.
+## Technology Stack
 
-## Run locally
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 19, JavaScript, HTML, CSS |
+| Development tooling | Vite 8, Node.js 24.x, npm |
+| Motion | GSAP, ScrollTrigger |
+| Graphics | Canvas API |
+| Content management | Sanity Studio, Sanity Content Lake |
+| Content queries | GROQ |
+| Validation | Zod |
+| Backend functions | Node.js, Vercel Functions |
+| Code quality | ESLint, Prettier |
+| Testing | Node.js tests, Playwright |
+| Hosting | Vercel, Sanity Hosting |
+| Version control | Git, GitHub |
 
-Use Node.js **24.x** and npm. No live Sanity connection is required to view the local fallback portfolio.
+## Project Architecture
+
+```text
+Portfolio/
+├── api/
+├── docs/
+│   ├── CMS.md
+│   ├── DEPLOYMENT.md
+│   ├── KINETIC_IDENTITY.md
+│   ├── PERFORMANCE.md
+│   ├── PROJECT-CONTENT-GUIDE.md
+│   └── Portfolio_Universal_Technical_Handbook.pdf
+├── packages/
+│   └── content-model/
+├── public/
+├── scripts/
+├── src/
+│   ├── animation/
+│   ├── cms/
+│   ├── components/
+│   ├── identity/
+│   ├── projects/
+│   ├── skills/
+│   ├── styles/
+│   └── theme/
+├── studio/
+├── tests/
+├── AGENTS.md
+├── DESIGN.md
+├── README.md
+├── package.json
+├── vercel.json
+└── vite.config.js
+```
+
+### Architecture responsibilities
+
+| Directory | Responsibility |
+| --- | --- |
+| `src/` | Public frontend and application logic |
+| `src/animation/` | Motion sequences and scroll orchestration |
+| `src/components/` | Portfolio sections and interactive components |
+| `src/cms/` | CMS configuration, queries, validation and content retrieval |
+| `src/identity/` | Kinetic typography and visual identity models |
+| `src/projects/` | Project presentation, media and gallery logic |
+| `src/skills/` | Skills presentation and layout |
+| `src/styles/` | Global and component-level styling |
+| `src/theme/` | Theme state and visual transitions |
+| `studio/` | Content schemas, editorial tools and Sanity configuration |
+| `packages/content-model/` | Shared content contracts and validation limits |
+| `api/` | Server-side functionality and authenticated preview routes |
+| `public/` | Approved static assets, fonts and local media |
+| `scripts/` | Development, verification and maintenance utilities |
+| `tests/` | Automated content, identity and browser regression tests |
+| `docs/` | Architecture, development and maintenance documentation |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 24.x
+- npm
+- Git
+
+A live Sanity connection is not required to run the portfolio using its local fallback content.
+
+### Installation
 
 ```bash
+git clone https://github.com/abdul-saboor-dev/Portfolio.git
+cd Portfolio
 npm ci
+```
+
+### Start the development server
+
+```bash
 npm run dev
 ```
 
-To connect the existing public dataset, copy `.env.example` to `.env.local` and set the three public `VITE_SANITY_*` identifiers. To work in Studio, copy `studio/.env.example` to `studio/.env.local`, then run:
+### Production build
+
+```bash
+npm run build
+```
+
+## Content Management
+
+The portfolio uses Sanity as its content management system.
+
+Portfolio content is maintained separately from the core frontend architecture, allowing editorial updates without rebuilding the motion identity or manually editing presentation components.
+
+### Managed content
+
+- Personal profile and portfolio information.
+- About and Education content.
+- Skills and technology categories.
+- Development projects.
+- Creative artwork.
+- Project media and case studies.
+- Contact information and social links.
+- Site configuration and SEO metadata.
+
+Sanity validates content and assets before publication. The frontend independently validates retrieved content using shared Zod contracts and retains local fallbacks when necessary.
+
+The fixed eleven-glyph visual identity remains independent of editable profile text.
+
+### Connecting Sanity
+
+Copy the root `.env.example` file to `.env.local` and configure the three public `VITE_SANITY_*` identifiers.
+
+For Sanity Studio, copy `studio/.env.example` to `studio/.env.local` and configure the corresponding Studio environment.
 
 ```bash
 npm run studio:dev
+```
+
+Start the local CMS preview service:
+
+```bash
 npm run preview:cms
 ```
 
-Draft preview additionally needs a server-only Sanity read token and signing secret, described in [CMS setup](docs/CMS.md). Never place tokens in `VITE_*` variables or commit local environment files. The public app reads published content only.
+Authenticated draft preview requires a server-only Sanity read token and signing secret.
 
-## Edit content
+**Never expose privileged credentials through `VITE_*` variables or commit local environment files.**
 
-The [project editing guide](docs/PROJECT-CONTENT-GUIDE.md) explains Development and Creative records, optional actions, case-study chapters, bento media, Skills references, preview, and publication. The Studio validates constrained text and assets before publishing; the frontend validates incoming content again and retains local fallbacks. The fixed eleven-glyph motion identity remains independent of editable profile text.
+The public application reads published content only.
 
-## Verify
+See [CMS Documentation](docs/CMS.md) and the [Project Content Guide](docs/PROJECT-CONTENT-GUIDE.md) for configuration and editorial workflows.
+
+## Motion and Visual Identity
+
+Motion is a fundamental part of the portfolio architecture rather than an isolated decorative layer.
+
+The visual experience uses GSAP and ScrollTrigger to coordinate typography, scene transitions, spatial movement, and interactive project presentations.
+
+The implementation prioritizes:
+
+- Continuous and reversible scroll movement.
+- Native scrolling and browser zoom.
+- Readable compositions throughout transitions.
+- Responsive scene geometry.
+- Consistent visual identity.
+- Reduced-motion alternatives.
+- Controlled rendering and animation costs.
+
+Fullscreen remains optional and is never required to access the portfolio.
+
+For the approved visual contract and identity architecture, see:
+
+- [Design Documentation](DESIGN.md)
+- [Kinetic Identity Documentation](docs/KINETIC_IDENTITY.md)
+
+## Performance and Accessibility
+
+The portfolio incorporates performance-conscious rendering strategies throughout its interactive experience.
+
+### Performance
+
+- Nearby-card mounting in the normal-motion project gallery.
+- On-demand project window loading.
+- Bounded Sanity image display variants.
+- Cached Canvas sprite surfaces.
+- Controlled Canvas pixel density.
+- Suspension of offscreen Canvas rendering.
+- Time-based crowd movement positions.
+- Local content and media fallbacks.
+
+### Accessibility
+
+- Reduced-motion document layout.
+- Static populated crowd for reduced-motion users.
+- Native browser scrolling and zoom.
+- Optional fullscreen participation.
+- Responsive project and media viewers.
+
+Performance measurements, optimization decisions, and remaining throttled-device limitations are documented in [PERFORMANCE.md](docs/PERFORMANCE.md).
+
+## Testing and Verification
+
+Run the complete verification workflow before considering an implementation ready for release.
 
 ```bash
 npm run verify
 ```
 
-This runs lint, formatting, content and identity tests, a Studio build check, the Vite build, and Playwright browser tests. For focused work, use `npm run test:content`, `npm run test:identity`, or `npm run test:e2e`. `npm run browser:install` installs Playwright Chromium when needed. The visual capture utilities under `scripts/capture-*.mjs` support manual scene inspection.
+The verification workflow includes:
 
-The normal-motion gallery mounts only nearby cards; project windows load on demand. Sanity gallery images use bounded display variants, and the Contact canvas caches sprite surfaces, caps pixel density, and suspends offscreen rendering while keeping time-based walking positions. [Performance notes](docs/PERFORMANCE.md) record measured improvements and the remaining throttled-device limit. Reduced-motion users receive a readable scene and a static populated crowd. Fullscreen is opt-in; browser zoom and native free scrolling remain available.
+- ESLint checks.
+- Prettier formatting checks.
+- Content validation tests.
+- Identity model tests.
+- Sanity Studio build verification.
+- Vite production build.
+- Playwright desktop and mobile browser tests.
 
-## Deploy and maintain
+### Focused testing
 
-The public site deploys from `main` to Vercel. Studio uses Sanity hosting. [Deployment notes](docs/DEPLOYMENT.md) cover production origins, preview security, and the pending `abdulsaboor.is-a.dev` DNS registration; the custom domain is **not yet active**. [DESIGN.md](DESIGN.md) records the approved visual and motion contract. [AGENTS.md](AGENTS.md) contains repository work rules.
+```bash
+npm run test:content
+npm run test:identity
+npm run test:e2e
+```
 
-## Credits
+Install Playwright Chromium when required:
 
-- **League Gothic** and **Archivo** are self-hosted under their SIL Open Font licenses. Devicon marks retain the notice in [`public/skills/DEVICON_LICENSE.txt`](public/skills/DEVICON_LICENSE.txt).
-- The Contact Canvas crowd adapts [Skiper UI Canvas Crowd](https://skiper-ui.com/v1/skiper39), inspired by [Zadvorsky's CodePen](https://codepen.io/zadvorsky/pen/xxwbBQV). Illustrations are by [Open Peeps](https://www.openpeeps.com/). Skiper UI's free-use attribution is retained here and in the component source.
-- The navigation text roll is inspired by [Skiper UI Text Roll](https://skiper-ui.com/v1/skiper58); the code uses the existing React/CSS architecture and keeps source attribution in the component.
-- The theme bulb adapts the supplied [Skiper UI ThemeToggleButton4](https://skiper-ui.com/v1/skiper4) motion reference.
+```bash
+npm run browser:install
+```
+
+Visual capture utilities are available under `scripts/capture-*.mjs` for manual scene inspection.
+
+Passing automated tests does not replace visual inspection, motion assessment, or production verification.
+
+## Development Workflow
+
+The repository maintains separate production and development branches.
+
+| Branch | Purpose |
+| --- | --- |
+| `main` | Stable production source |
+| `development` | Ongoing development and unfinished implementations |
+
+### Development branch
+
+To continue feature development:
+
+```bash
+git fetch origin
+git switch development
+```
+
+If the repository uses multiple Git worktrees, open the existing development worktree instead of switching a branch that is already checked out elsewhere.
+
+### Development process
+
+1. Inspect the current repository state.
+2. Review existing documentation and implementation.
+3. Identify constraints and affected subsystems.
+4. Implement focused changes.
+5. Run relevant automated tests.
+6. Inspect visual and interactive behavior.
+7. Review security and performance implications.
+8. Commit verified changes to the development branch.
+9. Update the relevant project documentation.
+10. Promote changes to production only after deliberate release verification.
+
+Unfinished development must not be merged into production simply because it has been committed or backed up.
+
+### Work in Progress
+
+The development branch contains additional work involving:
+
+- Optional visitor feedback and ratings.
+- Private feedback storage.
+- Consent-based engagement analytics.
+- Project and case study interaction tracking.
+- Reading-duration and scroll-progress tracking.
+- Private analytics aggregation.
+- Sanity Studio Insights reporting.
+- Additional fullscreen and motion refinements.
+
+These features require further implementation review, security validation, integration testing and release approval.
+
+Their presence in the development branch does not indicate production availability.
+
+## Deployment
+
+The public portfolio is hosted on Vercel. Sanity Studio uses Sanity hosting.
+
+| Service | Address |
+| --- | --- |
+| Portfolio domain | [abdulsaboor.is-a.dev](https://abdulsaboor.is-a.dev/) |
+| Sanity Studio | [abdul-saboor-portfolio.sanity.studio](https://abdul-saboor-portfolio.sanity.studio/) |
+| Source repository | [GitHub](https://github.com/abdul-saboor-dev/Portfolio) |
+
+The `main` branch is designated as the production source.
+
+Domain availability, DNS configuration, deployment health, environment variables and CMS connectivity must be verified through their respective hosting services.
+
+See [Deployment Documentation](docs/DEPLOYMENT.md) for deployment configuration, production origins and preview security.
+
+## Security and Privacy
+
+- Public content and authenticated editorial operations remain separated.
+- Privileged credentials must remain server-side.
+- Environment files containing secrets must never be committed.
+- Draft content must not be exposed through the public frontend.
+- Private analytics and visitor feedback require server-side authorization.
+- Anonymous analytics must respect explicit visitor consent.
+- Development and preview deployments must not expose production credentials unnecessarily.
+- Security-sensitive functionality must be verified before release.
+
+## Project Documentation
+
+The repository maintains dedicated documentation for implementation, design, editorial management and long-term development continuity.
+
+| Document | Purpose |
+| --- | --- |
+| [Universal Technical Handbook](docs/Portfolio_Universal_Technical_Handbook.pdf) | Comprehensive project continuity and technical handover |
+| [AGENTS.md](AGENTS.md) | Repository rules for developers and AI agents |
+| [DESIGN.md](DESIGN.md) | Approved visual and motion requirements |
+| [CMS.md](docs/CMS.md) | CMS architecture, configuration and preview |
+| [DEPLOYMENT.md](docs/DEPLOYMENT.md) | Deployment and hosting configuration |
+| [KINETIC_IDENTITY.md](docs/KINETIC_IDENTITY.md) | Typography and motion identity architecture |
+| [PERFORMANCE.md](docs/PERFORMANCE.md) | Optimization strategies and performance limitations |
+| [PROJECT-CONTENT-GUIDE.md](docs/PROJECT-CONTENT-GUIDE.md) | Project editing and publishing workflows |
+
+### Universal Technical Handbook
+
+The **[Portfolio Universal Technical Handbook](docs/Portfolio_Universal_Technical_Handbook.pdf)** is the comprehensive project continuity manual.
+
+It is designed for any future human developer or AI development agent, independently of their platform, model, editor or operating system.
+
+The handbook covers project history, architecture, design evolution, motion systems, CMS integration, branch management, unfinished implementations, testing, security, deployment and future development procedures.
+
+It represents a documented project snapshot and must be interpreted alongside the current repository state.
+
+### Continuing development with an AI agent
+
+Before beginning implementation, any AI agent should:
+
+1. Read this README.
+2. Read `AGENTS.md` and `DESIGN.md`.
+3. Review the Universal Technical Handbook.
+4. Inspect the current branch, working tree and commit history.
+5. Review the actual implementation of affected components.
+6. Distinguish historical documentation from current source code.
+7. Preserve existing functionality and production stability.
+8. Verify changes before claiming completion.
+
+Repository source code, current Git state and reproducible test results take precedence over outdated historical documentation.
+
+## Credits and Attribution
+
+### Typography
+
+- **League Gothic** and **Archivo** are self-hosted under their SIL Open Font licenses.
+
+### Technology icons
+
+- Devicon technology marks retain the notice in [`public/skills/DEVICON_LICENSE.txt`](public/skills/DEVICON_LICENSE.txt).
+
+### Canvas crowd
+
+The Contact Canvas crowd adapts [Skiper UI Canvas Crowd](https://skiper-ui.com/v1/skiper39), inspired by [Zadvorsky's CodePen](https://codepen.io/zadvorsky/pen/xxwbBQV).
+
+Character illustrations are provided by [Open Peeps](https://www.openpeeps.com/).
+
+Skiper UI's free-use attribution is retained in this documentation and the component source.
+
+### Interaction references
+
+- Navigation text roll inspired by [Skiper UI Text Roll](https://skiper-ui.com/v1/skiper58).
+- Theme bulb adapted from the [Skiper UI ThemeToggleButton4](https://skiper-ui.com/v1/skiper4) motion reference.
+
+Original source attributions are retained within the relevant implementations.
+
+---
+
+Designed and developed by **Abdul Saboor**.
+
+[Portfolio](https://abdulsaboor.is-a.dev/) · [GitHub](https://github.com/abdul-saboor-dev)
