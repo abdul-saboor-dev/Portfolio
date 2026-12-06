@@ -4,7 +4,7 @@ A cinematic, motion-driven developer portfolio built with React, Vite, GSAP, and
 
 The experience combines kinetic typography, editorial compositions, interactive project showcases, and a content-managed architecture. Eleven persistent glyphs establish the opening identity and form the AS monogram, while native scrolling carries visitors through the portfolio.
 
-**[Live Portfolio](https://abdulsaboor.is-a.dev/)** · **[Sanity Studio](https://abdul-saboor-portfolio.sanity.studio/)** · **[GitHub Repository](https://github.com/abdul-saboor-dev/Portfolio)**
+**[Live Portfolio](https://abdulsaboor.is-a.dev/)** ·  **[GitHub Repository](https://github.com/abdul-saboor-dev/Portfolio)**
 
 ---
 
