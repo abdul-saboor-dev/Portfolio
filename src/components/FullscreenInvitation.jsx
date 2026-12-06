@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { gsap } from '../animation/gsap.js';
+import { fullscreenState } from '../viewing/fullscreen.js';
 import '../styles/fullscreen-invitation.css';
 
 function publishResolved() {
@@ -40,7 +41,7 @@ function FullscreenInvitation({ rootRef }) {
     const noRoom = matchMedia(
       '(max-width: 600px) and (max-height: 740px), (max-height: 540px)',
     ).matches;
-    if (!available || document.fullscreenElement || noRoom) {
+    if (!available || fullscreenState() !== 'normal' || noRoom) {
       resolve();
       return undefined;
     }
@@ -50,7 +51,7 @@ function FullscreenInvitation({ rootRef }) {
         resolvedRef.current ||
         root.dataset.entrance !== 'complete' ||
         section !== 'home' ||
-        document.fullscreenElement
+        fullscreenState() !== 'normal'
       )
         return;
       visibleRef.current = true;
@@ -63,11 +64,18 @@ function FullscreenInvitation({ rootRef }) {
     };
     const onResolved = () => resolve();
     root.addEventListener('kinetic:entrance-complete', reveal);
+    const onViewport = () => {
+      if (fullscreenState() !== 'normal') resolve();
+    };
+    window.addEventListener('resize', onViewport);
+    window.addEventListener('pageshow', onViewport);
     window.addEventListener('kinetic:section-change', onSection);
     window.addEventListener('portfolio:fullscreen-invitation-dismiss', onResolved);
     reveal();
     return () => {
       root.removeEventListener('kinetic:entrance-complete', reveal);
+      window.removeEventListener('resize', onViewport);
+      window.removeEventListener('pageshow', onViewport);
       window.removeEventListener('kinetic:section-change', onSection);
       window.removeEventListener('portfolio:fullscreen-invitation-dismiss', onResolved);
     };

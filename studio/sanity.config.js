@@ -4,6 +4,7 @@ import { defineLocations, presentationTool } from 'sanity/presentation';
 import { structureTool } from 'sanity/structure';
 import { schemaTypes } from './schemaTypes/index.js';
 import { singletonTypes, structure } from './structure.js';
+import InsightsTool from './insights/InsightsTool.jsx';
 
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID;
 const dataset = process.env.SANITY_STUDIO_DATASET || 'production';
@@ -64,6 +65,13 @@ export default defineConfig({
       allowOrigins: [new URL(previewUrl).origin],
     }),
     visionTool({ defaultApiVersion: '2026-11-16' }),
+  ],
+  tools: [
+    {
+      name: 'insights',
+      title: 'Insights',
+      component: InsightsTool,
+    },
   ],
   schema: {
     types: schemaTypes,

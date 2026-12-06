@@ -365,6 +365,7 @@ function ProjectWindow({
       className="project-window"
       data-kind={kind}
       data-mode={mode}
+      data-record-id={project?._id}
       tabIndex={-1}
       aria-label={
         project

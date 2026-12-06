@@ -21,6 +21,7 @@ export const siteSettings = defineType({
     { name: 'identity', title: 'Identity', default: true },
     { name: 'labels', title: 'Navigation and labels' },
     { name: 'seo', title: 'Search and sharing' },
+    { name: 'insights', title: 'Visitor insights' },
   ],
   fields: [
     editorialTextField({
@@ -95,6 +96,14 @@ export const siteSettings = defineType({
           ),
     }),
     defineField({
+      name: 'analyticsEnabled',
+      title: 'Offer anonymous visitor insights',
+      type: 'boolean',
+      description:
+        'Visitors can opt in to anonymous usage counts. No analytics are collected without their choice. Historical insights remain available when switched off.',
+      initialValue: true,
+    }),
+    defineField({
       name: 'siteUrl',
       title: 'Production site URL',
       type: 'url',
@@ -112,7 +121,9 @@ export const siteSettings = defineType({
       ? 'labels'
       : ['seo', 'siteUrl'].includes(field.name)
         ? 'seo'
-        : 'identity',
+        : field.name === 'analyticsEnabled'
+          ? 'insights'
+          : 'identity',
   })),
   preview: {
     prepare: () => ({ title: 'Site settings and SEO' }),

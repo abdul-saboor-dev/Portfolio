@@ -102,6 +102,26 @@ test('unsupported fullscreen does not prompt', async ({ page }) => {
   await expect(page.getByLabel('Fullscreen experience')).toBeHidden();
 });
 
+test('detectable browser fullscreen suppresses the invitation without requesting document fullscreen', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = window.matchMedia.bind(window);
+    window.matchMedia = (query) =>
+      query === '(display-mode: fullscreen)' ? { matches: true } : original(query);
+  });
+  await page.goto('/');
+  await ready(page);
+  await expect(page.getByLabel('Fullscreen experience')).toBeHidden();
+  const control = page.getByRole('button', {
+    name: 'Browser fullscreen active; use F11 to exit',
+  });
+  await expect(control).toHaveAttribute('aria-pressed', 'true');
+  await control.click();
+  await expect(page.getByRole('status')).toContainText('Use F11');
+  expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
+});
+
 test('authenticated preview does not prompt for fullscreen', async ({ page }) => {
   await page.addInitScript(() => {
     window.__PORTFOLIO_PREVIEW__ = true;

@@ -594,6 +594,24 @@ const contactSchema = z.object({
     ),
   email: z.email(),
   availability: nullableText(160),
+  feedbackEnabled: z
+    .boolean()
+    .nullish()
+    .transform((value) => value ?? false),
+  feedbackHeading: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .nullish()
+    .transform((value) => value ?? 'How was your experience?'),
+  feedbackCopy: z
+    .string()
+    .trim()
+    .min(1)
+    .max(160)
+    .nullish()
+    .transform((value) => value ?? "I'd love to know what you think of my portfolio."),
   crowdSpriteUrl: safeAssetUrlSchema.nullable().optional(),
   socialLinks: z
     .array(
@@ -620,6 +638,10 @@ const contactSchema = z.object({
 });
 
 const siteSettingsSchema = z.object({
+  analyticsEnabled: z
+    .boolean()
+    .nullish()
+    .transform((value) => value ?? true),
   siteTitle: z.string().trim().min(1).max(CONTENT_LIMITS.seoTitle),
   siteUrl: z.url().nullable().optional(),
   copyrightYear: z.number().int().min(2000).max(2100).nullable().optional(),
@@ -679,6 +701,9 @@ export const FALLBACK_CONTENT = Object.freeze({
       'Open to internships, collaborations, and opportunities to build something meaningful.',
     email: 'abdulsaboor9825211@gmail.com',
     availability: null,
+    feedbackEnabled: false,
+    feedbackHeading: 'How was your experience?',
+    feedbackCopy: "I'd love to know what you think of my portfolio.",
     socialLinks: Object.freeze([
       Object.freeze({
         label: 'GitHub',

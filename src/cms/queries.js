@@ -171,6 +171,9 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     supportingCopy,
     email,
     availability,
+    feedbackEnabled,
+    feedbackHeading,
+    feedbackCopy,
     "crowdSpriteUrl": crowdSprite.asset->url,
     "socialLinks": socialLinks[] | order(order asc){label, url, order, visible}
   },
@@ -178,6 +181,7 @@ export const PORTFOLIO_CONTENT_QUERY = `{
     siteTitle,
     siteUrl,
     copyrightYear,
+    analyticsEnabled,
     useManualCopyrightYear,
     navigationLabels,
     sectionIndicators,

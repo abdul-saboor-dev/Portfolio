@@ -1,0 +1,217 @@
+.insights {
+  min-height: 100%;
+  overflow: auto;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  color: #1b1d21;
+  background: #f6f7f9;
+  font-family: system-ui, sans-serif;
+}
+.insights__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: start;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #d9dde3;
+}
+.insights__header p {
+  margin: 0 0 0.35rem;
+  color: #52606e;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+}
+.insights__header h1 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+}
+.insights__header span,
+.insights__panel p {
+  color: #55616f;
+}
+.insights button,
+.insights select,
+.insights input {
+  font: inherit;
+}
+.insights button {
+  cursor: pointer;
+}
+.insights button:focus-visible,
+.insights a:focus-visible,
+.insights select:focus-visible,
+.insights input:focus-visible {
+  outline: 2px solid #1769aa;
+  outline-offset: 2px;
+}
+.insights__header button,
+.insights__toolbar button,
+.insights__actions button {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #bfc8d2;
+  border-radius: 0.3rem;
+  color: #223247;
+  background: #fff;
+}
+.insights__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0;
+}
+.insights__tabs button {
+  padding: 0.65rem 0.8rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: #52606e;
+  background: transparent;
+}
+.insights__tabs button[aria-current='page'] {
+  border-color: #1769aa;
+  color: #12263f;
+  font-weight: 700;
+}
+.insights__toolbar,
+.insights__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.insights__toolbar label,
+.insights__filters label {
+  display: grid;
+  gap: 0.3rem;
+  color: #52606e;
+  font-size: 0.8rem;
+}
+.insights select,
+.insights input {
+  min-height: 2.2rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #bfc8d2;
+  border-radius: 0.25rem;
+  background: #fff;
+}
+.insights__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.insights__stat,
+.insights__panel {
+  padding: 1rem;
+  border: 1px solid #d9dde3;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+.insights__stat {
+  display: grid;
+  gap: 0.35rem;
+}
+.insights__stat span,
+.insights__stat small {
+  color: #596673;
+  font-size: 0.76rem;
+}
+.insights__stat strong {
+  font-size: 1.55rem;
+}
+.insights__panel {
+  margin: 1rem 0;
+}
+.insights__panel h2 {
+  margin: 0 0 0.7rem;
+  font-size: 1.1rem;
+}
+.insights__panel p {
+  margin: 0.5rem 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.insights__columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.insights__bars {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+.insights__bar {
+  display: grid;
+  grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr) 2.5rem;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: 0.75rem;
+}
+.insights__bar > div {
+  height: 0.5rem;
+  border-radius: 1rem;
+  background: #edf0f3;
+  overflow: hidden;
+}
+.insights__bar i {
+  display: block;
+  height: 100%;
+  background: #217fba;
+}
+.insights__bar strong {
+  text-align: right;
+}
+.insights__project-list,
+.insights__inbox {
+  display: grid;
+  gap: 0.6rem;
+}
+.insights__project-list > div,
+.insights__inbox article {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid #e2e6ea;
+}
+.insights__project-list small,
+.insights__inbox span,
+.insights__muted {
+  color: #677482;
+}
+.insights__project-list span {
+  font-size: 0.8rem;
+}
+.insights__inbox article > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.insights__inbox article p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #1b1d21;
+}
+.insights__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.insights__error {
+  padding: 0.75rem;
+  border-left: 3px solid #b43333;
+  background: #fff3f3;
+}
+.insights__empty {
+  padding: 2rem 0;
+}
+@media (max-width: 750px) {
+  .insights__columns {
+    grid-template-columns: 1fr;
+  }
+  .insights__bar {
+    grid-template-columns: 5rem minmax(0, 1fr) 2rem;
+  }
+}

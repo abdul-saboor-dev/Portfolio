@@ -10,6 +10,7 @@ export const contact = defineType({
   groups: [
     { name: 'content', title: 'Contact', default: true },
     { name: 'social', title: 'Social links' },
+    { name: 'feedback', title: 'Visitor feedback' },
     { name: 'advanced', title: 'Advanced crowd asset' },
   ],
   fields: [
@@ -61,6 +62,27 @@ export const contact = defineType({
         }),
     }),
     defineField({
+      name: 'feedbackEnabled',
+      title: 'Invite visitor feedback',
+      type: 'boolean',
+      initialValue: false,
+      description:
+        'Show the optional rating invitation after Contact settles. Requires private server storage to be configured.',
+    }),
+    editorialTextField({
+      name: 'feedbackHeading',
+      title: 'Feedback invitation heading',
+      maximum: 80,
+      initialValue: 'How was your experience?',
+    }),
+    editorialTextField({
+      name: 'feedbackCopy',
+      title: 'Feedback invitation supporting copy',
+      maximum: 160,
+      rows: 2,
+      initialValue: "I'd love to know what you think of my portfolio.",
+    }),
+    defineField({
       name: 'crowdSprite',
       title: 'Advanced: crowd sprite sheet',
       type: 'image',
@@ -73,9 +95,11 @@ export const contact = defineType({
     group:
       field.name === 'socialLinks'
         ? 'social'
-        : field.name === 'crowdSprite'
-          ? 'advanced'
-          : 'content',
+        : field.name.startsWith('feedback')
+          ? 'feedback'
+          : field.name === 'crowdSprite'
+            ? 'advanced'
+            : 'content',
   })),
   preview: {
     prepare: () => ({ title: 'Contact and social links' }),

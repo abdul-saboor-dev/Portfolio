@@ -12,6 +12,8 @@ import SkillsSection from './SkillsSection.jsx';
 import ProjectsSection from './ProjectsSection.jsx';
 import ContactSection from './ContactSection.jsx';
 import FullscreenInvitation from './FullscreenInvitation.jsx';
+import FeedbackInvitation from './FeedbackInvitation.jsx';
+import PortfolioAnalytics from '../analytics/PortfolioAnalytics.jsx';
 
 function KineticHero({
   about,
@@ -98,8 +100,11 @@ function KineticHero({
         useManualCopyrightYear={siteSettings?.useManualCopyrightYear}
         fullName={displayName}
         uiLabels={siteSettings?.uiLabels}
+        analyticsEnabled={siteSettings?.analyticsEnabled}
       />
       <FullscreenInvitation rootRef={heroRef} />
+      <FeedbackInvitation rootRef={heroRef} contact={contact} />
+      <PortfolioAnalytics rootRef={heroRef} enabled={siteSettings?.analyticsEnabled} />
     </header>
   );
 }
