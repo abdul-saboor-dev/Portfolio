@@ -4,7 +4,7 @@ A cinematic, motion-driven developer portfolio built with React, Vite, GSAP, and
 
 The experience combines kinetic typography, editorial compositions, interactive project showcases, and a content-managed architecture. Eleven persistent glyphs establish the opening identity and form the AS monogram, while native scrolling carries visitors through the portfolio.
 
-**[Live Portfolio](https://abdulsaboor.is-a.dev/)** ·  **[GitHub Repository](https://github.com/abdul-saboor-dev/Portfolio)**
+**[Live Portfolio](https://abdulsaboor.is-a.dev/)** · **[Technical Handbook](docs/Portfolio_Universal_Technical_Handbook.pdf)**
 
 ---
 
@@ -14,7 +14,7 @@ This portfolio is an independently developed digital experience focused on expre
 
 The project combines a cinematic presentation layer with a structured content management system, allowing portfolio content to evolve independently of its core visual and motion identity.
 
-### Core principles
+### Core Principles
 
 - Distinctive kinetic typography and editorial composition.
 - Continuous, reversible, native scroll-driven interaction.
@@ -36,7 +36,7 @@ The project combines a cinematic presentation layer with a structured content ma
 | Creative | Independently selectable artwork deck |
 | Contact | Contact information and animated Canvas crowd |
 
-### Interactive features
+### Interactive Features
 
 - Reversible GSAP ScrollTrigger sequences.
 - Responsive Case Study and Details windows.
@@ -101,7 +101,7 @@ Portfolio/
 └── vite.config.js
 ```
 
-### Architecture responsibilities
+### Architecture Responsibilities
 
 | Directory | Responsibility |
 | --- | --- |
@@ -140,13 +140,13 @@ cd Portfolio
 npm ci
 ```
 
-### Start the development server
+### Start the Development Server
 
 ```bash
 npm run dev
 ```
 
-### Production build
+### Production Build
 
 ```bash
 npm run build
@@ -158,7 +158,7 @@ The portfolio uses Sanity as its content management system.
 
 Portfolio content is maintained separately from the core frontend architecture, allowing editorial updates without rebuilding the motion identity or manually editing presentation components.
 
-### Managed content
+### Managed Content
 
 - Personal profile and portfolio information.
 - About and Education content.
@@ -177,7 +177,7 @@ The fixed eleven-glyph visual identity remains independent of editable profile t
 
 Copy the root `.env.example` file to `.env.local` and configure the three public `VITE_SANITY_*` identifiers.
 
-For Sanity Studio, copy `studio/.env.example` to `studio/.env.local` and configure the corresponding Studio environment.
+For local Sanity Studio development, copy `studio/.env.example` to `studio/.env.local` and configure the corresponding Studio environment.
 
 ```bash
 npm run studio:dev
@@ -193,7 +193,7 @@ Authenticated draft preview requires a server-only Sanity read token and signing
 
 **Never expose privileged credentials through `VITE_*` variables or commit local environment files.**
 
-The public application reads published content only.
+The public application reads published content only. Authenticated editorial operations are separated from the public-facing portfolio.
 
 See [CMS Documentation](docs/CMS.md) and the [Project Content Guide](docs/PROJECT-CONTENT-GUIDE.md) for configuration and editorial workflows.
 
@@ -202,6 +202,8 @@ See [CMS Documentation](docs/CMS.md) and the [Project Content Guide](docs/PROJEC
 Motion is a fundamental part of the portfolio architecture rather than an isolated decorative layer.
 
 The visual experience uses GSAP and ScrollTrigger to coordinate typography, scene transitions, spatial movement, and interactive project presentations.
+
+The eleven-glyph identity and AS monogram establish a recognizable personal visual language that remains consistent throughout the experience.
 
 The implementation prioritizes:
 
@@ -263,7 +265,7 @@ The verification workflow includes:
 - Vite production build.
 - Playwright desktop and mobile browser tests.
 
-### Focused testing
+### Focused Testing
 
 ```bash
 npm run test:content
@@ -279,7 +281,7 @@ npm run browser:install
 
 Visual capture utilities are available under `scripts/capture-*.mjs` for manual scene inspection.
 
-Passing automated tests does not replace visual inspection, motion assessment, or production verification.
+Passing automated tests does not replace visual inspection, motion assessment, security review, or production verification.
 
 ## Development Workflow
 
@@ -290,7 +292,7 @@ The repository maintains separate production and development branches.
 | `main` | Stable production source |
 | `development` | Ongoing development and unfinished implementations |
 
-### Development branch
+### Development Branch
 
 To continue feature development:
 
@@ -301,7 +303,7 @@ git switch development
 
 If the repository uses multiple Git worktrees, open the existing development worktree instead of switching a branch that is already checked out elsewhere.
 
-### Development process
+### Development Process
 
 1. Inspect the current repository state.
 2. Review existing documentation and implementation.
@@ -329,40 +331,58 @@ The development branch contains additional work involving:
 - Sanity Studio Insights reporting.
 - Additional fullscreen and motion refinements.
 
-These features require further implementation review, security validation, integration testing and release approval.
+These features require further implementation review, security validation, integration testing, and release approval.
 
 Their presence in the development branch does not indicate production availability.
 
 ## Deployment
 
-The public portfolio is hosted on Vercel. Sanity Studio uses Sanity hosting.
+The public portfolio is hosted on Vercel, with Sanity providing the content management infrastructure.
 
-| Service | Address |
+| Service | Platform |
 | --- | --- |
-| Portfolio domain | [abdulsaboor.is-a.dev](https://abdulsaboor.is-a.dev/) |
-| Sanity Studio | [abdul-saboor-portfolio.sanity.studio](https://abdul-saboor-portfolio.sanity.studio/) |
-| Source repository | [GitHub](https://github.com/abdul-saboor-dev/Portfolio) |
+| Public portfolio | [abdulsaboor.is-a.dev](https://abdulsaboor.is-a.dev/) |
+| Frontend hosting | Vercel |
+| Server-side functions | Vercel Functions |
+| Content management | Sanity |
+| Source control | GitHub |
 
-The `main` branch is designated as the production source.
+The `main` branch serves as the production source, while `development` contains ongoing implementations.
 
-Domain availability, DNS configuration, deployment health, environment variables and CMS connectivity must be verified through their respective hosting services.
+The administrative content management interface is intended exclusively for authorized editorial users and is not part of the public portfolio experience.
 
-See [Deployment Documentation](docs/DEPLOYMENT.md) for deployment configuration, production origins and preview security.
+### Release Principles
+
+- Keep unfinished features isolated from production.
+- Verify the production build before deployment.
+- Review environment configuration and server-side credentials.
+- Verify published content retrieval.
+- Test authenticated preview security.
+- Inspect responsive behavior and animation performance.
+- Confirm domain availability and deployment health.
+- Maintain a recoverable release history.
+
+See [Deployment Documentation](docs/DEPLOYMENT.md) for deployment configuration, production origins, and authenticated preview security.
 
 ## Security and Privacy
+
+The portfolio maintains a separation between public-facing functionality, authenticated editorial operations, and private server-side services.
 
 - Public content and authenticated editorial operations remain separated.
 - Privileged credentials must remain server-side.
 - Environment files containing secrets must never be committed.
 - Draft content must not be exposed through the public frontend.
+- Administrative operations must require appropriate authentication and authorization.
 - Private analytics and visitor feedback require server-side authorization.
 - Anonymous analytics must respect explicit visitor consent.
 - Development and preview deployments must not expose production credentials unnecessarily.
 - Security-sensitive functionality must be verified before release.
 
+Administrative interfaces are protected through access controls rather than reliance on the secrecy of their URLs.
+
 ## Project Documentation
 
-The repository maintains dedicated documentation for implementation, design, editorial management and long-term development continuity.
+The repository maintains dedicated documentation for implementation, design, editorial management, and long-term development continuity.
 
 | Document | Purpose |
 | --- | --- |
@@ -379,26 +399,45 @@ The repository maintains dedicated documentation for implementation, design, edi
 
 The **[Portfolio Universal Technical Handbook](docs/Portfolio_Universal_Technical_Handbook.pdf)** is the comprehensive project continuity manual.
 
-It is designed for any future human developer or AI development agent, independently of their platform, model, editor or operating system.
+It is designed for any future human developer or AI development agent, independently of their platform, model, editor, or operating system.
 
-The handbook covers project history, architecture, design evolution, motion systems, CMS integration, branch management, unfinished implementations, testing, security, deployment and future development procedures.
+The handbook covers:
+
+- Project background and development history.
+- Technical architecture.
+- Visual identity and design evolution.
+- Typography and motion systems.
+- Frontend components and interaction patterns.
+- CMS architecture and content management.
+- Git branches and worktree management.
+- Unfinished implementations.
+- Analytics and feedback architecture.
+- Security and privacy requirements.
+- Testing and verification.
+- Performance optimization.
+- Deployment and recovery procedures.
+- Future development guidance.
 
 It represents a documented project snapshot and must be interpreted alongside the current repository state.
 
-### Continuing development with an AI agent
+### Continuing Development with an AI Agent
 
 Before beginning implementation, any AI agent should:
 
 1. Read this README.
 2. Read `AGENTS.md` and `DESIGN.md`.
 3. Review the Universal Technical Handbook.
-4. Inspect the current branch, working tree and commit history.
+4. Inspect the current branch, working tree, and commit history.
 5. Review the actual implementation of affected components.
 6. Distinguish historical documentation from current source code.
-7. Preserve existing functionality and production stability.
-8. Verify changes before claiming completion.
+7. Identify existing constraints and dependencies.
+8. Preserve existing functionality and production stability.
+9. Verify changes before claiming completion.
+10. Document significant architectural or implementation decisions.
 
-Repository source code, current Git state and reproducible test results take precedence over outdated historical documentation.
+Repository source code, current Git state, and reproducible test results take precedence over outdated historical documentation.
+
+No specific AI platform, coding assistant, editor, or operating system is required to maintain this project.
 
 ## Credits and Attribution
 
@@ -406,11 +445,11 @@ Repository source code, current Git state and reproducible test results take pre
 
 - **League Gothic** and **Archivo** are self-hosted under their SIL Open Font licenses.
 
-### Technology icons
+### Technology Icons
 
 - Devicon technology marks retain the notice in [`public/skills/DEVICON_LICENSE.txt`](public/skills/DEVICON_LICENSE.txt).
 
-### Canvas crowd
+### Canvas Crowd
 
 The Contact Canvas crowd adapts [Skiper UI Canvas Crowd](https://skiper-ui.com/v1/skiper39), inspired by [Zadvorsky's CodePen](https://codepen.io/zadvorsky/pen/xxwbBQV).
 
@@ -418,7 +457,7 @@ Character illustrations are provided by [Open Peeps](https://www.openpeeps.com/)
 
 Skiper UI's free-use attribution is retained in this documentation and the component source.
 
-### Interaction references
+### Interaction References
 
 - Navigation text roll inspired by [Skiper UI Text Roll](https://skiper-ui.com/v1/skiper58).
 - Theme bulb adapted from the [Skiper UI ThemeToggleButton4](https://skiper-ui.com/v1/skiper4) motion reference.
